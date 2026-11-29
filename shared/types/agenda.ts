@@ -35,6 +35,12 @@ export type TodayOverview = {
 }
 
 export type AgendaOverview = {
+  /** 14 days from `start`, or the weeks of a month (Monday to Sunday). */
+  view: 'days' | 'month'
   start: string
+  end: string
+  today: string
+  /** `YYYY-MM`, in the month view. */
+  month: string | null
   days: Array<{ date: string; items: AgendaItem[] }>
 }

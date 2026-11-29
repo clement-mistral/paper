@@ -9,7 +9,7 @@ import SubscriptionService from '#domains/maison/services/subscription_service'
 import MealPlanService from '#domains/menu/services/meal_plan_service'
 import ShoppingService from '#domains/lists/services/shopping_service'
 import TaskService from '#domains/lists/services/task_service'
-import { toIsoDate, today } from '#support/dates'
+import { fromIsoDate, toIsoDate, today } from '#support/dates'
 import { formatAmount, formatKm } from '#support/format'
 import type { DueMaintenance } from '#shared/types/auto'
 import type { DueEquipmentMaintenance } from '#shared/types/maison'
@@ -18,6 +18,17 @@ import type { TaskRow } from '#shared/types/lists'
 import type { MealPlanRow } from '#shared/types/menu'
 
 const SLOT_LABELS = { lunch: 'Midi', dinner: 'Soir' } as const
+
+/** How far the Agenda goes, back or forth. */
+const RANGE_YEARS = 5
+
+/** A valid day within reach, else null. */
+function within(day: DateTime | null): DateTime | null {
+  if (!day?.isValid) return null
+  const now = today()
+  if (day < now.minus({ years: RANGE_YEARS }) || day > now.plus({ years: RANGE_YEARS })) return null
+  return day.startOf('day')
+}
 const SLOT_TIMES = { lunch: '12:00', dinner: '19:30' } as const
 
 /**
@@ -198,12 +209,41 @@ export default class AgendaView {
     }
   }
 
-  async agenda(days = 14): Promise<AgendaOverview> {
-    const start = today()
-    const items = await this.items(start, start.plus({ days: days - 1 }))
+  /**
+   * `days` days from `from` (today by default, or when `from` is not a
+   * date within five years of today).
+   */
+  async agenda(from?: string, days = 14): Promise<AgendaOverview> {
+    const start = within(from ? fromIsoDate(from) : null) ?? today()
+    return this.window('days', start, start.plus({ days: days - 1 }), null)
+  }
+
+  /**
+   * The weeks covering a month (`YYYY-MM`, this month by default), Monday
+   * to Sunday, so that it lays out as a calendar.
+   */
+  async month(month?: string): Promise<AgendaOverview> {
+    const first = (within(month ? fromIsoDate(`${month}-01`) : null) ?? today()).startOf('month')
+    const start = first.startOf('week')
+    const end = first.endOf('month').endOf('week').startOf('day')
+    return this.window('month', start, end, first.toFormat('yyyy-MM'))
+  }
+
+  private async window(
+    view: AgendaOverview['view'],
+    start: DateTime,
+    end: DateTime,
+    month: string | null
+  ): Promise<AgendaOverview> {
+    const items = await this.items(start, end)
+    const count = Math.round(end.diff(start, 'days').days) + 1
     return {
+      view,
       start: toIsoDate(start),
-      days: Array.from({ length: days }, (_, index) => {
+      end: toIsoDate(end),
+      today: toIsoDate(today()),
+      month,
+      days: Array.from({ length: count }, (_, index) => {
         const date = toIsoDate(start.plus({ days: index }))
         return { date, items: items.filter((item) => item.date === date) }
       }),
