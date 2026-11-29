@@ -45,6 +45,14 @@ router
         router.patch(':id/cocher', [controllers.Lists, 'toggle']).as('shopping.toggle')
         router.delete(':id', [controllers.Lists, 'destroy']).as('shopping.destroy')
         router.delete('/', [controllers.Lists, 'clearChecked']).as('shopping.clear')
+        router.get('preparer', [controllers.UsualShopping, 'prepare']).as('shopping.prepare')
+        router
+          .post('preparer', [controllers.UsualShopping, 'addPicked'])
+          .as('shopping.prepare.store')
+        router.post('habituels', [controllers.UsualShopping, 'store']).as('usual_shopping.store')
+        router
+          .delete('habituels/:id', [controllers.UsualShopping, 'destroy'])
+          .as('usual_shopping.destroy')
       })
       .prefix('listes/courses')
       .where('id', router.matchers.number())

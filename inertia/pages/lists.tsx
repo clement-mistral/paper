@@ -1,10 +1,11 @@
 import { type FormEvent, useState } from 'react'
 import { router } from '@inertiajs/react'
-import { CloudOff, ShoppingBasket, X } from 'lucide-react'
+import { Link } from '@adonisjs/inertia/react'
+import { CloudOff, ListChecks, ShoppingBasket, Star, X } from 'lucide-react'
 import { urlFor } from '~/client'
 import AppShell from '~/layouts/app_shell'
 import TaskList from '~/components/domain/task_list'
-import Button from '~/components/ui/button'
+import Button, { buttonClasses } from '~/components/ui/button'
 import DomainTag from '~/components/ui/domain_tag'
 import EmptyState from '~/components/ui/empty_state'
 import Page from '~/components/ui/page'
@@ -15,7 +16,7 @@ import { ICON_STROKE } from '~/lib/icons'
 import { useMembers } from '~/lib/members'
 import { cancelAdd, isOffline, queueAction, useOfflineQueue } from '~/lib/offline'
 import { checkedOverrides, pendingAdds } from '#shared/offline_queue'
-import type { ShoppingItemRow, TaskRow } from '#shared/types/lists'
+import type { ShoppingItemRow, TaskRow, UsualShoppingItemRow } from '#shared/types/lists'
 import type { PantryRow } from '#shared/types/menu'
 import PantrySection from '~/components/domain/pantry_section'
 import type { InertiaProps } from '~/types'
@@ -27,10 +28,60 @@ function quantity(item: ShoppingItemRow): string | null {
 }
 
 /**
+ * Saves an item of the list as usual (★), or takes it out of the usual
+ * groceries. Always visible once saved; on hover otherwise.
+ */
+function UsualStar({ label, usual }: { label: string; usual?: UsualShoppingItemRow }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={!!usual}
+      aria-label={
+        usual
+          ? `Retirer ${label} des courses habituelles`
+          : `Ajouter ${label} aux courses habituelles`
+      }
+      title={usual ? 'Dans les courses habituelles' : 'Ajouter aux courses habituelles'}
+      onClick={() =>
+        usual
+          ? router.delete(urlFor('usual_shopping.destroy', { id: usual.id }), {
+              preserveScroll: true,
+            })
+          : router.post(
+              urlFor('usual_shopping.store'),
+              { labels: [label] },
+              { preserveScroll: true }
+            )
+      }
+      className={cn(
+        'grid size-8 shrink-0 cursor-pointer place-items-center rounded-control transition-[opacity,color] hover:bg-hover focus:opacity-100',
+        usual
+          ? 'text-accent'
+          : 'text-muted hover:text-accent-ink sm:opacity-0 sm:group-hover:opacity-100'
+      )}
+    >
+      <Star
+        size={15}
+        strokeWidth={ICON_STROKE}
+        fill={usual ? 'currentColor' : 'none'}
+        aria-hidden="true"
+      />
+    </button>
+  )
+}
+
+/**
  * The shopping list also works offline (in the shop): checks and new
  * items are kept on the device and sent when the network is back.
  */
-function ShoppingList({ items }: { items: ShoppingItemRow[] }) {
+function ShoppingList({
+  items,
+  usual,
+}: {
+  items: ShoppingItemRow[]
+  usual: UsualShoppingItemRow[]
+}) {
+  const usualByLabel = new Map(usual.map((row) => [row.label.trim().toLowerCase(), row]))
   const { by } = useMembers()
   const [label, setLabel] = useState('')
   const [processing, setProcessing] = useState(false)
@@ -92,6 +143,16 @@ function ShoppingList({ items }: { items: ShoppingItemRow[] }) {
           Ajouter
         </Button>
       </form>
+
+      <Link route="shopping.prepare" className={cn(buttonClasses('primary'), 'w-full sm:w-fit')}>
+        <ListChecks size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
+        Préparer les courses
+        {usual.length > 0 && (
+          <span className="rounded-full bg-on-accent/20 px-1.5 text-label tabular-nums">
+            {usual.length}
+          </span>
+        )}
+      </Link>
 
       {waiting.length > 0 && (
         <ul className="flex flex-col" aria-label="Articles en attente d’envoi">
@@ -159,6 +220,10 @@ function ShoppingList({ items }: { items: ShoppingItemRow[] }) {
                 {item.queued && <span className="text-xs text-warning">en attente</span>}
               </label>
               {item.reasonDomain && <DomainTag domain={item.reasonDomain} />}
+              <UsualStar
+                label={item.label}
+                usual={usualByLabel.get(item.label.trim().toLowerCase())}
+              />
               <button
                 type="button"
                 aria-label={`Retirer ${item.label}`}
@@ -195,12 +260,18 @@ export default function Lists({
   shopping,
   tasks,
   pantry,
-}: InertiaProps<{ shopping: ShoppingItemRow[]; tasks: TaskRow[]; pantry: PantryRow[] }>) {
+  usual,
+}: InertiaProps<{
+  shopping: ShoppingItemRow[]
+  tasks: TaskRow[]
+  pantry: PantryRow[]
+  usual: UsualShoppingItemRow[]
+}>) {
   return (
     <Page title="Listes" description="Remplies automatiquement par les autres domaines.">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-8">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <TaskList tasks={tasks} />
-        <ShoppingList items={shopping} />
+        <ShoppingList items={shopping} usual={usual} />
       </div>
       <PantrySection rows={pantry} />
     </Page>

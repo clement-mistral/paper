@@ -3,6 +3,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import ShoppingService from '#domains/lists/services/shopping_service'
 import TaskService from '#domains/lists/services/task_service'
+import UsualShoppingService from '#domains/lists/services/usual_shopping_service'
 import PantryService from '#domains/menu/services/pantry_service'
 import { shoppingCheckValidator, shoppingItemValidator } from '#domains/lists/validators/shopping'
 
@@ -11,16 +12,19 @@ export default class ListsController {
   constructor(
     private shopping: ShoppingService,
     private tasks: TaskService,
-    private pantry: PantryService
+    private pantry: PantryService,
+    private usual: UsualShoppingService
   ) {}
 
   async index({ inertia }: HttpContext) {
-    const [shopping, tasks, pantry] = await Promise.all([
+    const [shopping, tasks, pantry, usual] = await Promise.all([
       this.shopping.list(),
       this.tasks.list(),
       this.pantry.list(),
+      this.usual.list(),
     ])
-    return inertia.render('lists', { shopping, tasks, pantry })
+    /** `usual`: to show which items of the list are saved as usual (★). */
+    return inertia.render('lists', { shopping, tasks, pantry, usual })
   }
 
   async store({ request, response }: HttpContext) {

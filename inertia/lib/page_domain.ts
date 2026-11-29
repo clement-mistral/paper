@@ -14,13 +14,14 @@ function under(path: string, href: string): boolean {
 
 /**
  * The domain a page belongs to, from its URL: a fiche takes its type's
- * domain, « Argent » is Budget's, « Repas de la semaine » Menu's. The
+ * domain, « Argent » is Budget's, « Repas de la semaine » and « Préparer les courses » Menu's. The
  * pages that cross the domains (Aujourd'hui, Agenda, Listes…) have none.
  */
 export function domainOfUrl(url: string): Domain | null {
   const path = pathOf(url)
   if (under(path, urlFor('money'))) return 'budget'
   if (under(path, urlFor('meals.week'))) return 'menu'
+  if (under(path, urlFor('shopping.prepare'))) return 'menu'
   for (const type of FICHE_TYPES) {
     if (under(path, ficheHref(type))) return ficheMeta[type].domain
   }

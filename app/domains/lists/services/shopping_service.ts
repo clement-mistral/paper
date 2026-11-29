@@ -12,6 +12,8 @@ export type ShoppingItemInput = {
   ingredientId?: number | null
   quantity?: number | null
   unit?: string | null
+  /** Why it is on the list (« Courses habituelles »). */
+  reason?: string | null
 }
 
 /**
@@ -61,6 +63,7 @@ export default class ShoppingService {
           ingredientId: item.ingredientId ?? null,
           quantity: item.quantity ?? null,
           unit: item.unit ?? null,
+          reason: item.reason ?? null,
         },
         { client: trx }
       )
