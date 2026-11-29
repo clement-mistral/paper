@@ -13,6 +13,15 @@ const heroes: Record<Domain | 'mixed', string> = {
   menu: 'hero-menu',
 }
 
+/** A bare page's heading: a gradient of its domain. Literal classes. */
+const bareHeadings: Record<Domain | 'mixed', string> = {
+  mixed: 'from-maison-ink via-auto-ink to-menu-ink',
+  budget: 'from-budget-ink to-auto-ink',
+  maison: 'from-maison-ink to-menu-ink',
+  auto: 'from-auto-ink to-maison-ink',
+  menu: 'from-menu-ink to-accent-ink',
+}
+
 /**
  * The drifting glows and the grid of a hero card (`.page-hero`).
  */
@@ -89,7 +98,10 @@ export default function Page({
               className={cn(
                 'text-page font-bold tracking-tight',
                 bare
-                  ? 'bg-linear-to-r from-maison-ink via-auto-ink to-menu-ink bg-clip-text pb-1 text-transparent print:text-ink'
+                  ? cn(
+                      'bg-linear-to-r bg-clip-text pb-1 text-transparent print:text-ink',
+                      bareHeadings[hero ?? domain ?? 'mixed']
+                    )
                   : 'sm:text-[2.75rem] sm:leading-[1.1]'
               )}
             >

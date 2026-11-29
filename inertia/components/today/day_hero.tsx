@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react'
 import { Check, Flame, Repeat, Sparkles } from 'lucide-react'
 import { urlFor } from '~/client'
 import { HeroLights } from '~/components/ui/page'
+import ProgressRing from '~/components/ui/progress_ring'
 import { cn } from '~/lib/cn'
 import { todayIso } from '~/lib/format'
 import { ICON_STROKE } from '~/lib/icons'
@@ -29,45 +30,6 @@ function minutesOf(time: string): number {
 
 function position(minutes: number): number {
   return ((Math.min(END, Math.max(START, minutes)) - START) / (END - START)) * 100
-}
-
-/**
- * Done over total, as a ring: white on the hero.
- */
-function Ring({ done, total }: { done: number; total: number }) {
-  const radius = 34
-  const length = 2 * Math.PI * radius
-  const ratio = total === 0 ? 1 : done / total
-  return (
-    <div className="relative grid size-24 shrink-0 place-items-center">
-      <svg viewBox="0 0 80 80" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle
-          cx="40"
-          cy="40"
-          r={radius}
-          fill="none"
-          stroke="rgb(255 255 255 / 0.18)"
-          strokeWidth="7"
-        />
-        <circle
-          cx="40"
-          cy="40"
-          r={radius}
-          fill="none"
-          stroke="white"
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeDasharray={length}
-          strokeDashoffset={length * (1 - ratio)}
-          className="transition-[stroke-dashoffset] duration-700 ease-paper"
-        />
-      </svg>
-      <span className="text-xl font-bold tabular-nums">
-        {done}
-        <span className="text-sm font-medium text-white/80">/{total}</span>
-      </span>
-    </div>
-  )
 }
 
 /**
@@ -206,7 +168,12 @@ export default function DayHero({
     >
       <HeroLights />
       <div className="flex flex-wrap items-start gap-5">
-        <Ring done={done} total={checkable.length} />
+        <ProgressRing value={checkable.length === 0 ? 1 : done / checkable.length}>
+          <span className="text-xl font-bold tabular-nums">
+            {done}
+            <span className="text-sm font-medium text-white/80">/{checkable.length}</span>
+          </span>
+        </ProgressRing>
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold tracking-[0.18em] text-white/80 uppercase">
             Ta journée

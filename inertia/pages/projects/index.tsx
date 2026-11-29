@@ -5,50 +5,13 @@ import { ArrowRight, CheckSquare, FileText, NotebookPen, Plus, Users, Wallet } f
 import { urlFor } from '~/client'
 import AppShell from '~/layouts/app_shell'
 import Page, { HeroLights } from '~/components/ui/page'
+import ProgressRing from '~/components/ui/progress_ring'
 import { cn } from '~/lib/cn'
 import { formatAmount } from '~/lib/format'
 import { HUE_CLASSES, projectHue, STATUS_TONES, touchedAgo } from '~/lib/projects'
 import { ICON_STROKE } from '~/lib/icons'
 import { PROJECT_STATUS_LABELS, type ProjectCard, type ProjectStatus } from '#shared/types/projects'
 import type { InertiaProps } from '~/types'
-
-/**
- * Tasks done over total, as a ring (white, on a project's gradient).
- */
-function Ring({ done, total, size = 56 }: { done: number; total: number; size?: number }) {
-  const radius = 22
-  const length = 2 * Math.PI * radius
-  const ratio = total === 0 ? 0 : done / total
-  return (
-    <span
-      className="relative grid shrink-0 place-items-center"
-      style={{ width: size, height: size }}
-    >
-      <svg viewBox="0 0 56 56" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle
-          cx="28"
-          cy="28"
-          r={radius}
-          fill="none"
-          stroke="rgb(255 255 255 / 0.22)"
-          strokeWidth="6"
-        />
-        <circle
-          cx="28"
-          cy="28"
-          r={radius}
-          fill="none"
-          stroke="white"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeDasharray={length}
-          strokeDashoffset={length * (1 - ratio)}
-        />
-      </svg>
-      <span className="text-xs font-bold tabular-nums">{Math.round(ratio * 100)}%</span>
-    </span>
-  )
-}
 
 /** The small facts of a project: tasks, notes, documents, money. */
 function Facts({ project }: { project: ProjectCard }) {
@@ -119,7 +82,13 @@ function FeaturedCard({ project }: { project: ProjectCard }) {
           </span>
           <span className="text-lg leading-tight font-bold text-balance">{project.title}</span>
         </span>
-        {project.taskCount > 0 && <Ring done={project.taskDoneCount} total={project.taskCount} />}
+        {project.taskCount > 0 && (
+          <ProgressRing value={project.taskDoneCount / project.taskCount} size={56} stroke={8}>
+            <span className="text-xs font-bold tabular-nums">
+              {Math.round((project.taskDoneCount / project.taskCount) * 100)}%
+            </span>
+          </ProgressRing>
+        )}
       </span>
       <span className="flex flex-1 flex-col gap-3 p-4">
         {project.description && (

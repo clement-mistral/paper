@@ -1,16 +1,16 @@
 import { type ReactNode, useState } from 'react'
 import { router } from '@inertiajs/react'
 import { Form } from '@adonisjs/inertia/react'
-import { Check, CircleCheck, Flame, Lock, X } from 'lucide-react'
+import { Check, CircleCheck, Flame, Lock, Repeat, X } from 'lucide-react'
 import { urlFor } from '~/client'
 import AppShell from '~/layouts/app_shell'
 import AmountCell from '~/components/domain/amount_cell'
 import StreakCalendar from '~/components/domain/streak_calendar'
 import Button from '~/components/ui/button'
-import Callout from '~/components/ui/callout'
 import DomainTag from '~/components/ui/domain_tag'
-import Page from '~/components/ui/page'
-import ProgressBar from '~/components/ui/progress_bar'
+import Page, { HeroLights } from '~/components/ui/page'
+import Section from '~/components/ui/section'
+import ProgressRing from '~/components/ui/progress_ring'
 import { cn } from '~/lib/cn'
 import { formatAmount, formatLongDate, todayIso } from '~/lib/format'
 import { ICON_STROKE } from '~/lib/icons'
@@ -27,6 +27,15 @@ const MOOD_LABELS: Record<Mood, string> = {
   5: 'Excellente',
 }
 
+/** Literal classes, for Tailwind: from a hard day to an excellent one. */
+const MOOD_TONES: Record<Mood, { bar: string; chosen: string }> = {
+  1: { bar: 'bg-danger', chosen: 'bg-danger text-white shadow-danger/30 dark:text-bg' },
+  2: { bar: 'bg-warning-bar', chosen: 'bg-warning-bar text-[#3d2600] shadow-warning-bar/30' },
+  3: { bar: 'bg-accent', chosen: 'bg-accent text-on-accent shadow-accent/30' },
+  4: { bar: 'bg-budget', chosen: 'bg-budget-ink text-white shadow-budget/30 dark:text-bg' },
+  5: { bar: 'bg-maison', chosen: 'bg-maison-ink text-white shadow-maison/30 dark:text-bg' },
+}
+
 const OUTCOME_LABELS = mealOutcomeLabels
 
 const SECTION_LABELS: Record<ReviewSection, string> = {
@@ -40,6 +49,13 @@ const options = { preserveScroll: true }
 /**
  * A step of the review, with its done state.
  */
+const STEPS = [
+  { id: 'etape-argent', label: 'Argent' },
+  { id: 'etape-taches', label: 'Tâches' },
+  { id: 'etape-repas', label: 'Repas' },
+  { id: 'etape-humeur', label: 'Humeur' },
+] as const
+
 function Step({
   index,
   title,
@@ -52,19 +68,34 @@ function Step({
   children: ReactNode
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-border sm:p-5 [&>ul>li:last-child]:border-b-0">
+    <section
+      id={STEPS[index - 1].id}
+      aria-labelledby={`${STEPS[index - 1].id}-title`}
+      className={cn(
+        'flex h-full scroll-mt-6 flex-col gap-3 rounded-panel bg-surface/80 p-4 shadow-card ring-1 backdrop-blur-xl transition-shadow duration-300 sm:p-5 [&>ul>li:last-child]:border-b-0',
+        done ? 'ring-success/35' : 'ring-border/70'
+      )}
+    >
       <header className="flex items-center gap-3">
         <span
           className={cn(
-            'grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold transition-colors duration-300',
-            done ? 'bg-accent text-on-accent' : 'border border-border text-muted'
+            'grid size-9 shrink-0 place-items-center rounded-control text-sm font-bold shadow-lg transition-colors duration-300',
+            done
+              ? 'bg-success text-white shadow-success/30 dark:text-bg'
+              : 'page-hero hero-mixed hero-flat shadow-maison/30'
           )}
           aria-hidden="true"
         >
-          {done ? <Check size={13} strokeWidth={2.4} /> : index}
+          {done ? <Check size={17} strokeWidth={2.6} /> : index}
         </span>
-        <h2 className="text-lg font-semibold">{title}</h2>
-        {done && <span className="text-label text-muted">fait</span>}
+        <h2 id={`${STEPS[index - 1].id}-title`} className="text-lg font-semibold">
+          {title}
+        </h2>
+        {done && (
+          <span className="ml-auto rounded-full bg-success-soft px-2.5 py-0.5 text-label font-semibold text-success">
+            fait
+          </span>
+        )}
       </header>
       {children}
     </section>
@@ -115,7 +146,7 @@ function Money({ review }: { review: DailyReview }) {
                   onChange={(event) => setText(event.target.value)}
                   placeholder="Une dépense oubliée ? « boulangerie 3,20 »"
                   autoComplete="off"
-                  className="h-9 min-w-0 flex-1 rounded-control border border-border bg-bg px-2.5 text-sm placeholder:text-muted/70 focus:border-accent focus:outline-none"
+                  className="h-9 min-w-0 flex-1 rounded-control border border-border bg-surface px-2.5 text-sm placeholder:text-muted/70 focus:border-accent focus:outline-none"
                 />
                 <Button
                   type="submit"
@@ -334,20 +365,39 @@ function Habits({
             Aucune habitude suivie. Ajoutez-en (sport, lecture…) pour les cocher chaque jour.
           </p>
         )}
-        {review.habits.map((habit) => (
-          <label key={habit.id} className="flex min-h-9 cursor-pointer items-center gap-3">
-            <input
-              type="checkbox"
-              checked={habit.done}
-              disabled={!review.open}
-              onChange={() =>
-                router.post(urlFor('reviews.habit', { day: review.day, id: habit.id }), {}, options)
-              }
-              className="size-4 accent-accent"
-            />
-            <span className="text-sm">{habit.name}</span>
-          </label>
-        ))}
+        {review.habits.length > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label="Habitudes">
+            {review.habits.map((habit) => (
+              <li key={habit.id}>
+                <button
+                  type="button"
+                  aria-pressed={habit.done}
+                  disabled={!review.open}
+                  onClick={() =>
+                    router.post(
+                      urlFor('reviews.habit', { day: review.day, id: habit.id }),
+                      {},
+                      options
+                    )
+                  }
+                  className={cn(
+                    'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-[background-color,color,transform] duration-200 ease-paper active:scale-95 disabled:cursor-default',
+                    habit.done
+                      ? 'bg-accent text-on-accent shadow-md shadow-accent/30'
+                      : 'bg-surface text-ink ring-1 ring-border hover:ring-accent/50'
+                  )}
+                >
+                  {habit.done ? (
+                    <Check size={15} strokeWidth={2.4} aria-hidden="true" />
+                  ) : (
+                    <Repeat size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                  )}
+                  {habit.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <div>
           <Button size="sm" variant="ghost" onClick={() => setManaging((value) => !value)}>
             {managing ? 'Terminé' : 'Gérer les habitudes'}
@@ -382,7 +432,7 @@ function Habits({
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="Nouvelle habitude"
-                className="h-8 min-w-0 flex-1 rounded-control border border-border bg-bg px-2 text-sm focus:border-accent focus:outline-none"
+                className="h-8 min-w-0 flex-1 rounded-control border border-border bg-surface px-2 text-sm focus:border-accent focus:outline-none"
               />
               <Button size="sm" type="submit" variant="secondary" disabled={name.trim() === ''}>
                 Ajouter
@@ -394,24 +444,47 @@ function Habits({
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-label text-muted">Comment s’est passée la journée ?</legend>
-        <div className="flex flex-wrap gap-1">
-          {([1, 2, 3, 4, 5] as const).map((mood) => (
-            <button
-              key={mood}
-              type="button"
-              aria-pressed={review.mood === mood}
-              disabled={!review.open}
-              onClick={() => saveJournal(mood)}
-              className={cn(
-                'h-8 rounded-control border px-3 text-label transition-colors',
-                review.mood === mood
-                  ? 'border-accent bg-accent text-on-accent'
-                  : 'border-border text-ink hover:bg-hover'
-              )}
-            >
-              {MOOD_LABELS[mood]}
-            </button>
-          ))}
+        <div className="grid grid-cols-5 gap-1.5">
+          {([1, 2, 3, 4, 5] as const).map((mood) => {
+            const chosen = review.mood === mood
+            return (
+              <button
+                key={mood}
+                type="button"
+                aria-pressed={chosen}
+                disabled={!review.open}
+                onClick={() => saveJournal(mood)}
+                className={cn(
+                  'flex cursor-pointer flex-col items-center gap-1.5 rounded-card px-1 py-2.5 text-label transition-[background-color,box-shadow,transform] duration-200 ease-paper active:scale-95 disabled:cursor-default',
+                  chosen
+                    ? cn('shadow-lg', MOOD_TONES[mood].chosen)
+                    : 'bg-surface text-ink ring-1 ring-border hover:-translate-y-0.5'
+                )}
+              >
+                <span aria-hidden="true" className="flex h-5 items-end gap-0.5">
+                  {[1, 2, 3, 4, 5].map((level) => (
+                    <span
+                      key={level}
+                      className={cn(
+                        'w-1 rounded-full',
+                        level <= mood
+                          ? chosen
+                            ? 'bg-current'
+                            : MOOD_TONES[mood].bar
+                          : chosen
+                            ? 'bg-current opacity-30'
+                            : 'bg-border'
+                      )}
+                      style={{ height: `${level * 4}px` }}
+                    />
+                  ))}
+                </span>
+                <span className={cn('leading-tight', chosen && 'font-semibold')}>
+                  {MOOD_LABELS[mood]}
+                </span>
+              </button>
+            )
+          })}
         </div>
       </fieldset>
 
@@ -426,13 +499,156 @@ function Habits({
           onBlur={() => note !== (review.note ?? '') && saveJournal(review.mood)}
           disabled={!review.open}
           rows={3}
-          className="rounded-control border border-border bg-bg px-2.5 py-2 text-sm focus:border-accent focus:outline-none"
+          className="rounded-control border border-border bg-surface px-2.5 py-2 text-sm focus:border-accent focus:outline-none"
         />
       </div>
     </Step>
   )
 }
 
+/**
+ * Where the review stands: steps done (ring and stepper), what is left,
+ * the deadline.
+ */
+function ReviewHero({ review, className }: { review: DailyReview; className?: string }) {
+  const steps = 3
+  const done = steps - review.pending.length
+  const isToday = review.day === todayIso()
+  const stepDone = [
+    review.moneyConfirmed,
+    review.tasks.open.length === 0,
+    review.meals.every((meal) => meal.outcome !== null),
+    review.mood !== null,
+  ]
+  return (
+    <section
+      aria-label="Avancement du bilan"
+      className={cn('page-hero hero-mixed flex flex-col gap-5 rounded-hero p-5 sm:p-7', className)}
+    >
+      <HeroLights />
+      <div className="flex flex-wrap items-center gap-5">
+        <ProgressRing value={review.completed ? 1 : done / steps}>
+          {review.completed ? (
+            <Check size={30} strokeWidth={2.6} aria-hidden="true" />
+          ) : review.open ? (
+            <span className="text-xl font-bold tabular-nums">
+              {done}
+              <span className="text-sm font-medium text-white/80">/{steps}</span>
+            </span>
+          ) : (
+            <Lock size={24} strokeWidth={2} aria-hidden="true" />
+          )}
+        </ProgressRing>
+        <div className="min-w-0 flex-1 basis-56">
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-white/85 uppercase">
+            {isToday ? 'Bilan du jour' : 'Bilan d’hier'}
+          </p>
+          <p className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
+            {review.completed
+              ? 'Journée validée'
+              : !review.open
+                ? 'Bilan verrouillé'
+                : review.pending.length === 0
+                  ? 'Prêt à valider'
+                  : `Encore ${review.pending.length} étape${review.pending.length > 1 ? 's' : ''}`}
+          </p>
+          <p className="mt-1 text-sm text-white/90">
+            {review.completed
+              ? `${formatAmount(review.spentCents)} suivis · ${review.tasks.closed.filter((t) => !t.cancelled).length} tâche(s) faite(s) · à demain soir.`
+              : !review.open
+                ? 'Le bilan d’un jour se fait jusqu’au lendemain midi.'
+                : `Deux minutes : argent, tâches, repas. À faire avant ${isToday ? 'demain midi' : 'midi'}.`}
+          </p>
+        </div>
+      </div>
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {STEPS.map((step, index) => (
+          <li key={step.id}>
+            <a
+              href={`#${step.id}`}
+              className={cn(
+                'flex h-10 items-center gap-2 rounded-full px-3 text-label font-semibold transition-[background-color,transform] duration-200 hover:-translate-y-0.5',
+                stepDone[index]
+                  ? 'bg-white text-on-accent shadow-md'
+                  : 'bg-black/15 text-white hover:bg-white/15'
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'grid size-6 shrink-0 place-items-center rounded-full text-[11px]',
+                  stepDone[index] ? 'bg-success text-white' : 'ring-1 ring-white/50'
+                )}
+              >
+                {stepDone[index] ? <Check size={13} strokeWidth={3} /> : index + 1}
+              </span>
+              {step.label}
+              <span className="sr-only">{stepDone[index] ? ' : fait' : ' : à faire'}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+/**
+ * The streak: days in a row, the record, and the last two weeks.
+ */
+function StreakTile({ streak, className }: { streak: Streak; className?: string }) {
+  const recent = streak.days.slice(-14)
+  return (
+    <section
+      aria-label="Série"
+      className={cn(
+        'flex flex-col gap-4 rounded-panel bg-linear-to-br from-accent-soft to-surface/70 p-5 shadow-card ring-1 ring-accent/20 backdrop-blur-xl',
+        className
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-label text-accent-ink">Série</p>
+          <p className="text-4xl font-bold tracking-tight tabular-nums">
+            {streak.current}
+            <span className="ml-1.5 text-base font-medium text-muted">
+              jour{streak.current > 1 ? 's' : ''} de suite
+            </span>
+          </p>
+          <p className="text-label text-muted">record : {streak.best}</p>
+        </div>
+        <span
+          aria-hidden="true"
+          className="grid size-11 shrink-0 place-items-center rounded-control bg-accent text-on-accent shadow-lg shadow-accent/40"
+        >
+          <Flame size={22} strokeWidth={2} />
+        </span>
+      </div>
+      <div>
+        <p className="mb-1.5 text-label text-muted">Les 14 derniers jours</p>
+        <ol
+          className="flex gap-1"
+          aria-label={`${recent.filter((day) => day.completed).length} journées validées sur les 14 dernières`}
+        >
+          {recent.map((day) => (
+            <li
+              key={day.day}
+              title={formatLongDate(day.day)}
+              className={cn(
+                'h-7 flex-1 rounded-md',
+                day.completed ? 'bg-accent shadow-sm shadow-accent/30' : 'bg-hover'
+              )}
+            />
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+/**
+ * « Bilan du jour »: where it stands and the streak, the four steps in a
+ * grid, the validation always at hand, then six months of streak.
+ */
 export default function Review({
   review,
   streak,
@@ -442,61 +658,48 @@ export default function Review({
   streak: Streak
   habits: Array<{ id: number; name: string }>
 }>) {
-  const steps = 3
-  const done = steps - review.pending.length
   const isToday = review.day === todayIso()
 
   return (
     <Page
+      bare
+      wide
       title={isToday ? 'Bilan du jour' : 'Bilan d’hier'}
       description={formatLongDate(review.day)}
-      actions={
-        <span className="inline-flex items-center gap-2 text-sm">
-          <Flame size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          <span>
-            <strong className="font-semibold">{streak.current}</strong> jour
-            {streak.current > 1 ? 's' : ''} de suite
-          </span>
-          <span className="text-label text-muted">· record {streak.best}</span>
-        </span>
-      }
     >
-      {review.completed ? (
-        <Callout
-          icon={<CircleCheck size={16} strokeWidth={ICON_STROKE} />}
-          title={
-            streak.current > 1
-              ? `Journée validée · ${streak.current} jours de suite`
-              : 'Journée validée'
-          }
-        >
-          {formatAmount(review.spentCents)} suivis ·{' '}
-          {review.tasks.closed.filter((t) => !t.cancelled).length} tâche(s) faite(s) · à demain
-          soir.
-        </Callout>
-      ) : !review.open ? (
-        <Callout icon={<Lock size={16} strokeWidth={ICON_STROKE} />} title="Bilan verrouillé">
-          Le bilan d’un jour se fait jusqu’au lendemain midi.
-        </Callout>
-      ) : (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between text-label text-muted">
-            <span>
-              {done} étape{done > 1 ? 's' : ''} sur {steps}
-            </span>
-            <span>À faire avant {isToday ? 'demain midi' : 'midi'}</span>
-          </div>
-          <ProgressBar value={done / steps} label="Avancement du bilan" />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <ReviewHero review={review} className="lg:col-span-8" />
+        <StreakTile streak={streak} className="lg:col-span-4" />
+
+        <div className="min-w-0 lg:col-span-6">
+          <Money review={review} />
         </div>
-      )}
+        <div className="min-w-0 lg:col-span-6">
+          <Tasks review={review} />
+        </div>
+        <div className="min-w-0 lg:col-span-6">
+          <Meals review={review} />
+        </div>
+        <div className="min-w-0 lg:col-span-6">
+          <Habits review={review} habits={habits} />
+        </div>
+      </div>
 
-      <Money review={review} />
-      <Tasks review={review} />
-      <Meals review={review} />
-      <Habits review={review} habits={habits} />
-
-      {review.open && (
-        <div className="flex flex-col items-start gap-2 border-t border-border pt-6">
+      {review.open && !review.completed && (
+        <div className="glass sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 flex flex-wrap items-center justify-between gap-3 p-3 pl-5 md:bottom-4">
+          <p className="min-w-0 text-sm" aria-live="polite">
+            {review.pending.length === 0 ? (
+              <span className="inline-flex items-center gap-1.5 font-medium text-success">
+                <CircleCheck size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                Tout est trié : la journée peut être validée.
+              </span>
+            ) : (
+              <>
+                <span className="text-muted">Encore : </span>
+                {review.pending.map((section) => SECTION_LABELS[section]).join(', ')}
+              </>
+            )}
+          </p>
           <Button
             disabled={review.pending.length > 0}
             onClick={() =>
@@ -506,18 +709,12 @@ export default function Review({
             <Check size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
             Valider la journée
           </Button>
-          {review.pending.length > 0 && (
-            <p className="text-label text-muted">
-              Encore : {review.pending.map((section) => SECTION_LABELS[section]).join(', ')}.
-            </p>
-          )}
         </div>
       )}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="border-b border-border pb-2 text-base font-semibold">Série</h2>
+      <Section title="Six mois de bilans">
         <StreakCalendar streak={streak} />
-      </section>
+      </Section>
     </Page>
   )
 }
