@@ -53,7 +53,11 @@ test.group('Budget | net worth', (group) => {
           fromAccountId: current.id,
           toAccountId: pea.id,
           amountCents: 500_000,
-          occurredOn: day(-20),
+          /**
+           * Always before the end of last month (31 days back at most),
+           * whatever today is: the month's change has a history to compare.
+           */
+          occurredOn: day(-45),
         },
         trx
       )
@@ -83,7 +87,7 @@ test.group('Budget | net worth', (group) => {
     assert.equal(worth.totalCents, 500_000 + 200_000 + 529_800 + 800_000)
     assert.isNotNull(worth.monthChangeCents)
 
-    const before = await view.on(day(-30))
+    const before = await view.on(day(-60))
     assert.equal(
       before.totalCents,
       1_000_000 + 200_000 + 800_000,
