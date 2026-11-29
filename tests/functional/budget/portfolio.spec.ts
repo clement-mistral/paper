@@ -381,4 +381,81 @@ test.group('Budget | placements', (group) => {
     assert.equal(detail.wrapper, 'livret')
     assert.equal(detail.openedOn, '2019-05-02')
   })
+
+  test('cryptos already held are declared as deposits, valued at the current rate', async ({
+    assert,
+    cleanup,
+  }) => {
+    await useQuotes(
+      {
+        'BTC-EUR': { closes: series(40_000, 58_000, 60_000), type: 'CRYPTOCURRENCY' },
+        'ETH-EUR': { closes: series(2000, 2900, 3000), type: 'CRYPTOCURRENCY' },
+      },
+      cleanup
+    )
+    const { accounts, portfolio } = await setup()
+    const wallet = await accounts.create({
+      name: 'Ledger',
+      type: 'investment',
+      wrapper: 'crypto',
+    })
+
+    const btc = await portfolio.recordOperation({
+      accountId: wallet.id,
+      symbol: 'btc',
+      kind: 'deposit',
+      occurredOn: day(-30),
+      quantity: 0.5,
+    })
+    assert.equal(btc.holding.symbol, 'BTC-EUR', '« BTC » in a crypto wallet is Bitcoin in euros')
+    assert.equal(btc.holding.name, 'Bitcoin')
+    assert.equal(btc.holding.assetClass, 'crypto')
+    assert.equal(btc.operation.amountCents, 2_000_000, 'cost: the close of that day')
+    assert.equal(btc.cashAfterCents, 0, 'no money moved on the wallet')
+
+    await portfolio.recordOperation({
+      accountId: wallet.id,
+      symbol: 'ETH',
+      kind: 'deposit',
+      occurredOn: day(-30),
+      quantity: 2,
+      unitPrice: 1500,
+    })
+    await portfolio.recordOperation({
+      accountId: wallet.id,
+      holdingId: btc.holding.id,
+      kind: 'sell',
+      occurredOn: day(0),
+      quantity: 0.1,
+      unitPrice: 60_000,
+    })
+    assert.equal(
+      await Transaction.query()
+        .where('account_id', wallet.id)
+        .count('* as total')
+        .first()
+        .then((row) => Number(row?.$extras.total)),
+      1,
+      'only the sale moved money'
+    )
+
+    const account = await portfolio.account(wallet.id)
+    const line = (symbol: string) => account.holdings.find((row) => row.symbol === symbol)!
+    assert.closeTo(line('BTC-EUR').quantity, 0.4, 1e-9)
+    assert.equal(line('BTC-EUR').valueCents, 2_400_000)
+    assert.equal(line('ETH-EUR').valueCents, 600_000)
+    assert.equal(line('ETH-EUR').latentCents, 300_000, 'against the cost typed')
+    assert.equal(account.cashCents, 600_000)
+    assert.equal(account.totalCents, 3_600_000)
+
+    await assert.rejects(() =>
+      portfolio.recordOperation({
+        accountId: wallet.id,
+        symbol: 'XYZ',
+        kind: 'deposit',
+        occurredOn: day(0),
+        quantity: 1,
+      })
+    )
+  })
 })

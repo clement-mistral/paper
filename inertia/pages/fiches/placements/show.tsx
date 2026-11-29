@@ -47,7 +47,9 @@ function OperationForm({
   holdings: Array<{ id: number; name: string; symbol: string | null }>
   today: string
 }) {
-  const [kind, setKind] = useState<OperationKind>('buy')
+  /** A crypto wallet is mostly declared as it is: a deposit, in « BTC ». */
+  const crypto = account.wrapper === 'crypto'
+  const [kind, setKind] = useState<OperationKind>(crypto ? 'deposit' : 'buy')
   const [line, setLine] = useState<string>(holdings[0] ? String(holdings[0].id) : NEW_LINE)
   const trade = kind === 'buy' || kind === 'sell'
   const isNew = line === NEW_LINE
@@ -103,17 +105,27 @@ function OperationForm({
           {isNew && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Input
-                label="Symbole Yahoo Finance"
+                label={crypto ? 'Symbole' : 'Symbole Yahoo Finance'}
                 name="symbol"
-                placeholder="MC.PA"
-                hint="Vide pour un fonds non coté (fonds euros…)."
+                placeholder={crypto ? 'BTC' : 'MC.PA'}
+                hint={
+                  crypto
+                    ? 'BTC, ETH, SOL… : valorisé au cours en euros.'
+                    : 'Vide pour un fonds non coté (fonds euros…).'
+                }
                 error={errors.symbol}
               />
-              <Input label="Nom" name="name" placeholder="LVMH" error={errors.name} />
+              <Input
+                label="Nom"
+                name="name"
+                placeholder={crypto ? 'Bitcoin' : 'LVMH'}
+                hint={crypto ? 'Vide : le nom du cours.' : undefined}
+                error={errors.name}
+              />
               <Select
                 label="Classe"
                 name="assetClass"
-                defaultValue="stock"
+                defaultValue={crypto ? 'crypto' : 'stock'}
                 error={errors.assetClass}
               >
                 {ASSET_CLASSES.map((option) => (
@@ -125,7 +137,26 @@ function OperationForm({
             </div>
           )}
 
-          {trade ? (
+          {kind === 'deposit' && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Input
+                label="Quantité détenue"
+                name="quantity"
+                inputMode="decimal"
+                placeholder={crypto ? '0,25' : '3'}
+                error={errors.quantity}
+              />
+              <Input
+                label="Prix de revient d’une unité (€)"
+                name="unitPrice"
+                inputMode="decimal"
+                placeholder="Facultatif"
+                hint="Vide : le cours de ce jour-là. Aucun mouvement d’argent sur le compte."
+                error={errors.unitPrice}
+              />
+            </div>
+          )}
+          {kind === 'deposit' ? null : trade ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Input
                 label="Quantité"
@@ -219,7 +250,7 @@ function OperationsTable({ operations }: { operations: OperationRow[] }) {
                   ? -operation.amountCents
                   : operation.amountCents
               }
-              neutral={operation.kind === 'buy' || operation.kind === 'sell'}
+              neutral={operation.kind !== 'dividend' && operation.kind !== 'fee'}
               className="text-ink"
             />
           ),

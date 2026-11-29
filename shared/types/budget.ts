@@ -111,13 +111,19 @@ export const ASSET_CLASS_LABELS: Record<AssetClass, string> = {
   other: 'Autres',
 }
 
-export const OPERATION_KINDS = ['buy', 'sell', 'dividend', 'fee'] as const
+/**
+ * « deposit » (apport): units already held, brought in without money
+ * moving on the account (a crypto wallet declared as it is, securities
+ * transferred from another broker).
+ */
+export const OPERATION_KINDS = ['buy', 'sell', 'deposit', 'dividend', 'fee'] as const
 
 export type OperationKind = (typeof OPERATION_KINDS)[number]
 
 export const OPERATION_LABELS: Record<OperationKind, string> = {
   buy: 'Achat',
   sell: 'Vente',
+  deposit: 'Apport',
   dividend: 'Dividende',
   fee: 'Frais',
 }
