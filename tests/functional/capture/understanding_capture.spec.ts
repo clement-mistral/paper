@@ -84,7 +84,10 @@ test.group('Understanding | tasks', (group) => {
 
     await bills.markPaid(bill.id)
     await sync.sync()
-    const paidTask = await Task.findByOrFail('source_id', bill.id)
+    /** By source type too: the draft recipe can have the same id as the bill. */
+    const paidTask = await Task.query()
+      .where({ sourceType: 'bill', sourceId: bill.id })
+      .firstOrFail()
     assert.isNotNull(paidTask.doneAt)
   })
 })
