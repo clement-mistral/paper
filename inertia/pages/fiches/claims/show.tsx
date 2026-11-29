@@ -13,8 +13,13 @@ import { ICON_STROKE } from '~/lib/icons'
 import { claimStatusLabels } from '~/lib/labels'
 import type { ClaimDetail } from '#shared/types/maison'
 import type { InertiaProps } from '~/types'
+import DocumentsSection from '~/components/domain/documents_section'
+import type { DocumentRow } from '#shared/types/documents'
 
-export default function ClaimShow({ claim }: InertiaProps<{ claim: ClaimDetail }>) {
+export default function ClaimShow({
+  claim,
+  documents,
+}: InertiaProps<{ claim: ClaimDetail; documents: DocumentRow[] }>) {
   const amount = (label: string, cents: number | null) =>
     cents ? [{ label, value: formatAmount(cents) }] : []
   const date = (label: string, value: string | null) =>
@@ -93,6 +98,7 @@ export default function ClaimShow({ claim }: InertiaProps<{ claim: ClaimDetail }
             : []),
         ]}
       />
+      <DocumentsSection attachableType="claim" attachableId={claim.id} documents={documents} />
     </Page>
   )
 }

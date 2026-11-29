@@ -17,7 +17,7 @@ export default function Invitation({
     return (
       <>
         <Head title="Invitation expirée" />
-        <h1 className="text-2xl font-bold text-ink">Invitation expirée</h1>
+        <h1 className="text-2xl font-semibold text-ink">Invitation expirée</h1>
         <Callout className="mt-6" title="Ce lien n’est plus valable">
           Il a déjà servi ou date de plus de 7 jours. Demandez un nouveau lien à un membre du foyer
           (Profil → Foyer).
@@ -35,7 +35,7 @@ export default function Invitation({
   return (
     <>
       <Head title="Rejoindre le foyer" />
-      <h1 className="text-2xl font-bold text-ink">Rejoindre le foyer</h1>
+      <h1 className="text-2xl font-semibold text-ink">Rejoindre le foyer</h1>
       <p className="mt-1 text-sm text-muted">
         {invitedBy} vous invite sur Paper : vous partagerez l’agenda, l’argent, les listes et les
         fiches. Votre bilan du jour et vos notifications restent les vôtres.

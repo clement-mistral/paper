@@ -4,10 +4,10 @@ import { inject } from '@adonisjs/core'
 import { Exception } from '@adonisjs/core/exceptions'
 import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import PersonalProject from '#domains/projects/models/personal_project'
-import PersonalProjectLink from '#domains/projects/models/personal_project_link'
 import PersonalProjectNote from '#domains/projects/models/personal_project_note'
 import PersonalProjectTask from '#domains/projects/models/personal_project_task'
 import AccountService from '#domains/budget/services/account_service'
+import DocumentService from '#domains/documents/services/document_service'
 import TransactionService from '#domains/budget/services/transaction_service'
 import { displayName } from '#services/household_service'
 import { toIsoDate } from '#support/dates'
@@ -26,7 +26,7 @@ export type ProjectUpdate = {
 
 /**
  * Public service of the Projects module: personal projects with their
- * notes, tasks, links and expenses.
+ * notes, tasks, documents (links to Proton Drive and the web) and expenses.
  *
  * A project is seen by its owner only, unless shared with the household;
  * a shared project's content can be edited by everyone, its settings
@@ -37,7 +37,8 @@ export type ProjectUpdate = {
 export default class ProjectService {
   constructor(
     private transactions: TransactionService,
-    private accounts: AccountService
+    private accounts: AccountService,
+    private documents: DocumentService
   ) {}
 
   private visible(userId: number): ModelQueryBuilderContract<typeof PersonalProject> {
@@ -67,15 +68,17 @@ export default class ProjectService {
       .withCount('tasks', (query) => query.whereNotNull('done_at').as('task_done_count'))
       .withCount('notes', (query) => query.as('note_count'))
       .orderBy('updated_at', 'desc')
-    const spent = await this.transactions.totalsForSources(
-      PROJECT_SOURCE,
-      projects.map((project) => project.id)
-    )
+    const ids = projects.map((project) => project.id)
+    const [spent, documents] = await Promise.all([
+      this.transactions.totalsForSources(PROJECT_SOURCE, ids),
+      this.documentCounts(ids),
+    ])
     return projects.map((project) =>
       this.card(project, userId, spent.get(project.id) ?? 0, {
         taskCount: Number(project.$extras.task_count),
         taskDoneCount: Number(project.$extras.task_done_count),
         noteCount: Number(project.$extras.note_count),
+        documentCount: documents.get(project.id) ?? 0,
       })
     )
   }
@@ -86,15 +89,18 @@ export default class ProjectService {
       loader
         .load('notes', (query) => query.preload('createdBy').orderBy('created_at', 'desc'))
         .load('tasks', (query) => query.orderBy('position').orderBy('id'))
-        .load('links', (query) => query.orderBy('created_at'))
     )
-    const expenses = await this.transactions.forSource(PROJECT_SOURCE, id)
+    const [expenses, documents] = await Promise.all([
+      this.transactions.forSource(PROJECT_SOURCE, id),
+      this.documents.forAttachable('personal_project', id),
+    ])
     const spent = expenses.reduce((total, row) => total - row.amountCents, 0)
     return {
       ...this.card(project, userId, spent, {
         taskCount: project.tasks.length,
         taskDoneCount: project.tasks.filter((task) => task.doneAt !== null).length,
         noteCount: project.notes.length,
+        documentCount: documents.length,
       }),
       description: project.description,
       notes: project.notes.map((note) => ({
@@ -108,12 +114,7 @@ export default class ProjectService {
         title: task.title,
         done: task.doneAt !== null,
       })),
-      links: project.links.map((link) => ({
-        id: link.id,
-        url: link.url,
-        title: link.title,
-        host: new URL(link.url).hostname.replace(/^www\./, ''),
-      })),
+      documents,
       expenses: expenses.map((row) => ({
         id: row.id,
         label: row.label,
@@ -205,17 +206,6 @@ export default class ProjectService {
     await PersonalProjectTask.query().where({ id: taskId, personalProjectId: project.id }).delete()
   }
 
-  async addLink(userId: number, id: number, url: string, title: string | null) {
-    const project = await this.find(userId, id)
-    await PersonalProjectLink.create({ personalProjectId: project.id, url, title: title || null })
-    await this.touch(project)
-  }
-
-  async deleteLink(userId: number, id: number, linkId: number) {
-    const project = await this.find(userId, id)
-    await PersonalProjectLink.query().where({ id: linkId, personalProjectId: project.id }).delete()
-  }
-
   /**
    * An expense of the project: a real one, in Argent, on the default
    * account.
@@ -246,6 +236,18 @@ export default class ProjectService {
     await db.transaction((trx) => this.transactions.delete(transactionId, trx))
   }
 
+  private async documentCounts(ids: number[]): Promise<Map<number, number>> {
+    if (ids.length === 0) return new Map()
+    const rows = await db
+      .from('documents')
+      .where('attachable_type', 'personal_project')
+      .whereIn('attachable_id', ids)
+      .groupBy('attachable_id')
+      .select('attachable_id')
+      .count('* as total')
+    return new Map(rows.map((row) => [Number(row.attachable_id), Number(row.total)]))
+  }
+
   /** Recently touched projects come first on the board. */
   private async touch(project: PersonalProject) {
     project.updatedAt = DateTime.now()
@@ -256,11 +258,17 @@ export default class ProjectService {
     project: PersonalProject,
     userId: number,
     spentCents: number,
-    counts: { taskCount: number; taskDoneCount: number; noteCount: number }
+    counts: {
+      taskCount: number
+      taskDoneCount: number
+      noteCount: number
+      documentCount: number
+    }
   ): ProjectCard {
     return {
       id: project.id,
       title: project.title,
+      description: project.description,
       status: project.status,
       shared: project.shared,
       mine: project.userId === userId,

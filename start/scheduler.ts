@@ -4,8 +4,8 @@
 |--------------------------------------------------------------------------
 |
 | Paper runs as a single self-hosted process, so scheduled work lives in
-| the web server: subscription debits are recorded at boot (catching up
-| any missed day) and automatic tasks are reconciled (a bill becoming due
+| the web server: subscription debits and recurring incomes are recorded
+| at boot and every hour (catching up any missed day) and automatic tasks are reconciled (a bill becoming due
 | soon), at boot and then every hour. Both jobs are idempotent.
 | `node ace subscriptions:charge` runs the debits by hand. The reminders
 | of the daily review and of deadlines (push notifications) are checked
@@ -31,6 +31,17 @@ async function chargeSubscriptions() {
     await subscriptions.chargeDue()
   } catch (error) {
     logger.error({ err: error }, 'subscription debits failed')
+  }
+}
+
+async function recordIncomes() {
+  try {
+    const { default: RecurringIncomeService } =
+      await import('#domains/budget/services/recurring_income_service')
+    const incomes = await app.container.make(RecurringIncomeService)
+    await incomes.recordDue()
+  } catch (error) {
+    logger.error({ err: error }, 'recurring incomes failed')
   }
 }
 
@@ -88,6 +99,7 @@ async function everyFiveMinutes() {
 
 async function hourly() {
   await chargeSubscriptions()
+  await recordIncomes()
   await syncTasks()
   await refreshNews()
 }

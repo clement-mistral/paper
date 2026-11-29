@@ -13,8 +13,9 @@
  * The pages kept are personal: they are dropped at login and logout.
  * Changes made offline are queued by the page itself (shopping list).
  */
-const SHELL_CACHE = 'paper-shell-v2'
-const STATIC_CACHE = 'paper-static-v1'
+/** Bumped when the icons change: installed apps fetch the new ones. */
+const SHELL_CACHE = 'paper-shell-v3'
+const STATIC_CACHE = 'paper-static-v2'
 const PAGES_CACHE = 'paper-pages-v1'
 const CACHES = [SHELL_CACHE, STATIC_CACHE, PAGES_CACHE]
 const SHELL = ['/offline.html', '/icons/icon-192.png', '/icons/icon.svg']

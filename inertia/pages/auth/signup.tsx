@@ -8,7 +8,7 @@ export default function Signup() {
   return (
     <>
       <Head title="Créer un compte" />
-      <h1 className="text-2xl font-bold text-ink">Créer un compte</h1>
+      <h1 className="text-2xl font-semibold text-ink">Créer un compte</h1>
       <p className="mt-1 text-sm text-muted">
         Ce premier compte crée le foyer ; vous inviterez ensuite les autres depuis votre profil.
       </p>

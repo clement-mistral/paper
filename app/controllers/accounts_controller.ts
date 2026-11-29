@@ -3,12 +3,14 @@ import type { HttpContext } from '@adonisjs/core/http'
 import AccountService from '#domains/budget/services/account_service'
 import { accountValidator } from '#domains/budget/validators/account'
 import MoneyView from '#views/money_view'
+import DocumentService from '#domains/documents/services/document_service'
 
 @inject()
 export default class AccountsController {
   constructor(
     private accounts: AccountService,
-    private money: MoneyView
+    private money: MoneyView,
+    private documents: DocumentService
   ) {}
 
   async index({ inertia }: HttpContext) {
@@ -33,7 +35,12 @@ export default class AccountsController {
       this.money.recentTransactions({ accountId: id }),
     ])
     const balanceHistory = await this.money.balanceHistory(id, account.openingBalanceCents)
-    return inertia.render('fiches/accounts/show', { account, transactions, balanceHistory })
+    return inertia.render('fiches/accounts/show', {
+      account,
+      transactions,
+      balanceHistory,
+      documents: await this.documents.forAttachable('account', Number(params.id)),
+    })
   }
 
   async edit({ inertia, params }: HttpContext) {

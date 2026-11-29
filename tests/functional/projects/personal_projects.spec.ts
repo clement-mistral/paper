@@ -38,7 +38,7 @@ async function board(browser: Browser) {
 test.group('Projects | personal projects', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('notes, tasks and links of one project', async ({ assert }) => {
+  test('notes, tasks and documents of one project', async ({ assert }) => {
     const { browser } = await member('camille@paper.local', 'Camille Durand')
     const created = await send(browser, 'POST', urlFor('personal_projects.store'), {
       title: 'Refaire le jardin',
@@ -56,12 +56,18 @@ test.group('Projects | personal projects', (group) => {
     await send(browser, 'POST', urlFor('personal_projects.notes.store', { id }), {
       body: 'Tomates au fond, côté sud.',
     })
-    await send(browser, 'POST', urlFor('personal_projects.links.store', { id }), {
+    await send(browser, 'POST', urlFor('documents.store'), {
+      attachableType: 'personal_project',
+      attachableId: id,
       url: 'https://www.rustica.fr/potager',
       title: 'Potager débutant',
+      kind: 'link',
     })
-    const refused = await send(browser, 'POST', urlFor('personal_projects.links.store', { id }), {
+    const refused = await send(browser, 'POST', urlFor('documents.store'), {
+      attachableType: 'personal_project',
+      attachableId: id,
       url: 'javascript:alert(1)',
+      kind: 'link',
     })
     assert.equal(refused.status, 302, 'sent back with an error')
 
@@ -89,12 +95,18 @@ test.group('Projects | personal projects', (group) => {
       [['Tomates au fond, côté sud.', 'Camille Durand']]
     )
     assert.deepEqual(
-      shown.links.map((link) => [link.title, link.host]),
-      [['Potager débutant', 'rustica.fr']]
+      shown.documents.map((document) => [document.title, document.host, document.kind]),
+      [['Potager débutant', 'rustica.fr', 'link']]
     )
 
     const [card] = await board(browser)
-    assert.include(card, { status: 'active', taskCount: 2, taskDoneCount: 1, noteCount: 1 })
+    assert.include(card, {
+      status: 'active',
+      taskCount: 2,
+      taskDoneCount: 1,
+      noteCount: 1,
+      documentCount: 1,
+    })
   })
 
   test('private to its owner until shared; sharing is the owner’s call', async ({ assert }) => {

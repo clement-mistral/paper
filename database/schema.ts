@@ -111,6 +111,23 @@ export class BillSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class CalendarFeedSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'lastReadAt', 'token', 'updatedAt', 'userId'] as const
+  $columns = CalendarFeedSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column.dateTime()
+  declare lastReadAt: DateTime | null
+  @column()
+  declare token: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare userId: number
+}
+
 export class CaptureAliasSchema extends BaseModel {
   static $columns = ['createdAt', 'entityId', 'entityType', 'id', 'origin', 'phrase', 'updatedAt'] as const
   $columns = CaptureAliasSchema.$columns
@@ -280,6 +297,29 @@ export class DeadlineReminderSettingSchema extends BaseModel {
   declare updatedAt: DateTime | null
   @column()
   declare userId: number | null
+}
+
+export class DocumentSchema extends BaseModel {
+  static $columns = ['attachableId', 'attachableType', 'createdAt', 'createdById', 'id', 'kind', 'title', 'updatedAt', 'url'] as const
+  $columns = DocumentSchema.$columns
+  @column()
+  declare attachableId: number
+  @column()
+  declare attachableType: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdById: number | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare kind: string
+  @column()
+  declare title: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare url: string
 }
 
 export class ElectricalCircuitSchema extends BaseModel {
@@ -867,23 +907,6 @@ export class PantryMovementSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
-export class PersonalProjectLinkSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'personalProjectId', 'title', 'updatedAt', 'url'] as const
-  $columns = PersonalProjectLinkSchema.$columns
-  @column.dateTime({ autoCreate: true })
-  declare createdAt: DateTime
-  @column({ isPrimary: true })
-  declare id: number
-  @column()
-  declare personalProjectId: number
-  @column()
-  declare title: string | null
-  @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime | null
-  @column()
-  declare url: string
-}
-
 export class PersonalProjectNoteSchema extends BaseModel {
   static $columns = ['body', 'createdAt', 'createdById', 'id', 'personalProjectId', 'updatedAt'] as const
   $columns = PersonalProjectNoteSchema.$columns
@@ -1071,6 +1094,31 @@ export class RecipeSchema extends BaseModel {
   declare servings: number
   @column()
   declare steps: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class RecurringIncomeSchema extends BaseModel {
+  static $columns = ['accountId', 'amountCents', 'createdAt', 'dayOfMonth', 'id', 'isActive', 'label', 'nextOn', 'notes', 'updatedAt'] as const
+  $columns = RecurringIncomeSchema.$columns
+  @column()
+  declare accountId: number | null
+  @column()
+  declare amountCents: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare dayOfMonth: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare isActive: boolean
+  @column()
+  declare label: string
+  @column.date()
+  declare nextOn: DateTime
+  @column()
+  declare notes: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }
@@ -1312,6 +1360,19 @@ export class UserSchema extends BaseModel {
   declare id: number
   @column({ serializeAs: null })
   declare password: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class UsualShoppingItemSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'label', 'updatedAt'] as const
+  $columns = UsualShoppingItemSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare label: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }

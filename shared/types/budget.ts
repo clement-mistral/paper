@@ -57,6 +57,30 @@ export type TransactionRow = {
   createdById: number | null
 }
 
+export const TRANSACTION_KINDS = ['depenses', 'entrees', 'virements'] as const
+
+/** The filters of « Toutes les transactions », as in its URL. */
+export type TransactionFilters = {
+  q: string | null
+  /** `YYYY-MM`. */
+  mois: string | null
+  /** An envelope id, or `aucune` (without one). */
+  enveloppe: number | 'aucune' | null
+  compte: number | null
+  type: (typeof TRANSACTION_KINDS)[number] | null
+  page: number
+}
+
+export type TransactionSearch = {
+  filters: TransactionFilters
+  rows: TransactionRow[]
+  /** Over every page of the selection; transfers in neither sum. */
+  count: number
+  spentCents: number
+  incomeCents: number
+  pages: number
+}
+
 export type MoneyOverview = {
   spentThisMonthCents: number
   incomeThisMonthCents: number
@@ -111,13 +135,19 @@ export const ASSET_CLASS_LABELS: Record<AssetClass, string> = {
   other: 'Autres',
 }
 
-export const OPERATION_KINDS = ['buy', 'sell', 'dividend', 'fee'] as const
+/**
+ * « deposit » (apport): units already held, brought in without money
+ * moving on the account (a crypto wallet declared as it is, securities
+ * transferred from another broker).
+ */
+export const OPERATION_KINDS = ['buy', 'sell', 'deposit', 'dividend', 'fee'] as const
 
 export type OperationKind = (typeof OPERATION_KINDS)[number]
 
 export const OPERATION_LABELS: Record<OperationKind, string> = {
   buy: 'Achat',
   sell: 'Vente',
+  deposit: 'Apport',
   dividend: 'Dividende',
   fee: 'Frais',
 }
@@ -287,4 +317,48 @@ export type InvestmentPlanRow = {
   amountCents: number
   dayOfMonth: number
   startsOn: string
+}
+
+/** An income that comes back each month (salary, allowance, rent). */
+export type RecurringIncomeRow = {
+  id: number
+  label: string
+  amountCents: number
+  dayOfMonth: number
+  accountId: number | null
+  accountName: string | null
+  /** The next day it is due. */
+  nextOn: string
+  isActive: boolean
+}
+
+/** What moves the current accounts by the end of the month. */
+export type ForecastEvent = {
+  date: string
+  label: string
+  /** Signed: positive for money in. */
+  cents: number
+  kind: 'income' | 'subscription' | 'bill' | 'plan'
+}
+
+/**
+ * The balance of the current accounts expected at the end of the month:
+ * today's, plus the incomes to come, minus the debits, bills and planned
+ * investments to come and what the envelopes still allow.
+ */
+export type MoneyForecast = {
+  /** Last day of the month, `YYYY-MM-DD`. */
+  endOn: string
+  /** False when there is no current account to forecast. */
+  hasCurrentAccount: boolean
+  todayCents: number
+  incomeCents: number
+  debitsCents: number
+  billsCents: number
+  plansCents: number
+  /** Left in the envelopes' budgets, beyond the debits and bills above. */
+  envelopesCents: number
+  endCents: number
+  /** Dated events to come, in order. */
+  upcoming: ForecastEvent[]
 }

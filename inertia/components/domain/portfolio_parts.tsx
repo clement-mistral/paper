@@ -62,8 +62,11 @@ const SLICE_COLORS = [
 export function AllocationBar({
   slices,
   colorOf,
+  narrow = false,
 }: {
   slices: Array<Pick<AllocationSlice, 'label' | 'cents'> & { key: string }>
+  /** In a narrow tile: the legend in one column. */
+  narrow?: boolean
   /** A class per slice; by default shades of Budget's green, then of ink. */
   colorOf?: (key: string, index: number) => string
 }) {
@@ -93,7 +96,7 @@ export function AllocationBar({
           />
         ))}
       </div>
-      <ul className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+      <ul className={cn('grid grid-cols-1 gap-x-6 gap-y-1', !narrow && 'sm:grid-cols-2')}>
         {slices.map((slice, index) => {
           const negative = slice.cents < 0
           return (

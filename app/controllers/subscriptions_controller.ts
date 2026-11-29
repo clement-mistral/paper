@@ -3,12 +3,14 @@ import type { HttpContext } from '@adonisjs/core/http'
 import SubscriptionService from '#domains/maison/services/subscription_service'
 import { subscriptionFormValidator } from '#domains/maison/validators/forms'
 import BudgetOptionsView from '#views/budget_options_view'
+import DocumentService from '#domains/documents/services/document_service'
 
 @inject()
 export default class SubscriptionsController {
   constructor(
     private subscriptions: SubscriptionService,
-    private budget: BudgetOptionsView
+    private budget: BudgetOptionsView,
+    private documents: DocumentService
   ) {}
 
   async index({ inertia }: HttpContext) {
@@ -38,6 +40,7 @@ export default class SubscriptionsController {
       this.subscriptions.charges(id),
     ])
     return inertia.render('fiches/subscriptions/show', {
+      documents: await this.documents.forAttachable('subscription', Number(params.id)),
       subscription,
       charges,
       options: await this.budget.options(),

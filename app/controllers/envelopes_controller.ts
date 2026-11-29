@@ -3,12 +3,14 @@ import type { HttpContext } from '@adonisjs/core/http'
 import EnvelopeService from '#domains/budget/services/envelope_service'
 import { envelopeValidator } from '#domains/budget/validators/envelope'
 import MoneyView from '#views/money_view'
+import DocumentService from '#domains/documents/services/document_service'
 
 @inject()
 export default class EnvelopesController {
   constructor(
     private envelopes: EnvelopeService,
-    private money: MoneyView
+    private money: MoneyView,
+    private documents: DocumentService
   ) {}
 
   async index({ inertia }: HttpContext) {
@@ -33,7 +35,12 @@ export default class EnvelopesController {
       this.money.recentTransactions({ envelopeId: id }),
       this.money.monthlySpending({ envelopeId: id }),
     ])
-    return inertia.render('fiches/envelopes/show', { envelope, transactions, monthlySpending })
+    return inertia.render('fiches/envelopes/show', {
+      envelope,
+      transactions,
+      monthlySpending,
+      documents: await this.documents.forAttachable('envelope', Number(params.id)),
+    })
   }
 
   async edit({ inertia, params }: HttpContext) {

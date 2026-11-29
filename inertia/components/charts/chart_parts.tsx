@@ -24,7 +24,7 @@ export function ChartTooltip({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-control border border-border bg-bg px-2.5 py-1.5 whitespace-nowrap shadow-sm"
+      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-control border border-border bg-surface px-2.5 py-1.5 whitespace-nowrap shadow-sm"
       style={{ left, top: Math.max(y - 10, 0) }}
     >
       <p className="flex items-center gap-1.5 text-sm font-semibold text-ink tabular-nums">

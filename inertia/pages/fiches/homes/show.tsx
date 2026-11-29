@@ -29,6 +29,8 @@ import {
 } from '~/lib/labels'
 import type { ChoreRow, ChoreSuggestion, HomeDetail } from '#shared/types/maison'
 import type { InertiaProps } from '~/types'
+import DocumentsSection from '~/components/domain/documents_section'
+import type { DocumentRow } from '#shared/types/documents'
 
 const muted = <span className="text-muted">—</span>
 
@@ -232,7 +234,13 @@ export default function HomeShow({
   home,
   chores,
   choreSuggestions,
-}: InertiaProps<{ home: HomeDetail; chores: ChoreRow[]; choreSuggestions: ChoreSuggestion[] }>) {
+  documents,
+}: InertiaProps<{
+  home: HomeDetail
+  chores: ChoreRow[]
+  choreSuggestions: ChoreSuggestion[]
+  documents: DocumentRow[]
+}>) {
   const totalPower = home.circuits.reduce((total, circuit) => total + (circuit.powerWatts ?? 0), 0)
 
   return (
@@ -545,6 +553,7 @@ export default function HomeShow({
           }
         />
       </Section>
+      <DocumentsSection attachableType="home" attachableId={home.id} documents={documents} />
     </Page>
   )
 }

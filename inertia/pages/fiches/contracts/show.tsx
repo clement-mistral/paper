@@ -16,8 +16,13 @@ import { ICON_STROKE } from '~/lib/icons'
 import { contractCategoryLabels } from '~/lib/labels'
 import type { ContractDetail } from '#shared/types/maison'
 import type { InertiaProps } from '~/types'
+import DocumentsSection from '~/components/domain/documents_section'
+import type { DocumentRow } from '#shared/types/documents'
 
-export default function ContractShow({ contract }: InertiaProps<{ contract: ContractDetail }>) {
+export default function ContractShow({
+  contract,
+  documents,
+}: InertiaProps<{ contract: ContractDetail; documents: DocumentRow[] }>) {
   const optional = (label: string, value: string | null) => (value ? [{ label, value }] : [])
   const renewal = contract.tacitRenewal
     ? `Tacite, pour ${contract.renewalMonths ?? 12} mois`
@@ -101,6 +106,11 @@ export default function ContractShow({ contract }: InertiaProps<{ contract: Cont
           <ClaimTable claims={contract.claims} />
         </Section>
       )}
+      <DocumentsSection
+        attachableType="contract"
+        attachableId={contract.id}
+        documents={documents}
+      />
     </Page>
   )
 }

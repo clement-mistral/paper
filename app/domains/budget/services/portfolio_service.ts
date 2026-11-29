@@ -50,7 +50,10 @@ export type OperationInput = {
   assetClass?: AssetClass | null
   kind: OperationKind
   occurredOn: string
-  /** Purchase and sale: units and the price of one, in euros. */
+  /**
+   * Purchase and sale: units and the price of one, in euros. Deposit: the
+   * units, and the cost of one when known (else the close of that day).
+   */
   quantity?: number | null
   unitPrice?: number | null
   feesCents?: number | null
@@ -92,6 +95,14 @@ function sourceOf(kind: OperationKind): string {
   return TRADE_SOURCE
 }
 
+/**
+ * In a crypto wallet « BTC » means Bitcoin in euros: « BTC-EUR », the
+ * Yahoo Finance symbol. A symbol with a pair or a market is kept.
+ */
+function cryptoSymbol(symbol: string | null, crypto: boolean): string | null {
+  return symbol && crypto && /^[A-Z0-9]{2,10}$/.test(symbol) ? `${symbol}-EUR` : symbol
+}
+
 /** « 3 », « 0,125 » */
 function quantityLabel(quantity: number): string {
   return quantity.toLocaleString('fr-FR', { maximumFractionDigits: 8 })
@@ -114,15 +125,21 @@ export default class PortfolioService {
   /* ------------------------------------------------------------------ */
 
   /**
-   * Records a purchase, a sale, a dividend or a fee, and its money on the
-   * account: a trade moves the cash (neither spent nor earned), a dividend
-   * is income, a fee an expense. A new line is opened on a first purchase.
+   * Records a purchase, a sale, a deposit, a dividend or a fee, and its
+   * money on the account: a trade moves the cash (neither spent nor
+   * earned), a dividend is income, a fee an expense; a deposit moves no
+   * money. A new line is opened on a first purchase or deposit.
    */
   async recordOperation(
     input: OperationInput,
     meta: { captureText?: string } = {},
     client?: TransactionClientContract
   ): Promise<{ operation: InvestmentOperation; holding: Holding; cashAfterCents: number }> {
+    /** Asked before the transaction: the quotes may call Yahoo. */
+    const depositPrice =
+      input.kind === 'deposit' && !(input.unitPrice && input.unitPrice > 0)
+        ? await this.closeInEuros(await this.symbolOf(input, client), input.occurredOn)
+        : null
     const run = async (trx: TransactionClientContract) => {
       const account = await Account.findOrFail(input.accountId, { client: trx })
       const holding = await this.holdingFor(account, input, trx)
@@ -150,6 +167,20 @@ export default class PortfolioService {
         if (amount < 0) invalid('fees', 'Les frais dépassent le montant de la vente.')
         operation.merge({ quantity, unitPrice, feesCents: fees, amountCents: amount })
         label = `${input.kind === 'buy' ? 'Achat' : 'Vente'} ${quantityLabel(quantity)} ${holding.name}`
+      } else if (input.kind === 'deposit') {
+        const quantity = input.quantity ?? 0
+        if (!(quantity > 0)) invalid('quantity', 'Indiquez une quantité.')
+        const unitPrice = input.unitPrice && input.unitPrice > 0 ? input.unitPrice : depositPrice
+        if (unitPrice === null) {
+          invalid('unitPrice', 'Pas de cours connu à cette date : indiquez le prix d’une unité.')
+        }
+        operation.merge({
+          quantity,
+          unitPrice,
+          feesCents: 0,
+          amountCents: Math.round(quantity * unitPrice * 100),
+        })
+        label = `Apport ${quantityLabel(quantity)} ${holding.name}`
       } else {
         const amount = Math.abs(input.amountCents ?? 0)
         if (amount === 0) invalid('amount', 'Indiquez le montant.')
@@ -164,7 +195,9 @@ export default class PortfolioService {
         invalid('quantity', 'Vous vendez plus que vous ne déteniez à cette date.')
       }
       await operation.save()
-      await this.recordMoney(operation, account.id, label, trx, meta)
+      if (operation.kind !== 'deposit') {
+        await this.recordMoney(operation, account.id, label, trx, meta)
+      }
       const cash = await this.cashOf(account.id, trx)
       return { operation, holding, cashAfterCents: cash }
     }
@@ -187,7 +220,9 @@ export default class PortfolioService {
           },
         ])
       }
-      await this.transactions.deleteForSource(sourceOf(operation.kind), operation.id, trx)
+      if (operation.kind !== 'deposit') {
+        await this.transactions.deleteForSource(sourceOf(operation.kind), operation.id, trx)
+      }
       await operation.delete()
       return operation
     }
@@ -289,7 +324,8 @@ export default class PortfolioService {
       if (!holding) invalid('holdingId', 'Cette ligne n’est pas sur ce compte.')
       return holding
     }
-    const symbol = input.symbol?.trim().toUpperCase() || null
+    const crypto = account.wrapper === 'crypto' || input.assetClass === 'crypto'
+    const symbol = cryptoSymbol(input.symbol?.trim().toUpperCase() || null, crypto)
     const name = input.name?.trim() || null
     if (!symbol && !name) invalid('holdingId', 'Choisissez une ligne ou indiquez un symbole.')
 
@@ -303,15 +339,19 @@ export default class PortfolioService {
           .whereILike('name', name!)
           .first()
     if (existing) return existing
-    if (input.kind !== 'buy') {
-      invalid('holdingId', 'Cette ligne n’existe pas encore : commencez par un achat.')
+    if (input.kind !== 'buy' && input.kind !== 'deposit') {
+      invalid('holdingId', 'Cette ligne n’existe pas encore : commencez par un achat ou un apport.')
     }
     const holding = new Holding().useTransaction(trx)
     holding.merge({
       accountId: account.id,
       symbol,
       name: name ?? MARKET_NAMES[symbol!] ?? symbol!,
-      assetClass: input.assetClass ?? (symbol && /-(EUR|USD)$/.test(symbol) ? 'crypto' : 'stock'),
+      assetClass:
+        input.assetClass ??
+        (account.wrapper === 'crypto' || (symbol && /-(EUR|USD)$/.test(symbol))
+          ? 'crypto'
+          : 'stock'),
     })
     await holding.save()
     return holding
@@ -355,6 +395,33 @@ export default class PortfolioService {
         )
         break
     }
+  }
+
+  /** The symbol an operation is about: its line's, or the one typed. */
+  private async symbolOf(
+    input: OperationInput,
+    client?: TransactionClientContract
+  ): Promise<string | null> {
+    if (input.holdingId) {
+      const holding = await Holding.find(input.holdingId, { client })
+      return holding?.symbol ?? null
+    }
+    const account = await Account.find(input.accountId, { client })
+    const crypto = account?.wrapper === 'crypto' || input.assetClass === 'crypto'
+    return cryptoSymbol(input.symbol?.trim().toUpperCase() || null, crypto)
+  }
+
+  /** The euro close of a symbol on a day (last one before), null when unknown. */
+  private async closeInEuros(symbol: string | null, day: string): Promise<number | null> {
+    if (!symbol) return null
+    const charts = await this.quotes.charts([symbol])
+    const chart = charts.get(symbol)
+    const close = chart ? closeOn(chart.bars, day) : null
+    if (!close) return null
+    const currency = chart!.currency ?? 'EUR'
+    const rates = await this.quotes.toEuroRates([currency], day)
+    const rate = rates.get(currency) ?? null
+    return rate === null ? null : close.close * rate
   }
 
   private toOperation(operation: InvestmentOperation): Operation {
@@ -614,9 +681,9 @@ export default class PortfolioService {
     const startPrice = before.quantity > 0 ? priceOn(yearStart, startRate) : null
     const yearOps = operations.filter((operation) => operation.occurredOn > yearStart)
     const yearFlows = yearOps
-      .filter((operation) => operation.kind === 'buy' || operation.kind === 'sell')
+      .filter((operation) => operation.kind !== 'dividend' && operation.kind !== 'fee')
       .map((operation) => ({
-        cents: operation.kind === 'buy' ? operation.amountCents : -operation.amountCents,
+        cents: operation.kind === 'sell' ? -operation.amountCents : operation.amountCents,
         weight:
           DateTime.fromISO(day).diff(DateTime.fromISO(operation.occurredOn), 'days').days / span,
       }))
@@ -669,6 +736,9 @@ export default class PortfolioService {
 
   /** « 1 234,56 € d’achat » for flash messages. */
   static describe(operation: InvestmentOperation, holding: Holding): string {
+    if (operation.kind === 'deposit') {
+      return `Apport de ${quantityLabel(operation.quantity ?? 0)} ${holding.name} (${formatAmount(operation.amountCents)} ce jour-là)`
+    }
     if (operation.kind === 'buy' || operation.kind === 'sell') {
       return `${operation.kind === 'buy' ? 'Achat' : 'Vente'} de ${quantityLabel(operation.quantity ?? 0)} ${holding.name} (${formatAmount(operation.amountCents)})`
     }

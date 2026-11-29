@@ -22,12 +22,12 @@ Une **seule application** AdonisJS + Inertia + React qui regroupe :
 Les domaines **ne sont pas des apps séparées** dans l'UI. Ce sont des **étiquettes** posées sur chaque élément.
 La navigation principale est transverse :
 
-- **Aujourd'hui** — ce qui compte aujourd'hui/demain, tous domaines confondus
-- **Agenda** — tout ce qui a une date (échéances, repas, prélèvements, entretiens), filtrable par domaine
-- **Argent** — chaque euro, d'où qu'il vienne (un plein, une facture, des courses)
-- **Listes** — Courses, À faire, Placards ; remplies automatiquement par les autres domaines
+- **Aujourd'hui** — ce qui compte aujourd'hui/demain, tous domaines confondus, en tableau de bord : une carte « Ta journée » (anneau fait / à cocher, frise des heures avec « maintenant », habitudes en pastilles, accès au bilan), les compteurs retard / courses / budget, « Au programme » en cartes teintées par domaine (sans date en pastilles), « Au menu » ou idées pour ce soir, et « Demain » ; les habitudes de la personne s'y cochent pendant la journée, comme des tâches (même coche que dans le bilan, verrouillée une fois le bilan du jour validé)
+- **Agenda** — tout ce qui a une date (échéances, repas, prélèvements, entretiens), filtrable par domaine. Deux vues, choisies dans l'URL (`AgendaView.agenda(du)` / `month(mois)`, `app/validators/agenda.ts`) : **14 jours** à partir d'aujourd'hui ou de n'importe quel jour (`?du=AAAA-MM-JJ`, « Plus tôt » / « Plus tard » par 14 jours) et **Mois** (`?vue=mois&mois=AAAA-MM`, semaines entières du lundi au dimanche, éléments en étiquettes, points sur téléphone ; un jour ouvre ses 14 jours) ; un paramètre invalide ou à plus de 5 ans affiche aujourd'hui. En tête, une carte de la période (combien de choses prévues, la prochaine, une tuile par jour avec un point par élément à la couleur de son domaine, qui mène au jour), puis chaque jour occupé en panneau avec sa tuile de date, les jours vides repliés
+- **Argent** — chaque euro, d'où qu'il vienne (un plein, une facture, des courses) ; en tête, la carte « Ce mois-ci » (reste à dépenser et anneau, rythme des dépenses face au jour du mois — « Dans les clous » / « Plus vite que le mois » / « Budget dépassé » —, projection de fin de mois au rythme actuel à partir du 5, entrées et sorties) à côté de la **prévision de fin de mois** (`app/views/forecast_view.ts`, comptes courants seulement : solde du jour + revenus réguliers à venir − prélèvements à venir − factures impayées échues d'ici la fin du mois − versements programmés − ce que les enveloppes permettent encore, moins les prélèvements et factures qui leur sont déjà rattachés pour ne rien compter deux fois ; « à venir » = à partir de demain, ce qui tombe aujourd'hui étant déjà enregistré ; détail des lignes et prochains mouvements), puis les enveloppes en cartes, le patrimoine, les **revenus réguliers** (table `recurring_incomes` : libellé, montant, jour du mois ramené à la fin des mois courts, compte ; enregistrés seuls à leur date par le planificateur, `RecurringIncomeService.recordDue`, sans doublon, `source_type = 'recurring_income'`, rattrapage des jours manqués ; annoncés dans l'Agenda ; retirer un revenu garde ceux déjà reçus), les graphiques, et les 12 dernières transactions qui mènent à **Toutes les transactions** (`/argent/transactions`, `MoneyView.searchTransactions`) : recherche par mots sans accents ou par montant (« 12,50 »), filtres mois / enveloppe (ou « sans enveloppe ») / compte / type (dépenses, entrées, virements), totaux de la sélection (virements exclus des sommes), pages de 50 ; tout est dans l'URL, un filtre invalide est ignoré (la virgule d'un montant, que le parseur de query string découpe, est recollée) (orange dès 85 %, rouge au-delà du budget), les graphiques et les transactions
+- **Listes** — Courses, À faire, Placards ; remplies automatiquement par les autres domaines. **Courses habituelles** (table `usual_shopping_items`, une fois par libellé quelle que soit la casse) : enregistrées depuis « Préparer les courses » (plusieurs d'un coup, séparées par des virgules) ou par l'étoile d'un article de la liste ; **« Préparer les courses »** (`/listes/courses/preparer`) les montre en pastilles à toucher (« déjà sur la liste » grisé, « encore en stock » d'après les Placards, à titre indicatif) et ajoute la sélection à la liste, sans doublon avec ce qui y attend encore (raison « Courses habituelles »)
 - **Fiches** — les objets du quotidien : Véhicules, Logement, Abonnements, Recettes, Placements (propriétés + éléments liés + « Mentionnée dans »)
-- **Bilan du jour** (`/bilan`) — chaque soir : argent du jour confirmé, tâches triées (fait / demain / plus tard / abandon), repas (cuisiné / autre / dehors → dépense), habitudes, humeur et note. Faisable jusqu'au lendemain midi ; la **série** de jours validés est le moteur de la routine (module `app/domains/routine`). Rappels par **notification Web Push** (Profil → Notifications) : le soir à l'heure choisie si le bilan n'est pas validé, et à 10 h si celui de la veille attend encore. **Rappels d'échéances** (`DeadlineReminders`) : un point quotidien à l'heure choisie (factures, préavis de contrat, entretiens auto et maison, fins de garantie, tâches du jour sans heure ; J-n, veille, jour J, retard une fois), et une alerte 15 min avant une tâche qui a une heure ; chaque étape est journalisée dans `deadline_reminder_logs` pour n'être envoyée qu'une fois (module `app/domains/notifications`, VAPID + chiffrement RFC 8291 écrits avec `node:crypto`, sans dépendance ; clé `VAPID_PRIVATE_KEY` via `node ace push:keys`).
+- **Bilan du jour** (`/bilan`) — en tête, l'avancement (anneau, étapes cliquables, échéance) à côté de la série et des 14 derniers jours ; les quatre étapes en grille ; une barre « Valider la journée » toujours à portée qui dit ce qui reste. Chaque soir : argent du jour confirmé, tâches triées (fait / demain / plus tard / abandon), repas (cuisiné / autre / dehors → dépense), habitudes, humeur et note. Faisable jusqu'au lendemain midi ; la **série** de jours validés est le moteur de la routine (module `app/domains/routine`). Rappels par **notification Web Push** (Profil → Notifications) : le soir à l'heure choisie si le bilan n'est pas validé, et à 10 h si celui de la veille attend encore. **Rappels d'échéances** (`DeadlineReminders`) : un point quotidien à l'heure choisie (factures, préavis de contrat, entretiens auto et maison, fins de garantie, tâches du jour sans heure ; J-n, veille, jour J, retard une fois), et une alerte 15 min avant une tâche qui a une heure ; chaque étape est journalisée dans `deadline_reminder_logs` pour n'être envoyée qu'une fois (module `app/domains/notifications`, VAPID + chiffrement RFC 8291 écrits avec `node:crypto`, sans dépendance ; clé `VAPID_PRIVATE_KEY` via `node ace push:keys`).
 - **Saisie universelle** (`Ctrl K`) — une phrase (« plein 38 L 67 € ») → aperçu des effets → enregistrement
 
 **Pas de liberté façon Notion** : les types de fiches, leurs champs et les vues sont définis dans le code. L'utilisateur remplit, Paper relie.
@@ -158,85 +158,83 @@ Chaque élément affichable dans Agenda/Aujourd'hui expose un `domain` (`budget 
 
 ## 5. Design system
 
-**Ambiance** : minimaliste façon Notion, fond blanc et texte encre. Deux familles de couleurs :
+**Ambiance** : claire, colorée et un peu futuriste. L'app repose sur un **canevas** (`.app-canvas` : maillage très doux des quatre couleurs de domaine + trame de points) ; chaque page s'ouvre sur une **carte héros** dégradée, et le contenu est posé sur des panneaux de **verre dépoli** (coins 22px, fond `surface` à 80 %, flou). Texte en Inter. Deux familles de couleurs :
 
-- l'**accent** doré (`accent`) porte l'identité de l'app : boutons primaires, bouton « + », logo, focus, sélection, cases à cocher, liens de section, états vides, entrée active de la navigation ;
-- les **quatre couleurs de domaine** indiquent un domaine (icône, pastille, barre de progression, courbe), et colorent aussi les entrées de navigation qui en relèvent (Argent → Budget en vert émeraude, Véhicules → Auto, Logement → Maison, Recettes → Menu).
+- l'**accent** doré (`accent`) porte l'identité de l'app : boutons primaires, bouton « + » (barre du bas sur téléphone), logo, focus, sélection, liens de section neutres, états vides, entrée active de la navigation ;
+- les **quatre couleurs de domaine** sont présentes partout où un domaine est en jeu : héros en tête de page, sections teintées, barre et case à cocher de chaque ligne, pastilles, icônes, barres de progression, courbes ; les entrées de navigation d'un domaine (Argent → Budget, Véhicules → Auto, Logement → Maison, Recettes → Menu) gardent leur couleur même inactives.
 
-Le Journal et le Compte rendu gardent leur mise en page « papier » noir et blanc.
+**Couleur d'une page** : déduite de son URL (`inertia/lib/page_domain.ts` : une fiche prend le domaine de son type, Argent est Budget, Repas est Menu). `Page` en fait une carte héros (`.page-hero` + `.hero-{domaine}`, ou `.hero-mixed` violet → bleu sur les pages transverses : Aujourd'hui, Agenda, Listes, Bilan…) : dégradé profond de la couleur, deux halos qui dérivent lentement (`HeroLights`) sous une fine grille, titre blanc de 44px. Le fil d'Ariane, la description et les actions y sont posés tels quels : **les tokens de couleur sont redéfinis dans le héros** (encre blanche, surfaces et filets en blanc translucide, accent blanc, couleurs de domaine blanches), donc boutons, pastilles et liens y deviennent blancs ou en verre sans classe dédiée. Les `Section` d'une page de domaine sont teintées (dégradé `{domaine}-soft`, filet `{domaine}/25`, titre coloré) ; sur une page transverse elles sont en verre, et chaque ligne porte la couleur de son domaine. `Page bare` retire le héros pour une page qui a le sien (« Aujourd'hui » : salutation en dégradé de texte, puis la carte « Ta journée »).
+
+**Thème sombre** qui suit le réglage du système (`prefers-color-scheme`) : mêmes rôles, valeurs redéfinies sur `:root`. Le Journal et le Compte rendu gardent leur feuille « papier » noir sur blanc dans les deux thèmes (classe `theme-paper`).
 
 ### 5.1 Tokens Tailwind 4 (`inertia/css/app.css`)
 
+`app.css` fait foi ; valeurs du thème clair (le sombre entre parenthèses) :
+
 ```css
-@import 'tailwindcss';
-
 @theme {
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
 
-  --color-bg: #ffffff;
-  --color-sidebar: #fbfbfa;
-  --color-callout: #f7f7f5;
-  --color-hover: #efefed;
-  --color-border: #ebebe9;
-  --color-muted: #6b6b6b;
-  --color-ink: #1f1f1f;
+  --color-bg: #ffffff; /* (#15161b) */
+  --color-surface: #ffffff; /* sections, cartes, menus (#1d1e25) */
+  --color-sidebar: #f7f7fa;
+  --color-callout: #f4f4f8;
+  --color-hover: #ededf3;
+  --color-border: #e6e6ee;
+  --color-muted: #5f6070; /* (#a3a4b4) */
+  --color-ink: #1c1d26; /* (#ececf3) */
 
-  --color-accent: #94690b;
+  --color-accent: #94690b; /* (#d6a93a) */
   --color-accent-ink: #6b4c08;
-  --color-accent-soft: #fbf3dc;
-  --color-accent-bright: #d4a72c;
+  --color-accent-soft: #fcf1d6;
+  --color-on-accent: #ffffff; /* texte posé sur l'accent : jamais `text-bg` */
 
-  --color-budget: #059669;
-  --color-budget-ink: #047857;
-  --color-budget-soft: #e3f5ec;
-  --color-maison: #7c5ce0;
-  --color-maison-ink: #5b3fc4;
-  --color-maison-soft: #f1edfd;
-  --color-auto: #2f7fe0;
-  --color-auto-ink: #1f5fb0;
-  --color-auto-soft: #e8f1fc;
-  --color-menu: #e8604a;
-  --color-menu-ink: #b5412e;
-  --color-menu-soft: #fdece8;
+  --color-budget: #059669; /* -ink #04704f, -soft #d9f4e7 */
+  --color-maison: #7c5ce0; /* -ink #5638c0, -soft #ebe5fd */
+  --color-auto: #2f7fe0; /* -ink #1b5aac, -soft #deebfc */
+  --color-menu: #e8604a; /* -ink #ad3a27, -soft #fde3dc */
+  /* success, warning, danger : idem (couleur, -soft) */
 
-  --color-success: #1e6b40;
-  --color-success-soft: #e7f4ec;
-  --color-warning: #8a5300;
-  --color-warning-soft: #fdf1de;
-  --color-warning-bar: #d98a00;
-  --color-danger: #a8302a;
-  --color-danger-soft: #fbe9e8;
-
-  --radius-tag: 4px;
-  --radius-control: 6px;
-  --radius-card: 8px;
-}
-
-body {
-  font-variant-numeric: tabular-nums;
+  --radius-tag: 6px;
+  --radius-control: 11px;
+  --radius-card: 16px; /* cartes dans un panneau */
+  --radius-panel: 22px; /* sections, tuiles, verre */
+  --radius-hero: 28px;
+  --shadow-card: …; /* surface au repos */
+  --shadow-lift: …; /* survol, menus, toasts */
+  --ease-paper: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 ```
 
+Classes de héros : `hero-mixed`, `hero-budget`, `hero-maison`, `hero-auto`, `hero-menu` (valeurs fixes, identiques dans les deux thèmes : le blanc y garde ≥ 4.5:1 sur les teintes sombres où se pose le texte). Classes d'un domaine (teinte, filet, case à cocher) : `domainMeta` dans `inertia/lib/domains.ts`, écrites en entier pour Tailwind.
+
+Toute paire texte/fond est ≥ 4.5:1 dans les deux thèmes, y compris le texte `muted` et `{domaine}-ink` sur les teintes `-soft` : vérifier un nouveau token dans les deux.
+
 ### 5.2 Règles visuelles
 
-- Fond blanc, filets fins `border`, **peu de cartes** : sections séparées par l'espace et des lignes.
-- Titres de page 36px/700, sections 16px/600, corps 14px/400, labels 13px `muted`.
+- Chaque `Section` est un panneau (`rounded-panel`, `shadow-card`, filet `ring-1`, flou d'arrière-plan) : en verre sur une page transverse, teintée de son `tone` ou du domaine de la page sinon. Les lignes d'une liste sont séparées par des filets fins, la dernière sans filet. Les étapes du bilan ont la même forme (blanches).
+- Ligne d'un élément daté ou d'une tâche : barre verticale de 4px à la couleur du domaine, case à cocher de la même couleur (`accent-{domaine}`) ; les habitudes en or vif (`accent-bright`).
+- Index des Fiches : cartes teintées de leur domaine, icône blanche sur une pastille pleine de la couleur.
+- Titres de page 36px/700 (44px dans le héros, en blanc), sections 16px/600, corps 14px/400, labels 13px `muted`. « Aujourd'hui » affiche la salutation (« Bonjour / Bonsoir, prénom », bascule à 18 h) à la place du titre.
+- **Micro-animations** sobres : blocs de la page qui apparaissent l'un après l'autre (`paper-rise` sur `Page`, 340 ms, décalage 40 ms), case cochée qui « rebondit », boutons qui s'enfoncent (`active:scale`), tuiles et cartes qui se soulèvent au survol avec un halo de leur couleur, halos des héros qui dérivent (18–23 s), repère « maintenant » qui pulse. Tout est coupé (y compris les boucles) quand le système demande de réduire les animations.
 - Pastille de domaine : `text-xs font-medium px-1.5 py-0.5 rounded-tag` + `text-{domain}-ink bg-{domain}-soft`.
 - Barres de progression **3px**, couleur du domaine (ou `warning-bar` / `danger`, `accent` par défaut).
 - `Section` accepte un `tone` (domaine, `accent`, `warning`, `danger`) qui affiche une pastille avant le titre (« En retard » en `danger`).
 - Toasts : filet gauche de 3px en `accent`, `success` ou `danger` selon le type.
-- `StatTile` (`components/ui/stat_tile.tsx`) : un chiffre sur fond pastel de sa couleur (`accent`, `danger`, `success`, `menu`, `budget`), cliquable vers sa page ; rangée de 4 en tête d'« Aujourd'hui ». Les cartes restent réservées à ces résumés et à l'index des Fiches (cartes groupées par domaine, icône sur fond `{domaine}-soft`).
+- `StatTile` (`components/ui/stat_tile.tsx`) : un chiffre sur un verre dégradé de sa couleur (`accent`, `danger`, `success`, `menu`, `budget`) avec une pastille d'icône pleine qui luit, cliquable vers sa page.
+- **Verre** : `.glass` pour un panneau ; les formulaires posés directement sur une page (`.paper-rise > form`), les rangées de chiffres d'en-tête (`.paper-rise > dl > div`) et les `DataTable` hors section (`.glass-table`) le prennent d'eux-mêmes. Pages de connexion et d'erreur : même canevas, héros en fond, carte de verre.
+- **Cases à cocher** : rondes, pleines de leur couleur une fois cochées avec un halo (`--cb`, posé par les classes `accent-{domaine}` / `accent-accent-bright` / `accent-ink`), coche blanche (sombre en thème sombre).
 - Listes de jours (Agenda) : les jours vides consécutifs sont repliés en une ligne (« Du … au … : rien de prévu »).
 - Tableaux larges sous `sm` : une liste compacte plutôt qu'un défilement horizontal (transactions : libellé, puis date · enveloppe · compte, montant à droite) ; le domaine d'une transaction est un point de couleur, plus une pastille.
 - Boutons de décision d'une ligne (bilan : Fait, Cuisiné…) en `secondary`, jamais pleins : rien ne doit sembler déjà choisi.
 - Icônes : SVG inline en trait (stroke 1.8 dans les pages via lucide ; dans la navigation, icônes maison `components/icons/` à 1.6, 2 pour l'élément actif), jamais d'emoji.
-- Accessibilité : contraste ≥ 4.5:1 (le `muted` #6B6B6B passe sur blanc), vrais `<button>` / `<a>` / `<input>` + `<label>`, cibles ≥ 40px dans la navigation (56×52 dans le rail).
-- Navigation : rail de 84px sur fond `sidebar`, icônes sans libellé visible (`aria-label` + `title` + `sr-only`). Chaque entrée a un `tone` (`accent` ou un domaine, cf. `navToneClasses`) : l'entrée active prend `{tone}-soft` en fond et `{tone}-ink` en trait (2), les autres sont `muted` et prennent la couleur au survol. Pastille « bilan à faire » en `warning-bar`. Config dans `components/ui/nav_items.ts`.
+- Accessibilité : contraste ≥ 4.5:1 dans les deux thèmes, vrais `<button>` / `<a>` / `<input>` + `<label>`, cibles ≥ 40px dans la navigation (56×52 dans le rail).
+- Navigation : rail de 84px en verre (`sidebar/70` + flou), icônes sans libellé visible (`aria-label` + `title` + `sr-only`). Chaque entrée a un `tone` (`accent` ou un domaine, cf. `navToneClasses`) : l'entrée active est pleine de sa couleur (`bg-{tone}`, icône blanche, sombre en thème sombre) avec un halo (`shadow-{tone}/35`) ; au repos, une entrée de domaine garde sa couleur, une entrée `accent` est `muted`. Pastille « bilan à faire » en `warning-bar`. Config dans `components/ui/nav_items.ts`. En tête du rail, la **marque** (`components/brand_mark.tsx`) : « P » blanc sur une tuile au dégradé des quatre couleurs (`.brand-tile` : or → corail → violet → bleu), la même que l'icône de l'app (`public/icons/icon.svg`, PNG et favicon générés depuis ce SVG ; changer une icône = monter la version des caches dans `public/sw.js`). Pas de « + » dans le rail : sur ordinateur, la saisie universelle s'ouvre avec Ctrl K ; la barre du bas d'un téléphone (sans clavier) garde son « + » doré. Logo et compte restent fixes ; sur une fenêtre basse, seuls les liens défilent.
 - Responsive : sous `md`, le rail laisse place à une barre fixe en bas (Aujourd'hui, Agenda, +, Argent, Listes) et le contenu reçoit un `padding-bottom` équivalent ; tableaux larges dans un conteneur `overflow-x-auto`.
 
 ### 5.3 Composants `components/ui/`
 
-`Button` (primary accent / secondary bordé / ghost), `Input`, `Checkbox`, `DomainTag`, `StatusTag` (fait/planifié/à prévoir/en retard), `ProgressBar`, `Callout`, `Section` (titre + lien), `DataTable`, `PropertyList` (propriétés de fiche label/valeur), `NavRail` / `MobileNavBar`, `CommandPalette`.
+`Button` (primary accent avec halo / secondary en verre / ghost), `Input`, `Checkbox`, `DomainTag`, `StatusTag` (fait/planifié/à prévoir/en retard), `ProgressBar`, `Callout`, `Section` (titre + lien), `DataTable`, `PropertyList` (propriétés de fiche label/valeur), `NavRail` / `MobileNavBar`, `CommandPalette`.
 
 ### 5.4 Locale
 
@@ -319,7 +317,6 @@ Poids et seuils dans un fichier de config (`config/meal_suggestions.ts`), pas en
 Production : voir `deploy/README.md` (`compose.prod.yaml`, `tailscale serve`, sauvegardes `deploy/backup.sh`).
 Versions : chaque push sur `prod` construit et publie l'image (`.github/workflows/release.yml`) ; la version de `package.json` doit avoir sa section dans `CHANGELOG.md` (affiché dans l'app, page « Nouveautés »). Toute évolution visible s'ajoute sous « Non publié ».
 
-
 ```bash
 pnpm install
 podman compose -f dev.compose.yaml up -d   # Postgres, Redis, MinIO
@@ -344,11 +341,13 @@ pnpm typecheck && pnpm lint
 6. Vues transverses **Aujourd'hui**, **Agenda**, **Listes** branchées sur tous les domaines.
 7. **V1** (fait) : entrées d'argent et virements, PWA installable, navigation mobile « Plus », déploiement Podman + sauvegardes (`deploy/README.md`), stock frigo/placards et suggestions de repas, import de recettes par URL, saisie universelle des entretiens, relevés et dépenses de travaux.
 8. **Journal du jour** (fait, `/journal`) : sources gratuites aux articles courts (sciences, économie, technologie par défaut, `app/domains/news/default_sources.ts`), récupérées chaque heure et gardées 7 jours ; choix quotidien des articles ; une A4 avec chapôs, journée Paper, météo (Open-Meteo), chiffres du foyer, éphéméride et citation, puis jusqu'à 2 pages de textes complets (schema.org `articleBody` ou `<article>`, jamais de contournement de paywall, ni directs ni vidéos). Titres et textes sont ceux des éditeurs, jamais réécrits. Page « Marchés » (indices, valeurs suivies réglables, cryptos) depuis le graphique public de Yahoo Finance, cours de la veille uniquement pour qu'une feuille s'imprime deux fois pareil ; « À surveiller » met en mots des indicateurs techniques (moyennes 50/200, RSI 14, plus haut annuel), jamais de conseil d'achat. Page Détente : sudoku et mots croisés tirés de la date (`app/domains/news/crossword.ts`, dictionnaire `crossword_words.ts`), solutions le lendemain.
-9. **Placements & patrimoine** (fait) — étape 1 : fiche Placements (`/fiches/placements`). Un compte de type `investment`, ou sous une enveloppe autre que livret (`accounts.wrapper`), porte des lignes (`holdings`) et leurs opérations (`investment_operations` : achat, vente, dividende, frais, prix en euros payés). Quantité et prix de revient (moyen pondéré) sont recalculés depuis les opérations (`app/domains/budget/portfolio.ts`), jamais stockés. Chaque opération écrit son mouvement sur le compte dans la même transaction : achats et ventes en `source_type = 'investment_trade'`, exclus des dépenses et revenus par `NOT_TRANSFER_SQL` ; dividendes et frais sont de vrais revenus et dépenses. Les cours (Yahoo Finance, sans clé) sont gardés en base (`market_instruments`, `price_quotes`) par `QuoteService`, service public de Budget que lit aussi la page Marchés du journal ; conversion des devises par les taux `EURXXX=X`. Étape 2 : **patrimoine réel** (`app/views/net_worth_view.ts`) = comptes courants + épargne + placements valorisés au cours du jour donné (`PortfolioService.overview(day)`) + valeur estimée des véhicules (connue seulement aujourd'hui, comptée telle quelle chaque jour) ; affiché dans Argent (répartition et courbe des fins de mois sur 12 mois, calculées à la volée sans instantané), le compte rendu (fin de mois et variation) et le journal. **Saisie universelle** : intent `investment` (« achat 10 CW8 à 512,30 € », « vendu 0,5 BTC 30 000 € », « dividende 12,40 € LVMH ») ; une ligne détenue reconnue (ticker ou nom) ou un ticker + une quantité donnent le score maximal, sinon « vendu le vélo » reste une entrée. **Versements programmés** (`investment_plans`, fiche du compte de placement) et **dates fiscales** (5 ans du PEA/PEA-PME, 8 ans de l'assurance-vie, depuis `accounts.opened_on` ; `app/domains/budget/milestones.ts`) dans l'Agenda et les rappels d'échéances ; l'achat d'un versement s'enregistre à la main, au prix payé.
+9. **Placements & patrimoine** (fait) — étape 1 : fiche Placements (`/fiches/placements`). Un compte de type `investment`, ou sous une enveloppe autre que livret (`accounts.wrapper`), porte des lignes (`holdings`) et leurs opérations (`investment_operations` : achat, vente, dividende, frais, prix en euros payés). Quantité et prix de revient (moyen pondéré) sont recalculés depuis les opérations (`app/domains/budget/portfolio.ts`), jamais stockés. Chaque opération écrit son mouvement sur le compte dans la même transaction : achats et ventes en `source_type = 'investment_trade'`, exclus des dépenses et revenus par `NOT_TRANSFER_SQL` ; dividendes et frais sont de vrais revenus et dépenses. Un **apport** (`deposit`) déclare des unités déjà détenues (portefeuille crypto, titres transférés) sans mouvement d'argent ; prix de revient facultatif, sinon le cours de clôture du jour de l'apport (lu avant la transaction). Dans un compte d'enveloppe `crypto`, « BTC » devient `BTC-EUR` et la classe est Cryptomonnaies par défaut. Les cours (Yahoo Finance, sans clé) sont gardés en base (`market_instruments`, `price_quotes`) par `QuoteService`, service public de Budget que lit aussi la page Marchés du journal ; conversion des devises par les taux `EURXXX=X`. Étape 2 : **patrimoine réel** (`app/views/net_worth_view.ts`) = comptes courants + épargne + placements valorisés au cours du jour donné (`PortfolioService.overview(day)`) + valeur estimée des véhicules (connue seulement aujourd'hui, comptée telle quelle chaque jour) ; affiché dans Argent (répartition et courbe des fins de mois sur 12 mois, calculées à la volée sans instantané), le compte rendu (fin de mois et variation) et le journal. **Saisie universelle** : intent `investment` (« achat 10 CW8 à 512,30 € », « vendu 0,5 BTC 30 000 € », « dividende 12,40 € LVMH ») ; une ligne détenue reconnue (ticker ou nom) ou un ticker + une quantité donnent le score maximal, sinon « vendu le vélo » reste une entrée. **Versements programmés** (`investment_plans`, fiche du compte de placement) et **dates fiscales** (5 ans du PEA/PEA-PME, 8 ans de l'assurance-vie, depuis `accounts.opened_on` ; `app/domains/budget/milestones.ts`) dans l'Agenda et les rappels d'échéances ; l'achat d'un versement s'enregistre à la main, au prix payé.
 10. **Repas de la semaine** (fait, `/repas`) : lundi → dimanche, midi et soir ; chaque soir vide à partir d'aujourd'hui reçoit une proposition (suggestions §7 sans seuil minimal, chaque recette une fois, aucune déjà dans la semaine — `app/views/meal_week_view.ts`) ; « Garder » une à une ou toutes ; retirer un repas rend le stock s'il était cuisiné et nettoie les courses.
-11. **Import bancaire** (fait, fiche compte → « Importer un relevé ») : CSV (séparateur, en-tête et colonnes détectés : date, libellé, montant ou débit/crédit ; UTF-8 ou Windows-1252) et OFX 1.x/2 (FITID), lus sans dépendance (`app/domains/budget/import/`). Le relevé est mis en attente ligne à ligne (`bank_imports`, `bank_import_lines`) puis validé : *nouvelle* (enveloppe proposée par les alias puis les noms, à partir du marchand du libellé), *déjà saisie* (même montant, banque de 5 jours après à 2 jours avant la saisie, rapprochement un pour un), *déjà importée* (`transactions.bank_ref`, unique par compte). Valider crée les transactions (sans `source_type` : supprimables comme une saisie), marque les rapprochées et apprend l'enveloppe choisie à la main ; un import validé peut être annulé.
+11. **Import bancaire** (fait, fiche compte → « Importer un relevé ») : CSV (séparateur, en-tête et colonnes détectés : date, libellé, montant ou débit/crédit ; UTF-8 ou Windows-1252) et OFX 1.x/2 (FITID), lus sans dépendance (`app/domains/budget/import/`). Le relevé est mis en attente ligne à ligne (`bank_imports`, `bank_import_lines`) puis validé : _nouvelle_ (enveloppe proposée par les alias puis les noms, à partir du marchand du libellé), _déjà saisie_ (même montant, banque de 5 jours après à 2 jours avant la saisie, rapprochement un pour un), _déjà importée_ (`transactions.bank_ref`, unique par compte). Valider crée les transactions (sans `source_type` : supprimables comme une saisie), marque les rapprochées et apprend l'enveloppe choisie à la main ; un import validé peut être annulé.
 12. **Hors ligne** (fait, `public/sw.js`) : fichiers de l'app (`/assets`, icônes) servis depuis le cache ; Aujourd'hui, Agenda, Listes, Repas et les recettes en réseau d'abord, dernière version gardée (page complète et réponse Inertia séparément, jamais les rechargements partiels) et resservie sans réseau ; le cache des pages est vidé à la connexion et à la déconnexion. La liste de courses se coche et s'enrichit hors ligne : actions gardées sur l'appareil (`shared/offline_queue.ts`, `inertia/lib/offline.ts`), envoyées dans l'ordre au retour du réseau ; « cocher » envoie un état (`checked`), pas une bascule, pour qu'un renvoi soit sans effet. Bandeau « Hors ligne » dans l'`AppShell`.
-13. **Projets** (fait, `/projets`, module `app/domains/projects`) : projets personnels avec notes, tâches (cases à cocher propres au projet, hors Agenda), liens et budget ; statut idée / en cours / en pause / terminé, tableau par statut. **Privés** : un projet n'est visible que de son propriétaire (`personal_projects.user_id`), sauf partagé avec le foyer (`shared`) ; un projet partagé est modifiable par tous, mais seul le propriétaire le partage, le départage ou le supprime ; un projet invisible répond 404. Ses dépenses sont de vraies transactions (`source_type = 'personal_project'`, compte par défaut), gardées dans Argent si le projet est supprimé. Entrée « Projets » dans le rail, dans la feuille « Plus » sur mobile.
+13. **Projets** (fait, `/projets`, module `app/domains/projects`) : projets personnels avec notes, tâches (cases à cocher propres au projet, hors Agenda), documents et budget ; statut idée / en cours / en pause / terminé. Page en tableau de bord : les projets en cours en grandes cartes (couverture aux couleurs du projet, anneau d'avancement des tâches, jauge du budget), puis Idées / En pause / Terminés en cartes compactes ; création depuis le héros. Fiche d'un projet : héros à ses couleurs (`projectHue(id)`, prop `hero` de `Page`) avec le statut en un toucher, tuiles tâches / budget / documents / notes, puis tâches et notes à côté des documents et du budget. **Privés** : un projet n'est visible que de son propriétaire (`personal_projects.user_id`), sauf partagé avec le foyer (`shared`) ; un projet partagé est modifiable par tous, mais seul le propriétaire le partage, le départage ou le supprime ; un projet invisible répond 404. Ses dépenses sont de vraies transactions (`source_type = 'personal_project'`, compte par défaut), gardées dans Argent si le projet est supprimé. Entrée « Projets » dans le rail, dans la feuille « Plus » sur mobile.
+14. **Documents** (fait, module `app/domains/documents`) : **liens** vers des fichiers gardés sur **Proton Drive** (ou de simples liens web), rien n'est stocké dans l'app. Table `documents` polymorphe (`attachable_type` / `attachable_id`, cf. `ATTACHABLE_TYPES` : projet personnel et toutes les fiches — compte, enveloppe, recette, véhicule, logement, équipement, travaux, sinistre, compteur, contrat, abonnement, facture), type (`DOCUMENT_KINDS` : devis, facture, contrat, notice, garantie, relevé, photo, document, lien), nom facultatif. Un trigger sur chaque table rattachable supprime ses documents avec elle (cascades comprises). Bloc « Documents » (`DocumentsSection`) en bas de chaque fiche et sur les projets (les anciens liens des projets y ont été repris) ; page **Fiches › Documents** (`/fiches/documents`) filtrable par type et par texte ; documents trouvables dans **Ctrl K** (par nom ou type, menant à leur fiche). Les documents d'un projet privé suivent le projet : invisibles des autres (404 en écriture, absents de la page et de la recherche).
+15. **Calendrier du téléphone** (fait, Profil → « Calendrier du téléphone ») : abonnement iCal en lecture seule à l'Agenda (factures, prélèvements, entretiens, tâches et rendez-vous, repas, revenus réguliers, versements), de J-30 à J+365, sans les tâches faites. Lien secret par personne (`calendar_feeds`, jeton de 24 octets en base64url gardé tel quel pour pouvoir réafficher le lien) : `/calendrier/<jeton>.ics`, hors session, 404 pour un jeton inconnu ; « Changer le lien » rend l'ancien invalide, « Désactiver » le supprime ; la dernière lecture est notée (au plus toutes les 10 min). Format écrit à la main (`app/support/ical.ts`, RFC 5545 : CRLF, pliage à 75 octets sans couper un caractère, échappement des textes, VTIMEZONE Europe/Paris ; éléments avec une heure sur une heure, les autres sur la journée) ; bouton « Ajouter à mon calendrier » en `webcal://` et marche à suivre pour iPhone, Google Agenda, Outlook et Proton Calendar.
 14. Plus tard : documents (un lien Proton Drive suffit), wattmètre par circuit.
 
 ---

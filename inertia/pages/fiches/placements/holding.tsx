@@ -129,7 +129,7 @@ export default function HoldingShow({ holding }: InertiaProps<{ holding: Holding
                       ? -operation.amountCents
                       : operation.amountCents
                   }
-                  neutral={operation.kind === 'buy' || operation.kind === 'sell'}
+                  neutral={operation.kind !== 'dividend' && operation.kind !== 'fee'}
                   className="text-ink"
                 />
               ),

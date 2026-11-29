@@ -1,3 +1,4 @@
+import type { DocumentRow } from '#shared/types/documents'
 /**
  * Personal projects (« Projets »).
  */
@@ -15,6 +16,7 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
 export type ProjectCard = {
   id: number
   title: string
+  description: string | null
   status: ProjectStatus
   shared: boolean
   /** The signed-in person owns it (else: shared by someone else). */
@@ -23,6 +25,7 @@ export type ProjectCard = {
   taskCount: number
   taskDoneCount: number
   noteCount: number
+  documentCount: number
   budgetCents: number | null
   spentCents: number
   updatedAt: string
@@ -32,6 +35,7 @@ export type ProjectDetail = ProjectCard & {
   description: string | null
   notes: Array<{ id: number; body: string; author: string | null; createdAt: string }>
   tasks: Array<{ id: number; title: string; done: boolean }>
-  links: Array<{ id: number; url: string; title: string | null; host: string }>
+  /** Links to Proton Drive and the web, newest first. */
+  documents: DocumentRow[]
   expenses: Array<{ id: number; label: string; amountCents: number; occurredOn: string }>
 }

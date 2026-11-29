@@ -164,7 +164,7 @@ test.group('Offline | service worker', () => {
     const logout = await dispatch({ url: '/logout', method: 'POST' })
     assert.isUndefined(logout, 'the request itself goes to the server')
     assert.isFalse(stores.has('paper-pages-v1'))
-    assert.isTrue(stores.has('paper-static-v1'))
+    assert.isTrue(stores.has('paper-static-v2'))
 
     assert.isUndefined(await dispatch({ url: '/listes/1/cocher', method: 'PATCH' }))
   })

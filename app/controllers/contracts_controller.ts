@@ -3,12 +3,14 @@ import type { HttpContext } from '@adonisjs/core/http'
 import ContractService from '#domains/maison/services/contract_service'
 import SubscriptionService from '#domains/maison/services/subscription_service'
 import { contractValidator } from '#domains/maison/validators/household'
+import DocumentService from '#domains/documents/services/document_service'
 
 @inject()
 export default class ContractsController {
   constructor(
     private contracts: ContractService,
-    private subscriptions: SubscriptionService
+    private subscriptions: SubscriptionService,
+    private documents: DocumentService
   ) {}
 
   async index({ inertia }: HttpContext) {
@@ -30,6 +32,7 @@ export default class ContractsController {
 
   async show({ inertia, params }: HttpContext) {
     return inertia.render('fiches/contracts/show', {
+      documents: await this.documents.forAttachable('contract', Number(params.id)),
       contract: await this.contracts.detail(Number(params.id)),
     })
   }

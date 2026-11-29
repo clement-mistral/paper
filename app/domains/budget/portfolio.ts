@@ -62,6 +62,7 @@ export function positionOf(operations: Operation[], until?: string): Position {
     const quantity = operation.quantity ?? 0
     switch (operation.kind) {
       case 'buy':
+      case 'deposit':
         position.quantity += quantity
         position.costCents += operation.amountCents
         break
@@ -102,7 +103,7 @@ export function positionOf(operations: Operation[], until?: string): Position {
 export function oversold(operations: Operation[]): Operation | null {
   let held = 0
   for (const operation of [...operations].sort(byDate)) {
-    if (operation.kind === 'buy') held += operation.quantity ?? 0
+    if (operation.kind === 'buy' || operation.kind === 'deposit') held += operation.quantity ?? 0
     if (operation.kind === 'sell') {
       held -= operation.quantity ?? 0
       if (held < -EPSILON) return operation

@@ -25,6 +25,15 @@ router
   })
   .use(middleware.guest())
 
+/**
+ * The calendar subscription, read by calendar apps: the secret link
+ * stands in for a session (see CalendarFeedService).
+ */
+router
+  .get('calendrier/:file', [controllers.CalendarFeeds, 'show'])
+  .where('file', { match: /^[A-Za-z0-9_-]{20,80}\.ics$/ })
+  .as('calendar.feed')
+
 router
   .group(() => {
     router.get('/', [controllers.Today, 'index']).as('today')
@@ -33,6 +42,19 @@ router
     router.get('argent/entree', [controllers.Money, 'incomeForm']).as('money.income')
     router.post('argent/entree', [controllers.Money, 'storeIncome']).as('money.income.store')
     router.get('argent/virement', [controllers.Money, 'transferForm']).as('money.transfer')
+    router
+      .get('argent/transactions', [controllers.Money, 'allTransactions'])
+      .as('money.transactions')
+    router
+      .group(() => {
+        router.post('/', [controllers.RecurringIncomes, 'store']).as('recurring_incomes.store')
+        router.put(':id', [controllers.RecurringIncomes, 'update']).as('recurring_incomes.update')
+        router
+          .delete(':id', [controllers.RecurringIncomes, 'destroy'])
+          .as('recurring_incomes.destroy')
+      })
+      .prefix('argent/revenus')
+      .where('id', router.matchers.number())
     router.post('argent/virement', [controllers.Money, 'storeTransfer']).as('money.transfer.store')
     router
       .delete('argent/transactions/:id', [controllers.Money, 'destroyTransaction'])
@@ -45,6 +67,14 @@ router
         router.patch(':id/cocher', [controllers.Lists, 'toggle']).as('shopping.toggle')
         router.delete(':id', [controllers.Lists, 'destroy']).as('shopping.destroy')
         router.delete('/', [controllers.Lists, 'clearChecked']).as('shopping.clear')
+        router.get('preparer', [controllers.UsualShopping, 'prepare']).as('shopping.prepare')
+        router
+          .post('preparer', [controllers.UsualShopping, 'addPicked'])
+          .as('shopping.prepare.store')
+        router.post('habituels', [controllers.UsualShopping, 'store']).as('usual_shopping.store')
+        router
+          .delete('habituels/:id', [controllers.UsualShopping, 'destroy'])
+          .as('usual_shopping.destroy')
       })
       .prefix('listes/courses')
       .where('id', router.matchers.number())
@@ -151,10 +181,6 @@ router
         router
           .delete(':id/taches/:itemId', [ctl, 'destroyTask'])
           .as('personal_projects.tasks.destroy')
-        router.post(':id/liens', [ctl, 'storeLink']).as('personal_projects.links.store')
-        router
-          .delete(':id/liens/:itemId', [ctl, 'destroyLink'])
-          .as('personal_projects.links.destroy')
         router.post(':id/depenses', [ctl, 'storeExpense']).as('personal_projects.expenses.store')
         router
           .delete(':id/depenses/:itemId', [ctl, 'destroyExpense'])
@@ -179,6 +205,15 @@ router
       .where('id', router.matchers.number())
 
     router.get('fiches', [controllers.Fiches, 'index'])
+    router.get('fiches/documents', [controllers.Documents, 'index']).as('documents.index')
+    router
+      .group(() => {
+        router.post('/', [controllers.Documents, 'store']).as('documents.store')
+        router.patch(':id', [controllers.Documents, 'update']).as('documents.update')
+        router.delete(':id', [controllers.Documents, 'destroy']).as('documents.destroy')
+      })
+      .prefix('documents')
+      .where('id', router.matchers.number())
 
     router
       .group(() => {
@@ -430,6 +465,10 @@ router
       .where('id', router.matchers.number())
 
     router.get('profil', [controllers.Profile, 'show']).as('profile.show')
+    router.post('profil/calendrier', [controllers.CalendarFeeds, 'store']).as('calendar.store')
+    router
+      .delete('profil/calendrier', [controllers.CalendarFeeds, 'destroy'])
+      .as('calendar.destroy')
     router.put('profil', [controllers.Profile, 'update']).as('profile.update')
     router
       .put('profil/mot-de-passe', [controllers.Profile, 'updatePassword'])

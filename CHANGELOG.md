@@ -14,6 +14,99 @@ absente de ce fichier.
 
 Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
 
+## [3.0.0] - 2026-11-29
+
+### Ajouté
+
+- Revenus réguliers (Argent → « Revenus réguliers ») : votre salaire, une
+  allocation, un loyer perçu, saisis une fois avec leur jour du mois. Ils
+  s'enregistrent seuls à leur date sur le bon compte, apparaissent dans
+  l'Agenda, et un mois manqué (serveur arrêté) est rattrapé sans doublon.
+- Prévision de fin de mois dans Argent : ce qu'il restera sur vos comptes
+  courants le dernier jour du mois, d'après le solde du jour, les revenus
+  à venir, les prélèvements, les factures à payer, les versements
+  programmés et ce que vos enveloppes permettent encore. Le détail et les
+  prochains mouvements sont affichés ; la carte passe au rouge si un
+  découvert s'annonce.
+- Toutes les transactions (Argent → « Tout voir et chercher ») : cherchez
+  par libellé, même sans accents, ou par montant (« 12,50 »), filtrez par
+  mois, enveloppe (ou sans enveloppe), compte et type, avec le total
+  dépensé, entré et le solde de la sélection. Une recherche se garde en
+  favori.
+- Calendrier du téléphone (Profil → « Calendrier du téléphone ») : vos
+  factures, prélèvements, entretiens, rendez-vous, revenus et repas dans
+  l'agenda de votre iPhone, de Google Agenda, d'Outlook ou de Proton
+  Calendar, mis à jour tout seul. Le lien est personnel et secret ; vous
+  pouvez le changer (l'ancien cesse de fonctionner) ou le désactiver.
+
+### Modifié
+
+- Argent s'ouvre sur « Ce mois-ci » : ce qu'il reste à dépenser, le rythme
+  de vos dépenses comparé au jour du mois (« Dans les clous », « Plus vite
+  que le mois », « Budget dépassé ») et où il mène à la fin du mois, à côté
+  du patrimoine. Les enveloppes deviennent des cartes qui passent à
+  l'orange puis au rouge.
+- L'Agenda montre les deux semaines d'un coup d'œil : une tuile par jour
+  avec un point par chose prévue, dans la couleur de son domaine ; un
+  toucher mène au jour.
+- L'Agenda se parcourt dans le temps : deux semaines plus tôt ou plus
+  tard, retour à aujourd'hui, et une vue du mois en calendrier (du lundi
+  au dimanche) où chaque jour montre ce qui est prévu ; un jour du mois
+  ouvre ses deux semaines.
+- Le bilan du jour montre où il en est (étapes cliquables, série des 14
+  derniers jours), ses étapes en grille, et le bouton « Valider la
+  journée » reste toujours à portée de main.
+- Sur ordinateur, le bouton « + » quitte la barre de navigation : la saisie
+rapide s'ouvre avec Ctrl K (⌘ K sur Mac). Sur téléphone, le « + » de la
+barre du bas reste.
+
+## [2.1.0] - 2026-11-29
+
+### Ajouté
+
+- Les habitudes se cochent pendant la journée, sur Aujourd'hui, comme des
+  tâches : plus besoin d'attendre le bilan du soir. C'est la même coche
+  que dans le bilan, bloquée une fois le bilan validé.
+- Cryptomonnaies : déclarez ce que vous détenez déjà (fiche d'un compte de
+  placement → « Apport », par exemple 0,25 BTC), sans mouvement d'argent.
+  Paper les valorise au cours du jour, dans le compte et dans le
+  patrimoine. Le prix d'achat est facultatif.
+- Courses habituelles : enregistrez ce que vous achetez en général
+  (plusieurs d'un coup, séparés par des virgules, ou avec l'étoile d'un
+  article de la liste). « Préparer les courses » les montre en pastilles :
+  touchez ce qui manque, c'est ajouté à la liste en une fois, sans
+  doublon. Ce qui y est déjà est grisé, ce qui reste dans les placards est
+  signalé.
+- Documents : sur chaque projet et chaque fiche (véhicule, logement,
+  équipement, contrat, facture, abonnement, compte, recette…), collez le
+  lien de partage Proton Drive d'un devis, d'une facture, d'une notice ou
+  d'une photo. Rien n'est stocké dans Paper, seulement le lien. Tous les
+  documents se retrouvent dans Fiches → « Tous les documents » (recherche
+  et filtres par type) et dans Ctrl K. Ceux d'un projet privé restent
+  privés.
+
+### Modifié
+
+- Nouveau visage pour toute l'application : chaque page s'ouvre sur une
+  grande carte aux couleurs de son domaine, les blocs sont posés sur un
+  fond coloré en verre dépoli, les cases à cocher sont rondes et le mode
+  sombre suit. Nouveau logo, aussi sur l'icône de l'application installée.
+- Aujourd'hui devient un tableau de bord : une carte « Ta journée » avec
+  l'avancement du jour, la frise des heures, les habitudes et le bilan,
+  puis le programme en cartes, le repas du soir, demain et les compteurs
+  (retard, courses, budget). Le matin c'est « Bonjour », le soir
+  « Bonsoir ».
+- Projets refaits : les projets en cours en grandes cartes avec leur
+  avancement, une page par projet à ses couleurs où l'on change le statut
+  en un toucher. Les liens des projets deviennent des documents (rien
+  n'est perdu).
+
+### Corrigé
+
+- Le menu du compte (en bas à gauche) se survole et se clique à nouveau.
+- Sur une fenêtre peu haute, le bouton « + » n'est plus écrasé et votre
+  compte reste visible : seuls les liens de la navigation défilent.
+
 ## [2.0.0] - 2026-11-11
 
 ### Ajouté

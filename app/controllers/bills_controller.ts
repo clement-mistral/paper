@@ -3,12 +3,14 @@ import type { HttpContext } from '@adonisjs/core/http'
 import BillService from '#domains/maison/services/bill_service'
 import { billFormValidator } from '#domains/maison/validators/forms'
 import BudgetOptionsView from '#views/budget_options_view'
+import DocumentService from '#domains/documents/services/document_service'
 
 @inject()
 export default class BillsController {
   constructor(
     private bills: BillService,
-    private budget: BudgetOptionsView
+    private budget: BudgetOptionsView,
+    private documents: DocumentService
   ) {}
 
   async index({ inertia }: HttpContext) {
@@ -28,6 +30,7 @@ export default class BillsController {
 
   async show({ inertia, params }: HttpContext) {
     return inertia.render('fiches/bills/show', {
+      documents: await this.documents.forAttachable('bill', Number(params.id)),
       bill: await this.bills.detail(Number(params.id)),
       options: await this.budget.options(),
     })

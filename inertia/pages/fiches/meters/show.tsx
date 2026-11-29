@@ -17,8 +17,13 @@ import { ICON_STROKE } from '~/lib/icons'
 import { meterKindLabels } from '~/lib/labels'
 import type { MeterDetail } from '#shared/types/maison'
 import type { InertiaProps } from '~/types'
+import DocumentsSection from '~/components/domain/documents_section'
+import type { DocumentRow } from '#shared/types/documents'
 
-export default function MeterShow({ meter }: InertiaProps<{ meter: MeterDetail }>) {
+export default function MeterShow({
+  meter,
+  documents,
+}: InertiaProps<{ meter: MeterDetail; documents: DocumentRow[] }>) {
   const unit = meter.unit
   const last = meter.lastReading
   const daily = meter.readings
@@ -195,6 +200,7 @@ export default function MeterShow({ meter }: InertiaProps<{ meter: MeterDetail }
           }
         />
       </Section>
+      <DocumentsSection attachableType="meter" attachableId={meter.id} documents={documents} />
     </Page>
   )
 }

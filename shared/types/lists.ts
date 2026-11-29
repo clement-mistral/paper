@@ -12,6 +12,18 @@ export type ShoppingItemRow = {
   checkedById: number | null
 }
 
+/** One of the household's usual groceries. */
+export type UsualShoppingItemRow = {
+  id: number
+  label: string
+}
+
+/** In « Préparer les courses »: is it already on the list, or in stock? */
+export type UsualShoppingChoice = UsualShoppingItemRow & {
+  onList: boolean
+  inStock: boolean
+}
+
 export const RECURRENCES = ['daily', 'weekly', 'monthly', 'yearly'] as const
 
 export type Recurrence = (typeof RECURRENCES)[number]

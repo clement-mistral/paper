@@ -18,6 +18,38 @@ export const incomeFormValidator = vine.create({
     .optional(),
 })
 
+/**
+ * The filters of « Toutes les transactions », from its URL; a wrong one
+ * is dropped (see `MoneyController.transactions`).
+ */
+export const transactionFiltersValidator = vine.create({
+  q: vine.string().trim().maxLength(100).optional(),
+  mois: vine
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .optional(),
+  enveloppe: vine
+    .string()
+    .regex(/^(\d+|aucune)$/)
+    .optional(),
+  compte: vine.number().withoutDecimals().positive().optional(),
+  type: vine.enum(['depenses', 'entrees', 'virements']).optional(),
+  page: vine.number().withoutDecimals().min(1).max(10_000).optional(),
+})
+
+/** A recurring income: an amount on a day of each month. */
+export const recurringIncomeValidator = vine.create({
+  label: vine.string().trim().minLength(1).maxLength(120),
+  amount: euros(),
+  dayOfMonth: vine.number().withoutDecimals().min(1).max(31),
+  accountId: accountId().optional(),
+  firstOn: vine
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  isActive: vine.boolean().optional(),
+})
+
 export const transferFormValidator = vine.create({
   fromAccountId: accountId(),
   /** Must differ from the source: checked by `TransactionService.transfer`. */

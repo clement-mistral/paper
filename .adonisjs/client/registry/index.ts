@@ -44,6 +44,12 @@ const routes = {
     tokens: [[0,"invitation"],[1,"token"]],
     types: placeholder as Registry['invitations.accept']['types'],
   },
+  'calendar.feed': {
+    methods: ["GET","HEAD"],
+    pattern: '/calendrier/:file',
+    tokens: [[0,"calendrier"],[1,"file"]],
+    types: placeholder as Registry['calendar.feed']['types'],
+  },
   'today': {
     methods: ["GET","HEAD"],
     pattern: '/',
@@ -79,6 +85,30 @@ const routes = {
     pattern: '/argent/virement',
     tokens: [[0,"argent"],[0,"virement"]],
     types: placeholder as Registry['money.transfer']['types'],
+  },
+  'money.transactions': {
+    methods: ["GET","HEAD"],
+    pattern: '/argent/transactions',
+    tokens: [[0,"argent"],[0,"transactions"]],
+    types: placeholder as Registry['money.transactions']['types'],
+  },
+  'recurring_incomes.store': {
+    methods: ["POST"],
+    pattern: '/argent/revenus',
+    tokens: [[0,"argent"],[0,"revenus"]],
+    types: placeholder as Registry['recurring_incomes.store']['types'],
+  },
+  'recurring_incomes.update': {
+    methods: ["PUT"],
+    pattern: '/argent/revenus/:id',
+    tokens: [[0,"argent"],[0,"revenus"],[1,"id"]],
+    types: placeholder as Registry['recurring_incomes.update']['types'],
+  },
+  'recurring_incomes.destroy': {
+    methods: ["DELETE"],
+    pattern: '/argent/revenus/:id',
+    tokens: [[0,"argent"],[0,"revenus"],[1,"id"]],
+    types: placeholder as Registry['recurring_incomes.destroy']['types'],
   },
   'money.transfer.store': {
     methods: ["POST"],
@@ -121,6 +151,30 @@ const routes = {
     pattern: '/listes/courses',
     tokens: [[0,"listes"],[0,"courses"]],
     types: placeholder as Registry['shopping.clear']['types'],
+  },
+  'shopping.prepare': {
+    methods: ["GET","HEAD"],
+    pattern: '/listes/courses/preparer',
+    tokens: [[0,"listes"],[0,"courses"],[0,"preparer"]],
+    types: placeholder as Registry['shopping.prepare']['types'],
+  },
+  'shopping.prepare.store': {
+    methods: ["POST"],
+    pattern: '/listes/courses/preparer',
+    tokens: [[0,"listes"],[0,"courses"],[0,"preparer"]],
+    types: placeholder as Registry['shopping.prepare.store']['types'],
+  },
+  'usual_shopping.store': {
+    methods: ["POST"],
+    pattern: '/listes/courses/habituels',
+    tokens: [[0,"listes"],[0,"courses"],[0,"habituels"]],
+    types: placeholder as Registry['usual_shopping.store']['types'],
+  },
+  'usual_shopping.destroy': {
+    methods: ["DELETE"],
+    pattern: '/listes/courses/habituels/:id',
+    tokens: [[0,"listes"],[0,"courses"],[0,"habituels"],[1,"id"]],
+    types: placeholder as Registry['usual_shopping.destroy']['types'],
   },
   'pantry.store': {
     methods: ["POST"],
@@ -410,18 +464,6 @@ const routes = {
     tokens: [[0,"projets"],[1,"id"],[0,"taches"],[1,"itemId"]],
     types: placeholder as Registry['personal_projects.tasks.destroy']['types'],
   },
-  'personal_projects.links.store': {
-    methods: ["POST"],
-    pattern: '/projets/:id/liens',
-    tokens: [[0,"projets"],[1,"id"],[0,"liens"]],
-    types: placeholder as Registry['personal_projects.links.store']['types'],
-  },
-  'personal_projects.links.destroy': {
-    methods: ["DELETE"],
-    pattern: '/projets/:id/liens/:itemId',
-    tokens: [[0,"projets"],[1,"id"],[0,"liens"],[1,"itemId"]],
-    types: placeholder as Registry['personal_projects.links.destroy']['types'],
-  },
   'personal_projects.expenses.store': {
     methods: ["POST"],
     pattern: '/projets/:id/depenses',
@@ -481,6 +523,30 @@ const routes = {
     pattern: '/fiches',
     tokens: [[0,"fiches"]],
     types: placeholder as Registry['fiches.index']['types'],
+  },
+  'documents.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/fiches/documents',
+    tokens: [[0,"fiches"],[0,"documents"]],
+    types: placeholder as Registry['documents.index']['types'],
+  },
+  'documents.store': {
+    methods: ["POST"],
+    pattern: '/documents',
+    tokens: [[0,"documents"]],
+    types: placeholder as Registry['documents.store']['types'],
+  },
+  'documents.update': {
+    methods: ["PATCH"],
+    pattern: '/documents/:id',
+    tokens: [[0,"documents"],[1,"id"]],
+    types: placeholder as Registry['documents.update']['types'],
+  },
+  'documents.destroy': {
+    methods: ["DELETE"],
+    pattern: '/documents/:id',
+    tokens: [[0,"documents"],[1,"id"]],
+    types: placeholder as Registry['documents.destroy']['types'],
   },
   'accounts.index': {
     methods: ["GET","HEAD"],
@@ -1273,6 +1339,18 @@ const routes = {
     pattern: '/profil',
     tokens: [[0,"profil"]],
     types: placeholder as Registry['profile.show']['types'],
+  },
+  'calendar.store': {
+    methods: ["POST"],
+    pattern: '/profil/calendrier',
+    tokens: [[0,"profil"],[0,"calendrier"]],
+    types: placeholder as Registry['calendar.store']['types'],
+  },
+  'calendar.destroy': {
+    methods: ["DELETE"],
+    pattern: '/profil/calendrier',
+    tokens: [[0,"profil"],[0,"calendrier"]],
+    types: placeholder as Registry['calendar.destroy']['types'],
   },
   'profile.update': {
     methods: ["PUT"],

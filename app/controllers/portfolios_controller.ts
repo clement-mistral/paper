@@ -10,6 +10,7 @@ import {
 } from '#domains/budget/validators/portfolio'
 import { formatAmount } from '#support/format'
 import { toIsoDate, today } from '#support/dates'
+import DocumentService from '#domains/documents/services/document_service'
 
 /**
  * Fiche « Placements » : the investment accounts, their lines and the
@@ -20,7 +21,8 @@ export default class PortfoliosController {
   constructor(
     private portfolio: PortfolioService,
     private accounts: AccountService,
-    private calendar: InvestmentCalendarService
+    private calendar: InvestmentCalendarService,
+    private documents: DocumentService
   ) {}
 
   async index({ inertia }: HttpContext) {
@@ -42,6 +44,7 @@ export default class PortfoliosController {
       this.calendar.plans(id),
     ])
     return inertia.render('fiches/placements/show', {
+      documents: await this.documents.forAttachable('account', Number(params.id)),
       account,
       operations,
       holdings,

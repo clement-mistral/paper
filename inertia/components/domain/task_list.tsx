@@ -8,6 +8,7 @@ import DomainTag from '~/components/ui/domain_tag'
 import EmptyState from '~/components/ui/empty_state'
 import Section from '~/components/ui/section'
 import { cn } from '~/lib/cn'
+import { domainMeta } from '~/lib/domains'
 import { formatShortDay, todayIso } from '~/lib/format'
 import { ICON_STROKE } from '~/lib/icons'
 import { useMembers } from '~/lib/members'
@@ -69,6 +70,13 @@ export default function TaskList({ tasks }: { tasks: TaskRow[] }) {
               key={task.id}
               className="flex min-h-10 items-center gap-3 border-b border-border py-1"
             >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'h-5 w-1 shrink-0 rounded-full',
+                  task.domain ? domainMeta[task.domain].bar : 'bg-border'
+                )}
+              />
               <input
                 type="checkbox"
                 aria-label={`Fait : ${task.title}`}
@@ -80,7 +88,10 @@ export default function TaskList({ tasks }: { tasks: TaskRow[] }) {
                     { preserveScroll: true }
                   )
                 }
-                className="size-4 shrink-0 cursor-pointer accent-accent"
+                className={cn(
+                  'size-4 shrink-0 cursor-pointer',
+                  task.domain ? domainMeta[task.domain].check : 'accent-accent'
+                )}
               />
               <Link
                 route="tasks.show"

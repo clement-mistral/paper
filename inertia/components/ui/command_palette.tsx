@@ -266,7 +266,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       aria-labelledby={titleId}
       onClose={close}
       onClick={closeOnBackdrop}
-      className="m-auto mt-[10vh] w-[calc(100%-2rem)] max-w-xl rounded-card border border-border bg-bg p-0 text-ink shadow-[0_24px_60px_-20px_rgb(0_0_0/0.3)] backdrop:bg-ink/20"
+      className="m-auto mt-[10vh] w-[calc(100%-2rem)] max-w-xl rounded-card border border-border bg-surface p-0 text-ink shadow-[0_24px_60px_-20px_rgb(40_28_16/0.35)] backdrop:bg-ink/20"
     >
       <h2 id={titleId} className="sr-only">
         Saisie universelle

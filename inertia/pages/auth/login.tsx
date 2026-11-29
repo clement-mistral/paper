@@ -10,7 +10,7 @@ export default function Login({ signupOpen }: InertiaProps<{ signupOpen: boolean
   return (
     <>
       <Head title="Connexion" />
-      <h1 className="text-2xl font-bold text-ink">Connexion</h1>
+      <h1 className="text-2xl font-semibold text-ink">Connexion</h1>
       <p className="mt-1 text-sm text-muted">Retrouvez votre foyer.</p>
 
       <Form route="session.store">

@@ -407,7 +407,7 @@ function Horoscope({ entries }: { entries: HoroscopeEntry[] }) {
 }
 
 const SHEET =
-  'flex w-full max-w-[210mm] flex-col bg-bg p-[12mm] text-ink shadow-[0_1px_3px_rgb(0_0_0/0.08),0_8px_24px_rgb(0_0_0/0.06)] print:max-w-none print:p-0 print:shadow-none'
+  'theme-paper flex w-full max-w-[210mm] flex-col bg-bg p-[12mm] text-ink shadow-[0_1px_3px_rgb(0_0_0/0.08),0_8px_24px_rgb(0_0_0/0.06)] print:max-w-none print:p-0 print:shadow-none'
 
 function SheetHeader({ newspaper, page }: { newspaper: Newspaper; page: number }) {
   return (

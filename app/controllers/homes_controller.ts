@@ -5,6 +5,7 @@ import TaskService from '#domains/lists/services/task_service'
 import { CHORE_SUGGESTIONS } from '#domains/maison/chore_suggestions'
 import type { ChoreRow } from '#shared/types/maison'
 import { homeValidator } from '#domains/maison/validators/home'
+import DocumentService from '#domains/documents/services/document_service'
 
 /**
  * « Logement » : the single home of the household. The fiche opens
@@ -14,7 +15,8 @@ import { homeValidator } from '#domains/maison/validators/home'
 export default class HomesController {
   constructor(
     private homes: HomeService,
-    private tasks: TaskService
+    private tasks: TaskService,
+    private documents: DocumentService
   ) {}
 
   async index({ response }: HttpContext) {
@@ -57,6 +59,7 @@ export default class HomesController {
     }))
     const titles = new Set(chores.map((chore) => chore.title))
     return inertia.render('fiches/homes/show', {
+      documents: await this.documents.forAttachable('home', Number(params.id)),
       home,
       chores,
       choreSuggestions: CHORE_SUGGESTIONS.filter((suggestion) => !titles.has(suggestion.title)),
