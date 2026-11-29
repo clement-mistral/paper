@@ -3,12 +3,16 @@ import FlashToasts from '~/components/flash_toasts'
 import OfflineBanner from '~/components/offline_banner'
 import CommandPalette from '~/components/ui/command_palette'
 import NavRail, { MobileNavBar } from '~/components/ui/nav_rail'
+import { usePage } from '@inertiajs/react'
+import { appOfUrl } from '~/lib/page_domain'
 
 /**
  * Persistent layout of every authenticated page: icon rail on the left
- * (bottom bar on small screens) and the universal capture palette.
+ * (bottom bar on small screens) and the universal capture palette, opened
+ * with Ctrl K (or the « + » of the phone's bottom bar).
  */
 export default function AppShell({ children }: { children: ReactNode }) {
+  const { url } = usePage()
   const [paletteOpen, setPaletteOpen] = useState(false)
   const openPalette = useCallback(() => setPaletteOpen(true), [])
 
@@ -24,8 +28,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <div className="app-canvas relative isolate flex min-h-dvh">
-      <NavRail onAdd={openPalette} />
+    <div data-app={appOfUrl(url)} className="app-canvas relative isolate flex min-h-dvh">
+      <NavRail />
 
       <main className="min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 print:pb-0">
         <OfflineBanner />

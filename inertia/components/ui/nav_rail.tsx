@@ -168,9 +168,10 @@ function reviewTitle(routine: ReturnType<typeof usePage>['props']['routine']): s
 
 /**
  * Desktop navigation: an 84px rail of icons, labels only for assistive
- * technologies and as tooltips.
+ * technologies and as tooltips. No « + » here: the capture opens with
+ * Ctrl K (the bottom bar of a phone, without keyboard, keeps its « + »).
  */
-export default function NavRail({ onAdd }: { onAdd: () => void }) {
+export default function NavRail() {
   const { url, props } = usePage()
   const linkSize = 'h-[52px] w-14'
 
@@ -193,22 +194,8 @@ export default function NavRail({ onAdd }: { onAdd: () => void }) {
         <BrandMark className="size-10 transition-shadow group-hover:shadow-lift" />
       </Link>
 
-      <button
-        type="button"
-        onClick={onAdd}
-        aria-label="Ajouter"
-        title="Ajouter (Ctrl K)"
-        aria-keyshortcuts="Control+K Meta+K"
-        className={cn(
-          'mb-[14px] grid size-12 shrink-0 place-items-center rounded-card bg-accent text-on-accent shadow-card transition-[background-color,box-shadow,transform] duration-150 ease-paper hover:-translate-y-0.5 hover:bg-accent-ink hover:shadow-lift active:translate-y-0 active:scale-95',
-          FOCUS_RING
-        )}
-      >
-        <PlusIcon />
-      </button>
-
       {/*
-        Logo, « + » and the account stay in place; on a short window only
+        Logo and the account stay in place; on a short window only
         the links scroll (the account menu, outside, is never clipped).
       */}
       <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-1.5 overflow-y-auto py-0.5 [scrollbar-width:thin]">

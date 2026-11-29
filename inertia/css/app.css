@@ -3,8 +3,11 @@
    Light and colourful: a soft mesh of the four domain colours, frosted
    glass sections, a gradient hero card at the top of every page, and the
    domain colours everywhere a domain is at stake (hero, sections, rows,
-   icons). A gold accent carries the app's identity (primary
-   actions, focus, selection, logo). A dark theme follows the system
+   icons). The accent (primary actions, active navigation, focus,
+   selection) takes the colour of the app shown: its own for the apps
+   that cross the domains (Aujourd'hui indigo, Agenda cyan, Listes
+   fuchsia, Bilan rose, Projets lime, the rest slate), a domain's on its
+   pages. A dark theme follows the system
    setting; the Journal and the Compte rendu stay black on white
    (`.theme-paper`). Every text pair is ≥ 4.5:1 in both themes, also on
    the domain tints.
@@ -25,13 +28,47 @@
   --color-muted: #5f6070;
   --color-ink: #1c1d26;
 
-  /* Accent: the app's own colour (primary buttons, focus, selection). */
-  --color-accent: #94690b;
-  --color-accent-ink: #6b4c08;
-  --color-accent-soft: #fcf1d6;
-  --color-accent-bright: #d4a72c;
+  /*
+   * Accent: the colour of the app being shown (primary buttons, active
+   * navigation, focus, selection, checkboxes). Indigo by default; each
+   * app sets it from its own colour below (`[data-app]`).
+   */
+  --color-accent: #4f46e5;
+  --color-accent-ink: #3730a3;
+  --color-accent-soft: #e0e7ff;
+  --color-accent-bright: #6366f1;
   /* Text and icons laid on the accent. */
   --color-on-accent: #ffffff;
+
+  /*
+   * The apps that cross the domains, each its own colour (base for a
+   * fill with white text, -ink for text, -soft for a tint, -bright for a
+   * mark). Kept apart from the four domain hues and from gold.
+   */
+  --color-today: #4f46e5;
+  --color-today-ink: #3730a3;
+  --color-today-soft: #e0e7ff;
+  --color-today-bright: #6366f1;
+  --color-agenda: #0e7490;
+  --color-agenda-ink: #155e75;
+  --color-agenda-soft: #cffafe;
+  --color-agenda-bright: #06b6d4;
+  --color-lists: #a21caf;
+  --color-lists-ink: #86198f;
+  --color-lists-soft: #fae8ff;
+  --color-lists-bright: #d946ef;
+  --color-review: #be123c;
+  --color-review-ink: #9f1239;
+  --color-review-soft: #ffe4e6;
+  --color-review-bright: #f43f5e;
+  --color-projects: #4d7c0f;
+  --color-projects-ink: #3f6212;
+  --color-projects-soft: #ecfccb;
+  --color-projects-bright: #84cc16;
+  --color-neutral: #475569;
+  --color-neutral-ink: #334155;
+  --color-neutral-soft: #e2e8f0;
+  --color-neutral-bright: #64748b;
 
   --color-budget: #059669;
   --color-budget-ink: #04704f;
@@ -86,10 +123,35 @@
     --color-muted: #a3a4b4;
     --color-ink: #ececf3;
 
-    --color-accent: #d6a93a;
-    --color-accent-ink: #e9c56d;
-    --color-accent-soft: #382d14;
-    --color-accent-bright: #e0b53e;
+    --color-accent: #818cf8;
+    --color-accent-ink: #a5b4fc;
+    --color-accent-soft: #23244a;
+    --color-accent-bright: #818cf8;
+
+    --color-today: #818cf8;
+    --color-today-ink: #a5b4fc;
+    --color-today-soft: #23244a;
+    --color-today-bright: #818cf8;
+    --color-agenda: #22d3ee;
+    --color-agenda-ink: #67e8f9;
+    --color-agenda-soft: #0f3340;
+    --color-agenda-bright: #22d3ee;
+    --color-lists: #e879f9;
+    --color-lists-ink: #f0abfc;
+    --color-lists-soft: #3a1640;
+    --color-lists-bright: #e879f9;
+    --color-review: #fb7185;
+    --color-review-ink: #fda4af;
+    --color-review-soft: #40161f;
+    --color-review-bright: #fb7185;
+    --color-projects: #a3e635;
+    --color-projects-ink: #bef264;
+    --color-projects-soft: #26330f;
+    --color-projects-bright: #a3e635;
+    --color-neutral: #94a3b8;
+    --color-neutral-ink: #cbd5e1;
+    --color-neutral-soft: #252a33;
+    --color-neutral-bright: #94a3b8;
     --color-on-accent: #15161b;
 
     --color-budget: #34b582;
@@ -116,17 +178,78 @@
 }
 
 /*
- * The mark of Paper (rail logo, app icons): the four domain colours, from
- * the gold of the accent to the blue of Auto.
+ * The mark of Paper (rail logo, app icons): the four domain colours,
+ * Budget's green to Auto's blue. Fixed values: the mark is the same on
+ * every page and in both themes.
  */
 .brand-tile {
-  background: linear-gradient(
-    135deg,
-    var(--color-accent-bright) 0%,
-    var(--color-menu) 38%,
-    var(--color-maison) 70%,
-    var(--color-auto) 100%
-  );
+  background: linear-gradient(135deg, #059669 0%, #e8604a 38%, #7c5ce0 70%, #2f7fe0 100%);
+}
+
+/*
+ * The accent follows the app shown (`data-app` on the shell, from the
+ * URL: inertia/lib/page_domain.ts): an app's own colour, or a domain's on
+ * its pages. A fill takes the darker shade, white text stays ≥ 4.5:1.
+ */
+[data-app='today'] {
+  --color-accent: var(--color-today);
+  --color-accent-ink: var(--color-today-ink);
+  --color-accent-soft: var(--color-today-soft);
+  --color-accent-bright: var(--color-today-bright);
+}
+[data-app='agenda'] {
+  --color-accent: var(--color-agenda);
+  --color-accent-ink: var(--color-agenda-ink);
+  --color-accent-soft: var(--color-agenda-soft);
+  --color-accent-bright: var(--color-agenda-bright);
+}
+[data-app='lists'] {
+  --color-accent: var(--color-lists);
+  --color-accent-ink: var(--color-lists-ink);
+  --color-accent-soft: var(--color-lists-soft);
+  --color-accent-bright: var(--color-lists-bright);
+}
+[data-app='review'] {
+  --color-accent: var(--color-review);
+  --color-accent-ink: var(--color-review-ink);
+  --color-accent-soft: var(--color-review-soft);
+  --color-accent-bright: var(--color-review-bright);
+}
+[data-app='projects'] {
+  --color-accent: var(--color-projects);
+  --color-accent-ink: var(--color-projects-ink);
+  --color-accent-soft: var(--color-projects-soft);
+  --color-accent-bright: var(--color-projects-bright);
+}
+[data-app='neutral'] {
+  --color-accent: var(--color-neutral);
+  --color-accent-ink: var(--color-neutral-ink);
+  --color-accent-soft: var(--color-neutral-soft);
+  --color-accent-bright: var(--color-neutral-bright);
+}
+[data-app='budget'] {
+  --color-accent: var(--color-budget-ink);
+  --color-accent-ink: var(--color-budget-ink);
+  --color-accent-soft: var(--color-budget-soft);
+  --color-accent-bright: var(--color-budget);
+}
+[data-app='maison'] {
+  --color-accent: var(--color-maison-ink);
+  --color-accent-ink: var(--color-maison-ink);
+  --color-accent-soft: var(--color-maison-soft);
+  --color-accent-bright: var(--color-maison);
+}
+[data-app='auto'] {
+  --color-accent: var(--color-auto-ink);
+  --color-accent-ink: var(--color-auto-ink);
+  --color-accent-soft: var(--color-auto-soft);
+  --color-accent-bright: var(--color-auto);
+}
+[data-app='menu'] {
+  --color-accent: var(--color-menu-ink);
+  --color-accent-ink: var(--color-menu-ink);
+  --color-accent-soft: var(--color-menu-soft);
+  --color-accent-bright: var(--color-menu);
 }
 
 /*
@@ -142,9 +265,9 @@
   --color-border: #ebebe9;
   --color-muted: #6b6b6b;
   --color-ink: #1f1f1f;
-  --color-accent: #94690b;
-  --color-accent-ink: #6b4c08;
-  --color-accent-soft: #fbf3dc;
+  --color-accent: #334155;
+  --color-accent-ink: #1e293b;
+  --color-accent-soft: #f1f5f9;
   --color-on-accent: #ffffff;
   --color-budget: #059669;
   --color-budget-ink: #047857;

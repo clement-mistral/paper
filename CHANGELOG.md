@@ -33,6 +33,11 @@ Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
   mois, enveloppe (ou sans enveloppe), compte et type, avec le total
   dépensé, entré et le solde de la sélection. Une recherche se garde en
   favori.
+- Calendrier du téléphone (Profil → « Calendrier du téléphone ») : vos
+  factures, prélèvements, entretiens, rendez-vous, revenus et repas dans
+  l'agenda de votre iPhone, de Google Agenda, d'Outlook ou de Proton
+  Calendar, mis à jour tout seul. Le lien est personnel et secret ; vous
+  pouvez le changer (l'ancien cesse de fonctionner) ou le désactiver.
 
 ### Modifié
 
@@ -51,6 +56,9 @@ Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
 - Le bilan du jour montre où il en est (étapes cliquables, série des 14
   derniers jours), ses étapes en grille, et le bouton « Valider la
   journée » reste toujours à portée de main.
+- Sur ordinateur, le bouton « + » quitte la barre de navigation : la saisie
+rapide s'ouvre avec Ctrl K (⌘ K sur Mac). Sur téléphone, le « + » de la
+barre du bas reste.
 
 ## [2.1.0] - 2026-11-29
 

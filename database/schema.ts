@@ -111,6 +111,23 @@ export class BillSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class CalendarFeedSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'lastReadAt', 'token', 'updatedAt', 'userId'] as const
+  $columns = CalendarFeedSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column.dateTime()
+  declare lastReadAt: DateTime | null
+  @column()
+  declare token: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare userId: number
+}
+
 export class CaptureAliasSchema extends BaseModel {
   static $columns = ['createdAt', 'entityId', 'entityType', 'id', 'origin', 'phrase', 'updatedAt'] as const
   $columns = CaptureAliasSchema.$columns

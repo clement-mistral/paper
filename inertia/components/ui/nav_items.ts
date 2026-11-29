@@ -13,11 +13,23 @@ import TodayIcon from '~/components/icons/today_icon'
 import VehicleIcon from '~/components/icons/vehicle_icon'
 
 /**
- * Colour of an entry when active (filled, glowing) and on hover. A fiche that belongs to a
- * domain takes that domain's colour, also at rest (`idle`); the dimensions
- * take the accent, and rest in grey.
+ * Colour of an entry: each app its own (Aujourd'hui indigo, Agenda cyan,
+ * Listes fuchsia, Bilan rose, Projets lime, the fiches slate), each fiche
+ * of a domain that domain's; at rest (`idle`), filled and glowing when
+ * active. The page shown takes the same colour for its accent
+ * (`appOfUrl`).
  */
-export type NavTone = 'accent' | 'budget' | 'maison' | 'auto' | 'menu'
+export type NavTone =
+  | 'today'
+  | 'agenda'
+  | 'lists'
+  | 'review'
+  | 'projects'
+  | 'neutral'
+  | 'budget'
+  | 'maison'
+  | 'auto'
+  | 'menu'
 
 export type NavItem = {
   label: string
@@ -34,11 +46,41 @@ export const navToneClasses: Record<
   NavTone,
   { active: string; hover: string; icon: string; idle: string }
 > = {
-  accent: {
-    active: 'bg-accent text-on-accent shadow-lg shadow-accent/35',
-    hover: 'hover:text-accent-ink',
-    icon: 'text-accent',
-    idle: 'text-muted',
+  today: {
+    active: 'bg-today text-white shadow-lg shadow-today/35 dark:text-bg',
+    hover: 'hover:text-today-ink',
+    icon: 'text-today',
+    idle: 'text-today',
+  },
+  agenda: {
+    active: 'bg-agenda text-white shadow-lg shadow-agenda/35 dark:text-bg',
+    hover: 'hover:text-agenda-ink',
+    icon: 'text-agenda',
+    idle: 'text-agenda',
+  },
+  lists: {
+    active: 'bg-lists text-white shadow-lg shadow-lists/35 dark:text-bg',
+    hover: 'hover:text-lists-ink',
+    icon: 'text-lists',
+    idle: 'text-lists',
+  },
+  review: {
+    active: 'bg-review text-white shadow-lg shadow-review/35 dark:text-bg',
+    hover: 'hover:text-review-ink',
+    icon: 'text-review',
+    idle: 'text-review',
+  },
+  projects: {
+    active: 'bg-projects text-white shadow-lg shadow-projects/35 dark:text-bg',
+    hover: 'hover:text-projects-ink',
+    icon: 'text-projects',
+    idle: 'text-projects',
+  },
+  neutral: {
+    active: 'bg-neutral text-white shadow-lg shadow-neutral/35 dark:text-bg',
+    hover: 'hover:text-neutral-ink',
+    icon: 'text-neutral',
+    idle: 'text-neutral',
   },
   budget: {
     active: 'bg-budget text-white shadow-lg shadow-budget/35 dark:text-bg',
@@ -82,12 +124,7 @@ function section(href: string): (url: string) => boolean {
   }
 }
 
-function item(
-  label: string,
-  href: string,
-  icon: ComponentType<IconProps>,
-  tone: NavTone = 'accent'
-): NavItem {
+function item(label: string, href: string, icon: ComponentType<IconProps>, tone: NavTone): NavItem {
   return { label, href, icon, match: section(href), tone }
 }
 
@@ -103,19 +140,24 @@ export const primaryNav: NavItem[] = [
     href: todayHref,
     icon: TodayIcon,
     match: (url) => pathOf(url) === todayHref,
-    tone: 'accent',
+    tone: 'today',
   },
-  item('Agenda', urlFor('agenda'), AgendaIcon),
+  item('Agenda', urlFor('agenda'), AgendaIcon, 'agenda'),
   item('Argent', urlFor('money'), MoneyIcon, 'budget'),
-  item('Listes', urlFor('lists'), ListsIcon),
-  item('Projets', urlFor('personal_projects.index'), ProjectsIcon),
+  item('Listes', urlFor('lists'), ListsIcon, 'lists'),
+  item('Projets', urlFor('personal_projects.index'), ProjectsIcon, 'projects'),
 ]
 
 /**
  * The daily review sits in the rail so that the streak stays one click
  * away.
  */
-export const reviewNav: NavItem = item('Bilan du jour', urlFor('reviews.current'), ReviewIcon)
+export const reviewNav: NavItem = item(
+  'Bilan du jour',
+  urlFor('reviews.current'),
+  ReviewIcon,
+  'review'
+)
 
 /**
  * The most used fiches.
@@ -144,7 +186,7 @@ export const ficheNav: NavItem[] = [
     href: fichesHref,
     icon: FichesIcon,
     match: (url) => inFiches(url) && !pinnedFiches.some((pinned) => pinned.match(url)),
-    tone: 'accent',
+    tone: 'neutral',
   },
 ]
 

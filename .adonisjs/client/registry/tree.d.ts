@@ -15,6 +15,11 @@ export interface ApiDefinition {
     show: typeof routes['invitations.show']
     accept: typeof routes['invitations.accept']
   }
+  calendar: {
+    feed: typeof routes['calendar.feed']
+    store: typeof routes['calendar.store']
+    destroy: typeof routes['calendar.destroy']
+  }
   today: typeof routes['today']
   agenda: typeof routes['agenda']
   money: typeof routes['money'] & {
