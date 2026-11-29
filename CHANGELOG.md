@@ -14,6 +14,44 @@ absente de ce fichier.
 
 Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
 
+## [3.0.0] - 2026-11-29
+
+### Ajouté
+
+- Revenus réguliers (Argent → « Revenus réguliers ») : votre salaire, une
+  allocation, un loyer perçu, saisis une fois avec leur jour du mois. Ils
+  s'enregistrent seuls à leur date sur le bon compte, apparaissent dans
+  l'Agenda, et un mois manqué (serveur arrêté) est rattrapé sans doublon.
+- Prévision de fin de mois dans Argent : ce qu'il restera sur vos comptes
+  courants le dernier jour du mois, d'après le solde du jour, les revenus
+  à venir, les prélèvements, les factures à payer, les versements
+  programmés et ce que vos enveloppes permettent encore. Le détail et les
+  prochains mouvements sont affichés ; la carte passe au rouge si un
+  découvert s'annonce.
+- Toutes les transactions (Argent → « Tout voir et chercher ») : cherchez
+  par libellé, même sans accents, ou par montant (« 12,50 »), filtrez par
+  mois, enveloppe (ou sans enveloppe), compte et type, avec le total
+  dépensé, entré et le solde de la sélection. Une recherche se garde en
+  favori.
+
+### Modifié
+
+- Argent s'ouvre sur « Ce mois-ci » : ce qu'il reste à dépenser, le rythme
+  de vos dépenses comparé au jour du mois (« Dans les clous », « Plus vite
+  que le mois », « Budget dépassé ») et où il mène à la fin du mois, à côté
+  du patrimoine. Les enveloppes deviennent des cartes qui passent à
+  l'orange puis au rouge.
+- L'Agenda montre les deux semaines d'un coup d'œil : une tuile par jour
+  avec un point par chose prévue, dans la couleur de son domaine ; un
+  toucher mène au jour.
+- L'Agenda se parcourt dans le temps : deux semaines plus tôt ou plus
+  tard, retour à aujourd'hui, et une vue du mois en calendrier (du lundi
+  au dimanche) où chaque jour montre ce qui est prévu ; un jour du mois
+  ouvre ses deux semaines.
+- Le bilan du jour montre où il en est (étapes cliquables, série des 14
+  derniers jours), ses étapes en grille, et le bouton « Valider la
+  journée » reste toujours à portée de main.
+
 ## [2.1.0] - 2026-11-29
 
 ### Ajouté
