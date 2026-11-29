@@ -14,6 +14,53 @@ absente de ce fichier.
 
 Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
 
+## [2.1.0] - 2026-11-29
+
+### Ajouté
+
+- Les habitudes se cochent pendant la journée, sur Aujourd'hui, comme des
+  tâches : plus besoin d'attendre le bilan du soir. C'est la même coche
+  que dans le bilan, bloquée une fois le bilan validé.
+- Cryptomonnaies : déclarez ce que vous détenez déjà (fiche d'un compte de
+  placement → « Apport », par exemple 0,25 BTC), sans mouvement d'argent.
+  Paper les valorise au cours du jour, dans le compte et dans le
+  patrimoine. Le prix d'achat est facultatif.
+- Courses habituelles : enregistrez ce que vous achetez en général
+  (plusieurs d'un coup, séparés par des virgules, ou avec l'étoile d'un
+  article de la liste). « Préparer les courses » les montre en pastilles :
+  touchez ce qui manque, c'est ajouté à la liste en une fois, sans
+  doublon. Ce qui y est déjà est grisé, ce qui reste dans les placards est
+  signalé.
+- Documents : sur chaque projet et chaque fiche (véhicule, logement,
+  équipement, contrat, facture, abonnement, compte, recette…), collez le
+  lien de partage Proton Drive d'un devis, d'une facture, d'une notice ou
+  d'une photo. Rien n'est stocké dans Paper, seulement le lien. Tous les
+  documents se retrouvent dans Fiches → « Tous les documents » (recherche
+  et filtres par type) et dans Ctrl K. Ceux d'un projet privé restent
+  privés.
+
+### Modifié
+
+- Nouveau visage pour toute l'application : chaque page s'ouvre sur une
+  grande carte aux couleurs de son domaine, les blocs sont posés sur un
+  fond coloré en verre dépoli, les cases à cocher sont rondes et le mode
+  sombre suit. Nouveau logo, aussi sur l'icône de l'application installée.
+- Aujourd'hui devient un tableau de bord : une carte « Ta journée » avec
+  l'avancement du jour, la frise des heures, les habitudes et le bilan,
+  puis le programme en cartes, le repas du soir, demain et les compteurs
+  (retard, courses, budget). Le matin c'est « Bonjour », le soir
+  « Bonsoir ».
+- Projets refaits : les projets en cours en grandes cartes avec leur
+  avancement, une page par projet à ses couleurs où l'on change le statut
+  en un toucher. Les liens des projets deviennent des documents (rien
+  n'est perdu).
+
+### Corrigé
+
+- Le menu du compte (en bas à gauche) se survole et se clique à nouveau.
+- Sur une fenêtre peu haute, le bouton « + » n'est plus écrasé et votre
+  compte reste visible : seuls les liens de la navigation défilent.
+
 ## [2.0.0] - 2026-11-11
 
 ### Ajouté
