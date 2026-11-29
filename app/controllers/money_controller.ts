@@ -2,11 +2,18 @@ import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import TransactionService from '#domains/budget/services/transaction_service'
-import { incomeFormValidator, transferFormValidator } from '#domains/budget/validators/money'
+import {
+  incomeFormValidator,
+  transactionFiltersValidator,
+  transferFormValidator,
+} from '#domains/budget/validators/money'
 import BudgetOptionsView from '#views/budget_options_view'
 import MoneyView from '#views/money_view'
 import { formatAmount } from '#support/format'
 import NetWorthView from '#views/net_worth_view'
+import ForecastView from '#views/forecast_view'
+import RecurringIncomeService from '#domains/budget/services/recurring_income_service'
+import AccountService from '#domains/budget/services/account_service'
 
 @inject()
 export default class MoneyController {
@@ -14,15 +21,58 @@ export default class MoneyController {
     private money: MoneyView,
     private transactions: TransactionService,
     private budget: BudgetOptionsView,
-    private netWorth: NetWorthView
+    private netWorth: NetWorthView,
+    private forecast: ForecastView,
+    private incomes: RecurringIncomeService,
+    private accounts: AccountService
   ) {}
 
   async index({ inertia }: HttpContext) {
-    const [overview, netWorth] = await Promise.all([
+    const [overview, netWorth, forecast, recurringIncomes, options, main] = await Promise.all([
       this.money.overview(),
       this.netWorth.withHistory(),
+      this.forecast.month(),
+      this.incomes.list(),
+      this.budget.options(),
+      this.accounts.defaultAccount(),
     ])
-    return inertia.render('money', { overview, netWorth })
+    return inertia.render('money', {
+      overview,
+      netWorth,
+      forecast,
+      recurringIncomes,
+      accounts: options.accounts,
+      defaultAccountId: main?.id ?? null,
+    })
+  }
+
+  /**
+   * « Toutes les transactions »: searched and filtered from the URL; a
+   * wrong filter is ignored rather than refused.
+   */
+  async allTransactions({ inertia, request }: HttpContext) {
+    /** The query string splits « 12,50 » on its comma: the search is one text. */
+    const qs = request.qs()
+    if (Array.isArray(qs.q)) qs.q = qs.q.join(',')
+    const [error, query] = await transactionFiltersValidator.tryValidate(qs)
+    const input = error ? {} : query
+    const [search, options] = await Promise.all([
+      this.money.searchTransactions({
+        q: input.q || null,
+        mois: input.mois ?? null,
+        enveloppe:
+          input.enveloppe === undefined
+            ? null
+            : input.enveloppe === 'aucune'
+              ? 'aucune'
+              : Number(input.enveloppe),
+        compte: input.compte ?? null,
+        type: input.type ?? null,
+        page: input.page ?? 1,
+      }),
+      this.budget.options(),
+    ])
+    return inertia.render('money/transactions', { search, options })
   }
 
   async incomeForm({ inertia }: HttpContext) {

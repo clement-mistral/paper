@@ -5,6 +5,7 @@ import BillService from '#domains/maison/services/bill_service'
 import MaintenanceService from '#domains/auto/services/maintenance_service'
 import EquipmentMaintenanceService from '#domains/maison/services/equipment_maintenance_service'
 import InvestmentCalendarService from '#domains/budget/services/investment_calendar_service'
+import RecurringIncomeService from '#domains/budget/services/recurring_income_service'
 import SubscriptionService from '#domains/maison/services/subscription_service'
 import MealPlanService from '#domains/menu/services/meal_plan_service'
 import ShoppingService from '#domains/lists/services/shopping_service'
@@ -45,7 +46,8 @@ export default class AgendaView {
     private shopping: ShoppingService,
     private maintenances: MaintenanceService,
     private equipmentMaintenances: EquipmentMaintenanceService,
-    private investments: InvestmentCalendarService
+    private investments: InvestmentCalendarService,
+    private incomes: RecurringIncomeService
   ) {}
 
   /**
@@ -64,6 +66,7 @@ export default class AgendaView {
       equipmentMaintenances,
       contributions,
       milestones,
+      incomes,
     ] = await Promise.all([
       this.tasks.between(from, to),
       this.meals.between(from, to),
@@ -73,6 +76,7 @@ export default class AgendaView {
       this.equipmentMaintenances.planned(),
       this.investments.occurrences(from, to),
       this.investments.milestones(from, to),
+      this.incomes.occurrences(start, end),
     ])
 
     const items: AgendaItem[] = [
@@ -137,6 +141,18 @@ export default class AgendaView {
         date: milestone.date,
         time: null,
         href: urlFor('portfolios.show', { id: milestone.accountId }),
+        taskId: null,
+        done: false,
+      })),
+      ...incomes.map(({ income, date }) => ({
+        key: `income:${income.id}:${date}`,
+        kind: 'income' as const,
+        domain: 'budget' as const,
+        title: income.label,
+        detail: `+${formatAmount(income.amountCents)} attendus`,
+        date,
+        time: null,
+        href: `${urlFor('money')}#revenus`,
         taskId: null,
         done: false,
       })),

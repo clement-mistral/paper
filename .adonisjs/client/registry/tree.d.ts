@@ -24,9 +24,14 @@ export interface ApiDefinition {
     transfer: typeof routes['money.transfer'] & {
       store: typeof routes['money.transfer.store']
     }
-    transactions: {
+    transactions: typeof routes['money.transactions'] & {
       destroy: typeof routes['money.transactions.destroy']
     }
+  }
+  recurringIncomes: {
+    store: typeof routes['recurring_incomes.store']
+    update: typeof routes['recurring_incomes.update']
+    destroy: typeof routes['recurring_incomes.destroy']
   }
   lists: typeof routes['lists']
   shopping: {

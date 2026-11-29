@@ -37,6 +37,7 @@ export const controllers = {
   Profile: () => import('#controllers/profile_controller'),
   Projects: () => import('#controllers/projects_controller'),
   Recipes: () => import('#controllers/recipes_controller'),
+  RecurringIncomes: () => import('#controllers/recurring_incomes_controller'),
   Reports: () => import('#controllers/reports_controller'),
   Reviews: () => import('#controllers/reviews_controller'),
   Search: () => import('#controllers/search_controller'),

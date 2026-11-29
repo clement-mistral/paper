@@ -80,6 +80,30 @@ const routes = {
     tokens: [[0,"argent"],[0,"virement"]],
     types: placeholder as Registry['money.transfer']['types'],
   },
+  'money.transactions': {
+    methods: ["GET","HEAD"],
+    pattern: '/argent/transactions',
+    tokens: [[0,"argent"],[0,"transactions"]],
+    types: placeholder as Registry['money.transactions']['types'],
+  },
+  'recurring_incomes.store': {
+    methods: ["POST"],
+    pattern: '/argent/revenus',
+    tokens: [[0,"argent"],[0,"revenus"]],
+    types: placeholder as Registry['recurring_incomes.store']['types'],
+  },
+  'recurring_incomes.update': {
+    methods: ["PUT"],
+    pattern: '/argent/revenus/:id',
+    tokens: [[0,"argent"],[0,"revenus"],[1,"id"]],
+    types: placeholder as Registry['recurring_incomes.update']['types'],
+  },
+  'recurring_incomes.destroy': {
+    methods: ["DELETE"],
+    pattern: '/argent/revenus/:id',
+    tokens: [[0,"argent"],[0,"revenus"],[1,"id"]],
+    types: placeholder as Registry['recurring_incomes.destroy']['types'],
+  },
   'money.transfer.store': {
     methods: ["POST"],
     pattern: '/argent/virement',

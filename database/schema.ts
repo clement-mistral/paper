@@ -1081,6 +1081,31 @@ export class RecipeSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class RecurringIncomeSchema extends BaseModel {
+  static $columns = ['accountId', 'amountCents', 'createdAt', 'dayOfMonth', 'id', 'isActive', 'label', 'nextOn', 'notes', 'updatedAt'] as const
+  $columns = RecurringIncomeSchema.$columns
+  @column()
+  declare accountId: number | null
+  @column()
+  declare amountCents: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare dayOfMonth: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare isActive: boolean
+  @column()
+  declare label: string
+  @column.date()
+  declare nextOn: DateTime
+  @column()
+  declare notes: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class RememberMeTokenSchema extends BaseModel {
   static $columns = ['createdAt', 'expiresAt', 'hash', 'id', 'tokenableId', 'updatedAt'] as const
   $columns = RememberMeTokenSchema.$columns

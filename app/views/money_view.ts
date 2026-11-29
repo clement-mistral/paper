@@ -8,8 +8,23 @@ import {
   TRADE_SOURCE,
   TRANSFER_SOURCE,
 } from '#domains/budget/services/transaction_service'
-import { today, toIsoDate } from '#support/dates'
-import type { MonthlyAmount, MoneyOverview, TransactionRow } from '#shared/types/budget'
+import { fromIsoDate, today, toIsoDate } from '#support/dates'
+import { normalize } from '#capture/normalizer'
+import { parseEuros } from '#support/money'
+import type {
+  MonthlyAmount,
+  MoneyOverview,
+  TransactionFilters,
+  TransactionRow,
+  TransactionSearch,
+} from '#shared/types/budget'
+import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
+
+/** « Toutes les transactions », per page. */
+export const TRANSACTIONS_PER_PAGE = 50
+
+/** The latest transactions shown on « Argent »; the rest on their page. */
+const RECENT_ON_MONEY = 12
 
 /**
  * Read model of the « Argent » page: every euro, whatever produced it.
@@ -36,7 +51,7 @@ export default class MoneyView {
           db.raw('coalesce(sum(amount_cents) filter (where amount_cents > 0), 0)::int as income')
         )
         .firstOrFail(),
-      this.recentTransactions(),
+      this.recentTransactions({}, RECENT_ON_MONEY),
       this.monthlySpending(),
     ])
 
@@ -189,6 +204,81 @@ export default class MoneyView {
 
     const rows = await query
     return rows.map((row) => this.toRow(row))
+  }
+
+  /**
+   * « Toutes les transactions »: the transactions matching the filters,
+   * newest first, one page of them, with the count and the sums of the
+   * whole selection.
+   */
+  async searchTransactions(filters: TransactionFilters): Promise<TransactionSearch> {
+    const narrow = <T extends ModelQueryBuilderContract<typeof Transaction>>(query: T): T => {
+      if (filters.q) {
+        const words = normalize(filters.q)
+        const cents = parseEuros(filters.q)
+        query.where((match) => {
+          if (words) {
+            match.whereRaw('unaccent(lower(transactions.label)) like ?', [
+              `%${words.replace(/ /g, '%')}%`,
+            ])
+          }
+          if (cents !== null && cents > 0)
+            match.orWhereRaw('abs(transactions.amount_cents) = ?', [cents])
+        })
+      }
+      if (filters.mois) {
+        const start = fromIsoDate(`${filters.mois}-01`)
+        query.whereBetween('transactions.occurred_on', [
+          toIsoDate(start),
+          toIsoDate(start.endOf('month')),
+        ])
+      }
+      if (filters.enveloppe === 'aucune') query.whereNull('transactions.envelope_id')
+      else if (filters.enveloppe) query.where('transactions.envelope_id', filters.enveloppe)
+      if (filters.compte) query.where('transactions.account_id', filters.compte)
+      if (filters.type === 'depenses') {
+        query.where('transactions.amount_cents', '<', 0).whereRaw(NOT_TRANSFER_SQL)
+      } else if (filters.type === 'entrees') {
+        query.where('transactions.amount_cents', '>', 0).whereRaw(NOT_TRANSFER_SQL)
+      } else if (filters.type === 'virements') {
+        query.whereIn('transactions.source_type', [TRANSFER_SOURCE, TRADE_SOURCE])
+      }
+      return query
+    }
+
+    const [rows, totals] = await Promise.all([
+      narrow(Transaction.query())
+        .preload('envelope')
+        .preload('account')
+        .orderBy('occurred_on', 'desc')
+        .orderBy('id', 'desc')
+        .offset((filters.page - 1) * TRANSACTIONS_PER_PAGE)
+        .limit(TRANSACTIONS_PER_PAGE),
+      narrow(Transaction.query())
+        .select(db.raw('count(*)::int as count'))
+        .select(
+          db.raw(
+            `coalesce(-sum(amount_cents) filter (where amount_cents < 0 and ${NOT_TRANSFER_SQL}), 0)::int as spent`
+          )
+        )
+        .select(
+          db.raw(
+            `coalesce(sum(amount_cents) filter (where amount_cents > 0 and ${NOT_TRANSFER_SQL}), 0)::int as income`
+          )
+        )
+        .pojo<{ count: number; spent: number; income: number }>()
+        .firstOrFail(),
+    ])
+
+    const count = Number(totals.count)
+    return {
+      filters,
+      rows: rows.map((row) => this.toRow(row)),
+      count,
+      spentCents: Number(totals.spent),
+      incomeCents: Number(totals.income),
+      pages: Math.max(1, Math.ceil(count / TRANSACTIONS_PER_PAGE)),
+    }
   }
 
   private toRow(row: Transaction): TransactionRow {

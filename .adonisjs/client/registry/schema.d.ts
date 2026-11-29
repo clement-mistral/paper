@@ -164,6 +164,58 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/money_controller').default['transferForm']>>>
     }
   }
+  'money.transactions': {
+    methods: ["GET","HEAD"]
+    pattern: '/argent/transactions'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/money_controller').default['allTransactions']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/money_controller').default['allTransactions']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/money_controller').default['allTransactions']>>>
+    }
+  }
+  'recurring_incomes.store': {
+    methods: ["POST"]
+    pattern: '/argent/revenus'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/budget/validators/money').recurringIncomeValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/budget/validators/money').recurringIncomeValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/recurring_incomes_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/recurring_incomes_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/recurring_incomes_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'recurring_incomes.update': {
+    methods: ["PUT"]
+    pattern: '/argent/revenus/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/budget/validators/money').recurringIncomeValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/budget/validators/money').recurringIncomeValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/recurring_incomes_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/recurring_incomes_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/recurring_incomes_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'recurring_incomes.destroy': {
+    methods: ["DELETE"]
+    pattern: '/argent/revenus/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/recurring_incomes_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/recurring_incomes_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/recurring_incomes_controller').default['destroy']>>>
+    }
+  }
   'money.transfer.store': {
     methods: ["POST"]
     pattern: '/argent/virement'

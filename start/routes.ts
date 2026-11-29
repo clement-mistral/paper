@@ -33,6 +33,19 @@ router
     router.get('argent/entree', [controllers.Money, 'incomeForm']).as('money.income')
     router.post('argent/entree', [controllers.Money, 'storeIncome']).as('money.income.store')
     router.get('argent/virement', [controllers.Money, 'transferForm']).as('money.transfer')
+    router
+      .get('argent/transactions', [controllers.Money, 'allTransactions'])
+      .as('money.transactions')
+    router
+      .group(() => {
+        router.post('/', [controllers.RecurringIncomes, 'store']).as('recurring_incomes.store')
+        router.put(':id', [controllers.RecurringIncomes, 'update']).as('recurring_incomes.update')
+        router
+          .delete(':id', [controllers.RecurringIncomes, 'destroy'])
+          .as('recurring_incomes.destroy')
+      })
+      .prefix('argent/revenus')
+      .where('id', router.matchers.number())
     router.post('argent/virement', [controllers.Money, 'storeTransfer']).as('money.transfer.store')
     router
       .delete('argent/transactions/:id', [controllers.Money, 'destroyTransaction'])

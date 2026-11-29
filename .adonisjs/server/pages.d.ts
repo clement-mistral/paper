@@ -71,6 +71,7 @@ declare module '@adonisjs/inertia/types' {
     'meals/week': ExtractProps<(typeof import('../../inertia/pages/meals/week.tsx'))['default']>
     'money': ExtractProps<(typeof import('../../inertia/pages/money.tsx'))['default']>
     'money/income': ExtractProps<(typeof import('../../inertia/pages/money/income.tsx'))['default']>
+    'money/transactions': ExtractProps<(typeof import('../../inertia/pages/money/transactions.tsx'))['default']>
     'money/transfer': ExtractProps<(typeof import('../../inertia/pages/money/transfer.tsx'))['default']>
     'newspaper/choice': ExtractProps<(typeof import('../../inertia/pages/newspaper/choice.tsx'))['default']>
     'newspaper/show': ExtractProps<(typeof import('../../inertia/pages/newspaper/show.tsx'))['default']>
