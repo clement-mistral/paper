@@ -11,6 +11,8 @@ import DailyReview from '#domains/routine/models/daily_review'
 import RoutineService from '#domains/routine/services/routine_service'
 import User from '#models/user'
 import { today, toIsoDate } from '#support/dates'
+import { urlFor } from '@adonisjs/core/services/url_builder'
+import { Browser } from '#tests/helpers/browser'
 
 let emails = 0
 function member(name = 'Camille') {
@@ -163,5 +165,39 @@ test.group('Routine | daily review', (group) => {
 
     const [habit] = await routine.habits(camille.id)
     await assert.rejects(() => routine.toggleHabit(lea.id, day, habit.id))
+  })
+
+  test('habits checked during the day show on « Aujourd’hui » and in the review', async ({
+    assert,
+  }) => {
+    const routine = await app.container.make(RoutineService)
+    const me = await member()
+    const day = toIsoDate(today())
+    await routine.addHabit(me.id, 'Sport')
+    await routine.addHabit(me.id, 'Lire')
+    const [sport] = await routine.habits(me.id)
+
+    const browser = new Browser()
+    await browser.login(me.email, 'secret123')
+    await browser.page(urlFor('today'))
+    const response = await browser.submit(urlFor('reviews.habit', { day, id: sport.id }), {})
+    assert.equal(response.status, 302)
+
+    const page = await browser.page(urlFor('today'))
+    assert.deepEqual(
+      (page.props.habits as Array<{ name: string; done: boolean }>).map(({ name, done }) => ({
+        name,
+        done,
+      })),
+      [
+        { name: 'Sport', done: true },
+        { name: 'Lire', done: false },
+      ]
+    )
+    const review = await routine.review(me.id, day)
+    assert.deepEqual(
+      review.habits.map((habit) => habit.done),
+      [true, false]
+    )
   })
 })

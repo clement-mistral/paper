@@ -16,6 +16,7 @@ import { fromIsoDate, now, toIsoDate, today } from '#support/dates'
 import type { MealOutcome } from '#shared/types/menu'
 import type {
   DailyReview as DailyReviewData,
+  HabitRow,
   Mood,
   ReviewSection,
   RoutineStatus,
@@ -83,15 +84,12 @@ export default class RoutineService {
 
   async review(userId: number, dayIso: string, at: DateTime = now()): Promise<DailyReviewData> {
     const day = fromIsoDate(dayIso)
-    const [review, expenses, tasks, meals, habits, checks] = await Promise.all([
+    const [review, expenses, tasks, meals, habits] = await Promise.all([
       DailyReview.query().where({ userId, day: dayIso }).first(),
       this.money.transactionsOn(dayIso),
       this.tasks.forReview(dayIso),
       this.meals.between(dayIso, dayIso),
-      this.activeHabits(userId),
-      HabitCheck.query()
-        .where('day', dayIso)
-        .whereIn('habit_id', Habit.query().select('id').where('user_id', userId)),
+      this.habitsOn(userId, dayIso),
     ])
 
     const spent = expenses.filter((row) => row.kind === 'expense')
@@ -101,7 +99,6 @@ export default class RoutineService {
     if (tasks.open.length > 0) pending.push('tasks')
     if (meals.some((meal) => meal.outcome === null)) pending.push('meals')
 
-    const done = new Set(checks.map((check) => check.habitId))
     return {
       day: dayIso,
       open: isOpen(day, at) && !review?.completedAt,
@@ -112,11 +109,26 @@ export default class RoutineService {
       spentCents: spent.reduce((total, row) => total - row.amountCents, 0),
       tasks,
       meals,
-      habits: habits.map((habit) => ({ id: habit.id, name: habit.name, done: done.has(habit.id) })),
+      habits,
       mood: review?.mood ?? null,
       note: review?.note ?? null,
       pending,
     }
+  }
+
+  /**
+   * The person's active habits and whether each one is checked that day.
+   * Shown in the review and, during the day, in « Aujourd'hui ».
+   */
+  async habitsOn(userId: number, dayIso: string): Promise<HabitRow[]> {
+    const [habits, checks] = await Promise.all([
+      this.activeHabits(userId),
+      HabitCheck.query()
+        .where('day', dayIso)
+        .whereIn('habit_id', Habit.query().select('id').where('user_id', userId)),
+    ])
+    const done = new Set(checks.map((check) => check.habitId))
+    return habits.map((habit) => ({ id: habit.id, name: habit.name, done: done.has(habit.id) }))
   }
 
   /**
