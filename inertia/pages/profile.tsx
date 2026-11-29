@@ -12,6 +12,8 @@ import Page from '~/components/ui/page'
 import Section from '~/components/ui/section'
 import { formatDate } from '~/lib/format'
 import { disablePush, enablePush, needsInstall, pushState, type PushState } from '~/lib/push'
+import CalendarFeedSection from '~/components/domain/calendar_feed_section'
+import type { CalendarFeedPanel } from '#shared/types/calendar'
 import type { HouseholdPanel } from '#shared/types/household'
 import type { NotificationsPanel } from '#shared/types/notifications'
 import type { InertiaProps } from '~/types'
@@ -20,11 +22,16 @@ export default function Profile({
   user,
   notifications,
   household,
-}: InertiaProps<{ notifications: NotificationsPanel; household: HouseholdPanel }>) {
+  calendar,
+}: InertiaProps<{
+  notifications: NotificationsPanel
+  household: HouseholdPanel
+  calendar: CalendarFeedPanel
+}>) {
   return (
     <Page
       title="Profil"
-      description="Vos informations de connexion, le foyer et vos notifications."
+      description="Vos informations de connexion, le foyer, vos notifications et votre calendrier."
     >
       <Section title="Informations">
         <Form route="profile.update" options={{ preserveScroll: true }}>
@@ -104,6 +111,7 @@ export default function Profile({
       <Household panel={household} />
 
       <Notifications panel={notifications} />
+      <CalendarFeedSection panel={calendar} />
     </Page>
   )
 }

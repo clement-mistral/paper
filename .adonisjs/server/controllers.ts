@@ -8,6 +8,7 @@ export const controllers = {
   Agenda: () => import('#controllers/agenda_controller'),
   BankImports: () => import('#controllers/bank_imports_controller'),
   Bills: () => import('#controllers/bills_controller'),
+  CalendarFeeds: () => import('#controllers/calendar_feeds_controller'),
   Capture: () => import('#controllers/capture_controller'),
   Changelog: () => import('#controllers/changelog_controller'),
   Chores: () => import('#controllers/chores_controller'),

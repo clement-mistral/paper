@@ -44,6 +44,12 @@ const routes = {
     tokens: [[0,"invitation"],[1,"token"]],
     types: placeholder as Registry['invitations.accept']['types'],
   },
+  'calendar.feed': {
+    methods: ["GET","HEAD"],
+    pattern: '/calendrier/:file',
+    tokens: [[0,"calendrier"],[1,"file"]],
+    types: placeholder as Registry['calendar.feed']['types'],
+  },
   'today': {
     methods: ["GET","HEAD"],
     pattern: '/',
@@ -1333,6 +1339,18 @@ const routes = {
     pattern: '/profil',
     tokens: [[0,"profil"]],
     types: placeholder as Registry['profile.show']['types'],
+  },
+  'calendar.store': {
+    methods: ["POST"],
+    pattern: '/profil/calendrier',
+    tokens: [[0,"profil"],[0,"calendrier"]],
+    types: placeholder as Registry['calendar.store']['types'],
+  },
+  'calendar.destroy': {
+    methods: ["DELETE"],
+    pattern: '/profil/calendrier',
+    tokens: [[0,"profil"],[0,"calendrier"]],
+    types: placeholder as Registry['calendar.destroy']['types'],
   },
   'profile.update': {
     methods: ["PUT"],

@@ -25,6 +25,15 @@ router
   })
   .use(middleware.guest())
 
+/**
+ * The calendar subscription, read by calendar apps: the secret link
+ * stands in for a session (see CalendarFeedService).
+ */
+router
+  .get('calendrier/:file', [controllers.CalendarFeeds, 'show'])
+  .where('file', { match: /^[A-Za-z0-9_-]{20,80}\.ics$/ })
+  .as('calendar.feed')
+
 router
   .group(() => {
     router.get('/', [controllers.Today, 'index']).as('today')
@@ -456,6 +465,10 @@ router
       .where('id', router.matchers.number())
 
     router.get('profil', [controllers.Profile, 'show']).as('profile.show')
+    router.post('profil/calendrier', [controllers.CalendarFeeds, 'store']).as('calendar.store')
+    router
+      .delete('profil/calendrier', [controllers.CalendarFeeds, 'destroy'])
+      .as('calendar.destroy')
     router.put('profil', [controllers.Profile, 'update']).as('profile.update')
     router
       .put('profil/mot-de-passe', [controllers.Profile, 'updatePassword'])
