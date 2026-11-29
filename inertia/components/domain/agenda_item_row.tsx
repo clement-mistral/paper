@@ -28,8 +28,8 @@ const icons = {
 } as const
 
 /**
- * One dated item of any domain. Tasks are checked in place; the other
- * items link to their fiche.
+ * One dated item of any domain, marked with its colour (bar, checkbox or
+ * icon). Tasks are checked in place; the other items link to their fiche.
  */
 export default function AgendaItemRow({ item }: { item: AgendaItem }) {
   const Icon = icons[item.kind]
@@ -39,13 +39,18 @@ export default function AgendaItemRow({ item }: { item: AgendaItem }) {
 
   return (
     <li className="flex min-h-11 items-center gap-3 border-b border-border py-1.5">
+      {/* The domain at a glance: a short bar of its colour. */}
+      <span
+        aria-hidden="true"
+        className={cn('h-5 w-1 shrink-0 rounded-full', domainMeta[item.domain].bar)}
+      />
       {item.taskId !== null ? (
         <input
           type="checkbox"
           aria-label={`Fait : ${item.title}`}
           checked={item.done}
           onChange={toggle}
-          className="size-4 shrink-0 cursor-pointer accent-accent"
+          className={cn('size-4 shrink-0 cursor-pointer', domainMeta[item.domain].check)}
         />
       ) : (
         <Icon

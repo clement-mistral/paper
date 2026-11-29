@@ -1,7 +1,6 @@
 import { Link } from '@adonisjs/inertia/react'
 import { ChevronRight } from 'lucide-react'
 import AppShell from '~/layouts/app_shell'
-import DomainIcon from '~/components/domain/domain_icon'
 import Page from '~/components/ui/page'
 import { FICHE_TYPES, ficheHref, ficheMeta } from '~/lib/fiches'
 import { cn } from '~/lib/cn'
@@ -22,7 +21,9 @@ export default function FichesIndex() {
     <Page title="Fiches" description="Les objets du quotidien et tout ce qui s’y rattache.">
       {groups.map(({ domain, types }) => (
         <section key={domain} className="flex flex-col gap-3">
-          <h2 className="flex items-center gap-2 text-label font-medium text-muted">
+          <h2
+            className={cn('flex items-center gap-2 text-sm font-semibold', domainMeta[domain].ink)}
+          >
             <span
               aria-hidden="true"
               className={cn('size-2 rounded-full', domainMeta[domain].bar)}
@@ -36,15 +37,19 @@ export default function FichesIndex() {
                 <li key={type}>
                   <Link
                     href={ficheHref(type)}
-                    className="group flex h-full items-center gap-3 rounded-card border border-border p-3 transition-colors hover:border-transparent hover:bg-callout"
+                    className={cn(
+                      'group flex h-full items-center gap-3 rounded-card p-3 shadow-card ring-1 transition-[box-shadow,transform] duration-200 ease-paper hover:-translate-y-0.5 hover:shadow-lift',
+                      domainMeta[meta.domain].tint,
+                      domainMeta[meta.domain].ring
+                    )}
                   >
                     <span
                       className={cn(
-                        'grid size-10 shrink-0 place-items-center rounded-card',
-                        domainMeta[meta.domain].soft
+                        'grid size-10 shrink-0 place-items-center rounded-card text-white shadow-sm',
+                        domainMeta[meta.domain].bar
                       )}
                     >
-                      <DomainIcon icon={meta.icon} domain={meta.domain} size={19} />
+                      <meta.icon size={19} strokeWidth={ICON_STROKE} aria-hidden="true" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-sm font-medium text-ink">{meta.label}</span>

@@ -118,7 +118,7 @@ export default function Week({ week }: InertiaProps<{ week: MealWeek }>) {
           </Link>
         </p>
       ) : (
-        <ol className="flex flex-col">
+        <ol className="glass flex flex-col px-4 sm:px-5 [&>li:last-child]:border-b-0">
           {week.days.map((day) => (
             <DayRow key={day.date} day={day} recipes={week.recipes} />
           ))}

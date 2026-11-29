@@ -27,7 +27,7 @@ export default function DataTable<T>({
   empty?: ReactNode
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="glass-table overflow-x-auto">
       <table className="w-full border-collapse text-sm">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>

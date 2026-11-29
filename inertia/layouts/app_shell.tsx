@@ -24,7 +24,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="app-canvas relative isolate flex min-h-dvh">
       <NavRail onAdd={openPalette} />
 
       <main className="min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 print:pb-0">

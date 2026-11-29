@@ -45,7 +45,7 @@ export default function EquipmentMaintenanceForm({
                 key={value}
                 className={cn(
                   'cursor-pointer rounded-[4px] px-3 py-1.5 text-sm has-focus-visible:outline-2 has-focus-visible:outline-accent',
-                  mode === value ? 'bg-accent text-bg' : 'text-ink hover:bg-hover'
+                  mode === value ? 'bg-accent text-on-accent' : 'text-ink hover:bg-hover'
                 )}
               >
                 <input

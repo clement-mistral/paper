@@ -120,7 +120,7 @@ export default function Report({ report }: InertiaProps<{ report: MonthlyReport 
         </Button>
       </nav>
 
-      <article className="flex w-full max-w-[210mm] flex-col gap-5 border border-border bg-bg p-[12mm] text-[12px] leading-snug shadow-sm print:max-w-none print:border-0 print:p-0 print:shadow-none">
+      <article className="theme-paper flex w-full max-w-[210mm] flex-col gap-5 border border-border bg-bg p-[12mm] text-[12px] leading-snug shadow-sm print:max-w-none print:border-0 print:p-0 print:shadow-none">
         <header className="flex items-end justify-between gap-4 border-b border-ink pb-3">
           <div>
             <p className="text-[11px] tracking-wide text-muted uppercase">Compte rendu du mois</p>

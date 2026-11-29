@@ -52,18 +52,18 @@ function Step({
   children: ReactNode
 }) {
   return (
-    <section className="flex flex-col gap-3">
-      <header className="flex items-center gap-3 border-b border-border pb-2">
+    <section className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-border sm:p-5 [&>ul>li:last-child]:border-b-0">
+      <header className="flex items-center gap-3">
         <span
           className={cn(
-            'grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold',
-            done ? 'bg-accent text-bg' : 'border border-border text-muted'
+            'grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold transition-colors duration-300',
+            done ? 'bg-accent text-on-accent' : 'border border-border text-muted'
           )}
           aria-hidden="true"
         >
           {done ? <Check size={13} strokeWidth={2.4} /> : index}
         </span>
-        <h2 className="text-base font-semibold">{title}</h2>
+        <h2 className="text-lg font-semibold">{title}</h2>
         {done && <span className="text-label text-muted">fait</span>}
       </header>
       {children}
@@ -405,7 +405,7 @@ function Habits({
               className={cn(
                 'h-8 rounded-control border px-3 text-label transition-colors',
                 review.mood === mood
-                  ? 'border-accent bg-accent text-bg'
+                  ? 'border-accent bg-accent text-on-accent'
                   : 'border-border text-ink hover:bg-hover'
               )}
             >

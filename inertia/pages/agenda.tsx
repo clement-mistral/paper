@@ -70,19 +70,22 @@ export default function Agenda({ agenda }: InertiaProps<{ agenda: AgendaOverview
         })}
       </div>
 
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-4">
         {blocks(days).map((block) =>
           block.kind === 'free' ? (
             <p
               key={block.from}
-              className="-my-3 flex items-center gap-3 border-l-2 border-dashed border-border py-1 pl-3 text-label text-muted"
+              className="mx-5 flex items-center gap-3 border-l-2 border-dashed border-border py-1 pl-3 text-label text-muted"
             >
               {block.from === block.to
                 ? `${formatLongDate(block.from)} : rien de prévu`
                 : `Du ${formatLongDate(block.from).toLowerCase()} au ${formatLongDate(block.to).toLowerCase()} : rien de prévu`}
             </p>
           ) : (
-            <section key={block.day.date} className="flex flex-col gap-1">
+            <section
+              key={block.day.date}
+              className="glass flex flex-col gap-1 p-4 sm:p-5 [&_li:last-child]:border-b-0"
+            >
               <h2
                 className={cn(
                   'flex items-baseline gap-2 border-b border-border pb-2 text-base font-semibold',

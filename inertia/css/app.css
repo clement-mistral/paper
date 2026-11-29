@@ -1,8 +1,13 @@
 /* ==========================================================================
    Paper — design tokens (Tailwind v4, CSS-first).
-   Notion-like, mostly white. A gold accent carries the app's identity
-   (primary actions, focus, selection, logo); the four domain colours
-   signal a domain.
+   Light and colourful: a soft mesh of the four domain colours, frosted
+   glass sections, a gradient hero card at the top of every page, and the
+   domain colours everywhere a domain is at stake (hero, sections, rows,
+   icons). A gold accent carries the app's identity (primary
+   actions, focus, selection, logo). A dark theme follows the system
+   setting; the Journal and the Compte rendu stay black on white
+   (`.theme-paper`). Every text pair is ≥ 4.5:1 in both themes, also on
+   the domain tints.
    ========================================================================== */
 
 @import 'tailwindcss';
@@ -12,19 +17,135 @@
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
 
   --color-bg: #ffffff;
-  --color-sidebar: #fbfbfa;
+  --color-surface: #ffffff;
+  --color-sidebar: #f7f7fa;
+  --color-callout: #f4f4f8;
+  --color-hover: #ededf3;
+  --color-border: #e6e6ee;
+  --color-muted: #5f6070;
+  --color-ink: #1c1d26;
+
+  /* Accent: the app's own colour (primary buttons, focus, selection). */
+  --color-accent: #94690b;
+  --color-accent-ink: #6b4c08;
+  --color-accent-soft: #fcf1d6;
+  --color-accent-bright: #d4a72c;
+  /* Text and icons laid on the accent. */
+  --color-on-accent: #ffffff;
+
+  --color-budget: #059669;
+  --color-budget-ink: #04704f;
+  --color-budget-soft: #d9f4e7;
+  --color-maison: #7c5ce0;
+  --color-maison-ink: #5638c0;
+  --color-maison-soft: #ebe5fd;
+  --color-auto: #2f7fe0;
+  --color-auto-ink: #1b5aac;
+  --color-auto-soft: #deebfc;
+  --color-menu: #e8604a;
+  --color-menu-ink: #ad3a27;
+  --color-menu-soft: #fde3dc;
+
+  --color-success: #1e6b40;
+  --color-success-soft: #ddf2e4;
+  --color-warning: #875000;
+  --color-warning-soft: #fdefd5;
+  --color-warning-bar: #d98a00;
+  --color-danger: #a8302a;
+  --color-danger-soft: #fbe3e1;
+
+  --radius-tag: 6px;
+  --radius-control: 11px;
+  --radius-card: 16px;
+  /* A section or tile of a page, and the hero card at its top. */
+  --radius-panel: 22px;
+  --radius-hero: 28px;
+
+  /* A surface resting on the page, and one lifted (hover, menus, toasts). */
+  --shadow-card: 0 1px 2px rgb(20 22 40 / 0.05), 0 8px 24px -16px rgb(20 22 40 / 0.2);
+  --shadow-lift: 0 2px 4px rgb(20 22 40 / 0.06), 0 14px 30px -14px rgb(20 22 40 / 0.28);
+
+  /* Type scale: page 36/700, section 16/600, body 14/400, label 13 */
+  --text-page: 2.25rem;
+  --text-page--line-height: 1.2;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.4;
+
+  --ease-paper: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-bg: #15161b;
+    --color-surface: #1d1e25;
+    --color-sidebar: #18191f;
+    --color-callout: #23242c;
+    --color-hover: #2a2b34;
+    --color-border: #32333d;
+    --color-muted: #a3a4b4;
+    --color-ink: #ececf3;
+
+    --color-accent: #d6a93a;
+    --color-accent-ink: #e9c56d;
+    --color-accent-soft: #382d14;
+    --color-accent-bright: #e0b53e;
+    --color-on-accent: #15161b;
+
+    --color-budget: #34b582;
+    --color-budget-ink: #6fd3a6;
+    --color-budget-soft: #123329;
+    --color-maison: #9b82f0;
+    --color-maison-ink: #bfaef8;
+    --color-maison-soft: #272044;
+    --color-auto: #5c9deb;
+    --color-auto-ink: #97c0f3;
+    --color-auto-soft: #152a42;
+    --color-menu: #ee7b67;
+    --color-menu-ink: #f6a898;
+    --color-menu-soft: #3d201b;
+
+    --color-success: #74cf98;
+    --color-success-soft: #143222;
+    --color-warning: #ebb45e;
+    --color-warning-soft: #392b13;
+    --color-warning-bar: #e09a1f;
+    --color-danger: #f18b82;
+    --color-danger-soft: #3f1d1b;
+  }
+}
+
+/*
+ * The mark of Paper (rail logo, app icons): the four domain colours, from
+ * the gold of the accent to the blue of Auto.
+ */
+.brand-tile {
+  background: linear-gradient(
+    135deg,
+    var(--color-accent-bright) 0%,
+    var(--color-menu) 38%,
+    var(--color-maison) 70%,
+    var(--color-auto) 100%
+  );
+}
+
+/*
+ * The Journal and the Compte rendu: a white sheet, black ink, in both
+ * themes (and when printed).
+ */
+.theme-paper {
+  color-scheme: light;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
   --color-callout: #f7f7f5;
   --color-hover: #efefed;
   --color-border: #ebebe9;
   --color-muted: #6b6b6b;
   --color-ink: #1f1f1f;
-
-  /* Accent: the app's own colour (primary buttons, focus, selection). */
   --color-accent: #94690b;
   --color-accent-ink: #6b4c08;
   --color-accent-soft: #fbf3dc;
-  --color-accent-bright: #d4a72c;
-
+  --color-on-accent: #ffffff;
   --color-budget: #059669;
   --color-budget-ink: #047857;
   --color-budget-soft: #e3f5ec;
@@ -37,24 +158,14 @@
   --color-menu: #e8604a;
   --color-menu-ink: #b5412e;
   --color-menu-soft: #fdece8;
-
   --color-success: #1e6b40;
   --color-success-soft: #e7f4ec;
   --color-warning: #8a5300;
   --color-warning-soft: #fdf1de;
-  --color-warning-bar: #d98a00;
   --color-danger: #a8302a;
   --color-danger-soft: #fbe9e8;
-
-  --radius-tag: 4px;
-  --radius-control: 6px;
-  --radius-card: 8px;
-
-  /* Type scale: page 36/700, section 16/600, body 14/400, label 13 */
-  --text-page: 2.25rem;
-  --text-page--line-height: 1.2;
-  --text-label: 0.8125rem;
-  --text-label--line-height: 1.4;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
 }
 
 @layer base {
@@ -74,6 +185,76 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
   }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    transition: transform 120ms var(--ease-paper);
+  }
+  input[type='checkbox']:active,
+  input[type='radio']:active {
+    transform: scale(0.9);
+  }
+  /* Only the box just clicked (it has the focus), not those already checked. */
+  input[type='checkbox']:checked:focus {
+    animation: paper-check 260ms var(--ease-paper);
+  }
+}
+
+/* ==========================================================================
+   Micro-animations. All off when the system asks for reduced motion.
+   ========================================================================== */
+@keyframes paper-check {
+  0% {
+    transform: scale(0.85);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes paper-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The blocks of a page come in one after the other, quickly. */
+.paper-rise > * {
+  animation: paper-rise 340ms var(--ease-paper) both;
+}
+.paper-rise > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.paper-rise > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.paper-rise > :nth-child(4) {
+  animation-delay: 120ms;
+}
+.paper-rise > :nth-child(5) {
+  animation-delay: 160ms;
+}
+.paper-rise > :nth-child(n + 6) {
+  animation-delay: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }
 
 /* ==========================================================================
@@ -89,11 +270,11 @@
   gap: 10px;
   width: 100%;
   padding: 12px 14px;
-  background: var(--color-bg);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-left: 3px solid var(--color-accent);
   border-radius: var(--radius-card);
-  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.18);
+  box-shadow: var(--shadow-lift);
 }
 [data-sonner-toaster] [data-sonner-toast][data-type='success'] {
   border-left-color: var(--color-success);
@@ -130,7 +311,7 @@
   padding: 0 10px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: var(--color-bg);
+  background: var(--color-surface);
   color: var(--color-ink);
   font-size: 13px;
   font-weight: 500;
@@ -157,4 +338,337 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/* ==========================================================================
+   Canvas, heroes and glass.
+   The app sits on a soft mesh of the domain colours with a dot grid; its
+   sections are frosted glass over it. Each page opens on a hero card: a
+   deep gradient of its domain lit by two drifting glows, where everything
+   turns white (the colour tokens are redefined inside it, so buttons,
+   tags and links laid there need nothing of their own).
+   ========================================================================== */
+.app-canvas {
+  background:
+    radial-gradient(
+      42rem 32rem at 0% 0%,
+      color-mix(in oklab, var(--color-maison) 11%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      38rem 30rem at 100% 8%,
+      color-mix(in oklab, var(--color-menu) 10%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      44rem 30rem at 55% 100%,
+      color-mix(in oklab, var(--color-auto) 10%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      30rem 24rem at 15% 70%,
+      color-mix(in oklab, var(--color-budget) 7%, transparent),
+      transparent 70%
+    ),
+    var(--color-bg);
+  background-attachment: fixed;
+}
+.app-canvas::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-ink) 10%, transparent) 1px,
+    transparent 1.6px
+  );
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.page-hero {
+  --color-ink: #ffffff;
+  --color-muted: rgb(255 255 255 / 0.84);
+  --color-surface: rgb(255 255 255 / 0.16);
+  --color-callout: rgb(255 255 255 / 0.14);
+  --color-hover: rgb(255 255 255 / 0.26);
+  --color-border: rgb(255 255 255 / 0.34);
+  --color-accent: #ffffff;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: rgb(255 255 255 / 0.18);
+  --color-accent-bright: #ffffff;
+  --color-on-accent: var(--hero-deep);
+  --color-budget: #ffffff;
+  --color-budget-ink: #ffffff;
+  --color-budget-soft: rgb(255 255 255 / 0.18);
+  --color-maison: #ffffff;
+  --color-maison-ink: #ffffff;
+  --color-maison-soft: rgb(255 255 255 / 0.18);
+  --color-auto: #ffffff;
+  --color-auto-ink: #ffffff;
+  --color-auto-soft: rgb(255 255 255 / 0.18);
+  --color-menu: #ffffff;
+  --color-menu-ink: #ffffff;
+  --color-menu-soft: rgb(255 255 255 / 0.18);
+  --color-success: #c8f5d8;
+  --color-success-soft: rgb(255 255 255 / 0.16);
+  --color-warning: #ffe1a6;
+  --color-warning-soft: rgb(255 255 255 / 0.16);
+  --color-warning-bar: #ffc65c;
+  --color-danger: #ffd2cd;
+  --color-danger-soft: rgb(255 255 255 / 0.16);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #ffffff;
+  background: var(--hero-base);
+  box-shadow: 0 24px 48px -28px var(--hero-shadow);
+}
+/* The darkest stops sit under the text; white keeps ≥ 4.5:1 on them. */
+.hero-mixed {
+  --hero-deep: #3b2aa6;
+  --hero-base: linear-gradient(135deg, #4a2fb0 0%, #3a3fbf 45%, #1b5aac 100%);
+  --hero-shadow: rgb(74 47 176 / 0.7);
+  --blob-a: rgb(236 72 153 / 0.5);
+  --blob-b: rgb(34 211 238 / 0.42);
+}
+.hero-budget {
+  --hero-deep: #04573d;
+  --hero-base: linear-gradient(135deg, #04704f 0%, #05665f 50%, #0b5a78 100%);
+  --hero-shadow: rgb(4 112 79 / 0.65);
+  --blob-a: rgb(163 230 53 / 0.38);
+  --blob-b: rgb(34 211 238 / 0.4);
+}
+.hero-maison {
+  --hero-deep: #432a9e;
+  --hero-base: linear-gradient(135deg, #5638c0 0%, #6a2fb0 50%, #8a2a9c 100%);
+  --hero-shadow: rgb(86 56 192 / 0.7);
+  --blob-a: rgb(244 114 182 / 0.55);
+  --blob-b: rgb(96 165 250 / 0.42);
+}
+.hero-auto {
+  --hero-deep: #123f7c;
+  --hero-base: linear-gradient(135deg, #1b5aac 0%, #1a4c9e 50%, #2b3a9e 100%);
+  --hero-shadow: rgb(27 90 172 / 0.7);
+  --blob-a: rgb(34 211 238 / 0.55);
+  --blob-b: rgb(167 139 250 / 0.45);
+}
+.hero-menu {
+  --hero-deep: #8a2a1c;
+  --hero-base: linear-gradient(135deg, #ad3a27 0%, #a8304a 55%, #93305f 100%);
+  --hero-shadow: rgb(173 58 39 / 0.65);
+  --blob-a: rgb(251 191 36 / 0.45);
+  --blob-b: rgb(244 114 182 / 0.4);
+}
+
+/* A hero colour on a part of a card (a project's cover): no glow under it. */
+.page-hero.hero-flat {
+  box-shadow: none;
+}
+
+/* Two glows drift slowly in the right half, under a faint grid. */
+.hero-blob {
+  position: absolute;
+  z-index: -1;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  filter: blur(56px);
+  pointer-events: none;
+}
+.hero-blob-a {
+  top: -45%;
+  right: -15%;
+  background: var(--blob-a);
+  animation: hero-drift-a 18s ease-in-out infinite alternate;
+}
+.hero-blob-b {
+  bottom: -60%;
+  right: 20%;
+  background: var(--blob-b);
+  animation: hero-drift-b 23s ease-in-out infinite alternate;
+}
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(75% 110% at 85% 0%, black, transparent 75%);
+}
+@keyframes hero-drift-a {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(-22%, 22%) scale(1.2);
+  }
+}
+@keyframes hero-drift-b {
+  from {
+    transform: translate(0, 0) scale(1.1);
+  }
+  to {
+    transform: translate(28%, -18%) scale(0.9);
+  }
+}
+@keyframes hero-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgb(255 255 255 / 0);
+  }
+}
+.hero-now {
+  animation: hero-pulse 2.4s ease-in-out infinite;
+}
+
+/*
+ * Frosted glass: a panel of the page over the canvas. Forms laid directly
+ * on a page and tables outside a section take it by themselves; inside a
+ * section (already a panel), a table stays flat.
+ */
+.glass,
+.paper-rise > form,
+.paper-rise > dl > div,
+.glass-table {
+  border-radius: var(--radius-panel);
+  background: color-mix(in oklab, var(--color-surface) 80%, transparent);
+  backdrop-filter: blur(24px);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 0 0 1px color-mix(in oklab, var(--color-border) 70%, transparent);
+}
+.paper-rise > form {
+  padding: 1.25rem;
+}
+@media (min-width: 40rem) {
+  .paper-rise > form {
+    padding: 1.5rem;
+  }
+}
+.glass-table {
+  padding: 0.25rem 1rem;
+}
+/* The figures that open a page (« Patrimoine », « Dépensé ce mois »…). */
+.paper-rise > dl > div {
+  padding: 0.875rem 1rem;
+}
+section .glass-table {
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.glass-table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+@media print {
+  .glass,
+  .paper-rise > form,
+  .paper-rise > dl > div,
+  .glass-table {
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .app-canvas {
+    background: none;
+  }
+  .app-canvas::before,
+  .hero-blob,
+  .hero-grid {
+    display: none;
+  }
+  .page-hero {
+    --color-ink: #000000;
+    --color-muted: #444444;
+    color: #000000;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+  }
+}
+
+/* ==========================================================================
+   Checkboxes: round, filled with their colour (the `accent-*` class of
+   the box: a domain, or the accent by default), with a white tick.
+   ========================================================================== */
+@layer base {
+  input[type='checkbox'] {
+    --cb: var(--color-accent);
+    --cb-tick: #ffffff;
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    border: 2px solid color-mix(in oklab, var(--cb) 80%, transparent);
+    border-radius: 9999px;
+    background: var(--color-surface);
+    cursor: pointer;
+    transition:
+      background-color 160ms var(--ease-paper),
+      box-shadow 160ms var(--ease-paper),
+      transform 120ms var(--ease-paper);
+  }
+  input[type='checkbox']::before {
+    content: '';
+    width: 0.625rem;
+    height: 0.625rem;
+    background: var(--cb-tick);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transform: scale(0);
+    transition: transform 160ms var(--ease-paper);
+  }
+  input[type='checkbox']:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--cb) 14%, var(--color-surface));
+  }
+  input[type='checkbox']:checked {
+    background: var(--cb);
+    border-color: var(--cb);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--cb) 22%, transparent);
+  }
+  input[type='checkbox']:checked::before {
+    transform: scale(1);
+  }
+  input[type='checkbox']:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  input[type='checkbox'] {
+    --cb-tick: #15161b;
+  }
+}
+.accent-accent-bright {
+  --cb: var(--color-accent-bright);
+}
+.accent-budget {
+  --cb: var(--color-budget);
+}
+.accent-maison {
+  --cb: var(--color-maison);
+}
+.accent-auto {
+  --cb: var(--color-auto);
+}
+.accent-menu {
+  --cb: var(--color-menu);
+}
+.accent-ink {
+  --cb: var(--color-ink);
 }

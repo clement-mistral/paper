@@ -1,3 +1,4 @@
+import BrandMark from '~/components/brand_mark'
 import { useEffect, useId, useRef, useState } from 'react'
 import { usePage } from '@inertiajs/react'
 import { Form, Link } from '@adonisjs/inertia/react'
@@ -45,8 +46,8 @@ function RailLink({
       title={title}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'relative grid place-items-center rounded-xl transition-colors',
-        active ? tone.active : cn('text-muted', tone.hover),
+        'relative grid place-items-center rounded-card transition-[color,background-color,box-shadow,transform] duration-200 ease-paper',
+        active ? tone.active : cn(tone.idle, tone.hover),
         FOCUS_RING,
         className
       )}
@@ -95,7 +96,7 @@ function AccountMenu() {
   }, [open])
 
   return (
-    <div ref={rootRef} className="relative mt-auto">
+    <div ref={rootRef} className="relative mt-auto shrink-0">
       <button
         ref={buttonRef}
         type="button"
@@ -105,7 +106,7 @@ function AccountMenu() {
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          'cursor-pointer grid size-9 place-items-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent-ink transition-colors hover:bg-accent hover:text-bg',
+          'cursor-pointer grid size-9 place-items-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent-ink transition-colors hover:bg-accent hover:text-on-accent',
           FOCUS_RING
         )}
       >
@@ -114,7 +115,7 @@ function AccountMenu() {
       <div
         id={panelId}
         hidden={!open}
-        className="absolute bottom-0 left-full z-40 ml-3 w-56 rounded-card border border-border bg-bg p-1 shadow-lg"
+        className="absolute bottom-0 left-full z-40 ml-3 w-56 rounded-card border border-border bg-surface p-1 shadow-lift"
       >
         <p className="truncate px-2.5 py-2 text-label text-muted">{name}</p>
         <Link
@@ -174,17 +175,22 @@ export default function NavRail({ onAdd }: { onAdd: () => void }) {
   const linkSize = 'h-[52px] w-14'
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[84px] shrink-0 flex-col items-center gap-1.5 border-r border-border bg-sidebar py-4 md:flex print:hidden">
+    /*
+     * `sticky` makes the rail its own stacking context: without a z-index
+     * of its own, the page (positioned, after it) covers the account menu
+     * that opens to its right, which then shows but cannot be hovered.
+     */
+    <aside className="sticky top-0 z-40 hidden h-dvh w-[84px] shrink-0 flex-col items-center gap-1.5 border-r border-border/70 bg-sidebar/70 py-4 backdrop-blur-xl md:flex print:hidden">
       <Link
         route="today"
         aria-label="Paper, aujourd’hui"
         title="Paper"
         className={cn(
-          'mb-[14px] grid size-10 place-items-center rounded-[10px] border-2 border-accent text-[18px] font-bold text-accent transition-colors hover:bg-accent-soft',
+          'group mb-[14px] shrink-0 rounded-card transition-transform duration-200 ease-paper hover:-translate-y-0.5',
           FOCUS_RING
         )}
       >
-        P
+        <BrandMark className="size-10 transition-shadow group-hover:shadow-lift" />
       </Link>
 
       <button
@@ -194,45 +200,51 @@ export default function NavRail({ onAdd }: { onAdd: () => void }) {
         title="Ajouter (Ctrl K)"
         aria-keyshortcuts="Control+K Meta+K"
         className={cn(
-          'mb-[14px] grid size-12 place-items-center rounded-full bg-accent text-bg shadow-sm transition-colors hover:bg-accent-ink',
+          'mb-[14px] grid size-12 shrink-0 place-items-center rounded-card bg-accent text-on-accent shadow-card transition-[background-color,box-shadow,transform] duration-150 ease-paper hover:-translate-y-0.5 hover:bg-accent-ink hover:shadow-lift active:translate-y-0 active:scale-95',
           FOCUS_RING
         )}
       >
         <PlusIcon />
       </button>
 
-      <nav aria-label="Navigation principale">
-        <ul className="flex flex-col items-center gap-1">
-          {primaryNav.map((item) => (
-            <li key={item.href}>
-              <RailLink item={item} url={url} className={linkSize} />
-            </li>
-          ))}
-          {props.routine && (
-            <li>
-              <RailLink
-                item={reviewNav}
-                url={url}
-                title={reviewTitle(props.routine)}
-                badge={reviewBadge(props.routine)}
-                className={linkSize}
-              />
-            </li>
-          )}
-        </ul>
-      </nav>
+      {/*
+        Logo, « + » and the account stay in place; on a short window only
+        the links scroll (the account menu, outside, is never clipped).
+      */}
+      <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-1.5 overflow-y-auto py-0.5 [scrollbar-width:thin]">
+        <nav aria-label="Navigation principale">
+          <ul className="flex flex-col items-center gap-1">
+            {primaryNav.map((item) => (
+              <li key={item.href}>
+                <RailLink item={item} url={url} className={linkSize} />
+              </li>
+            ))}
+            {props.routine && (
+              <li>
+                <RailLink
+                  item={reviewNav}
+                  url={url}
+                  title={reviewTitle(props.routine)}
+                  badge={reviewBadge(props.routine)}
+                  className={linkSize}
+                />
+              </li>
+            )}
+          </ul>
+        </nav>
 
-      <div aria-hidden="true" className="my-2 h-px w-8 shrink-0 bg-border" />
+        <div aria-hidden="true" className="my-2 h-px w-8 shrink-0 bg-border" />
 
-      <nav aria-label="Fiches">
-        <ul className="flex flex-col items-center gap-1">
-          {ficheNav.map((item) => (
-            <li key={item.href}>
-              <RailLink item={item} url={url} className={linkSize} />
-            </li>
-          ))}
-        </ul>
-      </nav>
+        <nav aria-label="Fiches">
+          <ul className="flex flex-col items-center gap-1">
+            {ficheNav.map((item) => (
+              <li key={item.href}>
+                <RailLink item={item} url={url} className={linkSize} />
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
 
       <AccountMenu />
 
@@ -243,7 +255,7 @@ export default function NavRail({ onAdd }: { onAdd: () => void }) {
           aria-label={`Version ${props.appVersion}, voir les nouveautés`}
           aria-current={url.startsWith('/nouveautes') ? 'page' : undefined}
           className={cn(
-            'mt-1 grid h-10 w-14 place-items-center rounded-md text-[11px] tabular-nums transition-colors',
+            'mt-1 grid h-10 w-14 shrink-0 place-items-center rounded-md text-[11px] tabular-nums transition-colors',
             url.startsWith('/nouveautes') ? 'text-accent-ink' : 'text-muted hover:text-accent-ink',
             FOCUS_RING
           )}
@@ -264,7 +276,7 @@ export function MobileNavBar({ onAdd }: { onAdd: () => void }) {
   const [moreOpen, setMoreOpen] = useState(false)
   const link = (item: NavItem) => (
     <li key={item.href} className="flex">
-      <RailLink item={item} url={url} className="flex-1" />
+      <RailLink item={item} url={url} className="mx-1 my-2 flex-1" />
     </li>
   )
   const moreActive = inMoreSheet(url)
@@ -274,7 +286,7 @@ export function MobileNavBar({ onAdd }: { onAdd: () => void }) {
     <>
       <nav
         aria-label="Navigation principale"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-surface/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden print:hidden"
       >
         <ul className="grid h-16 grid-cols-5">
           {mobileNav.start.map(link)}
@@ -285,7 +297,7 @@ export function MobileNavBar({ onAdd }: { onAdd: () => void }) {
               aria-label="Ajouter"
               title="Ajouter"
               className={cn(
-                'grid size-11 place-items-center rounded-full bg-accent text-bg shadow-sm transition-colors hover:bg-accent-ink',
+                'grid size-11 place-items-center rounded-card bg-accent text-on-accent shadow-card transition-[background-color,transform] duration-150 ease-paper hover:bg-accent-ink active:scale-95',
                 FOCUS_RING
               )}
             >

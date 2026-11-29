@@ -13,8 +13,9 @@ import TodayIcon from '~/components/icons/today_icon'
 import VehicleIcon from '~/components/icons/vehicle_icon'
 
 /**
- * Colour of an entry when active (and on hover). A fiche that belongs to a
- * domain takes that domain's colour; the dimensions take the accent.
+ * Colour of an entry when active (filled, glowing) and on hover. A fiche that belongs to a
+ * domain takes that domain's colour, also at rest (`idle`); the dimensions
+ * take the accent, and rest in grey.
  */
 export type NavTone = 'accent' | 'budget' | 'maison' | 'auto' | 'menu'
 
@@ -29,24 +30,40 @@ export type NavItem = {
 /**
  * Literal classes, for Tailwind to see them.
  */
-export const navToneClasses: Record<NavTone, { active: string; hover: string; icon: string }> = {
+export const navToneClasses: Record<
+  NavTone,
+  { active: string; hover: string; icon: string; idle: string }
+> = {
   accent: {
-    active: 'bg-accent-soft text-accent-ink',
+    active: 'bg-accent text-on-accent shadow-lg shadow-accent/35',
     hover: 'hover:text-accent-ink',
     icon: 'text-accent',
+    idle: 'text-muted',
   },
   budget: {
-    active: 'bg-budget-soft text-budget-ink',
+    active: 'bg-budget text-white shadow-lg shadow-budget/35 dark:text-bg',
     hover: 'hover:text-budget-ink',
     icon: 'text-budget',
+    idle: 'text-budget',
   },
   maison: {
-    active: 'bg-maison-soft text-maison-ink',
+    active: 'bg-maison text-white shadow-lg shadow-maison/35 dark:text-bg',
     hover: 'hover:text-maison-ink',
     icon: 'text-maison',
+    idle: 'text-maison',
   },
-  auto: { active: 'bg-auto-soft text-auto-ink', hover: 'hover:text-auto-ink', icon: 'text-auto' },
-  menu: { active: 'bg-menu-soft text-menu-ink', hover: 'hover:text-menu-ink', icon: 'text-menu' },
+  auto: {
+    active: 'bg-auto text-white shadow-lg shadow-auto/35 dark:text-bg',
+    hover: 'hover:text-auto-ink',
+    icon: 'text-auto',
+    idle: 'text-auto',
+  },
+  menu: {
+    active: 'bg-menu text-white shadow-lg shadow-menu/35 dark:text-bg',
+    hover: 'hover:text-menu-ink',
+    icon: 'text-menu',
+    idle: 'text-menu',
+  },
 }
 
 function pathOf(url: string): string {

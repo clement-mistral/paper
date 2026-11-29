@@ -24,7 +24,8 @@ createInertiaApp({
     )
   },
   progress: {
-    color: '#1f1f1f',
+    /* accent-bright: visible on the cream page and in the dark theme */
+    color: '#d4a72c',
   },
 })
 

@@ -62,7 +62,7 @@ export default function Money({
         </>
       }
     >
-      <dl className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {summary.map(({ label, value }) => (
           <div key={label} className="flex flex-col gap-1">
             <dt className="text-label text-muted">{label}</dt>
