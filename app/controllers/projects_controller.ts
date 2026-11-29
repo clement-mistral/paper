@@ -8,6 +8,7 @@ import {
   projectValidator,
 } from '#domains/maison/validators/household'
 import BudgetOptionsView from '#views/budget_options_view'
+import DocumentService from '#domains/documents/services/document_service'
 
 /**
  * « Travaux » : projects of the home.
@@ -17,7 +18,8 @@ export default class ProjectsController {
   constructor(
     private projects: ProjectService,
     private homes: HomeService,
-    private budget: BudgetOptionsView
+    private budget: BudgetOptionsView,
+    private documents: DocumentService
   ) {}
 
   async create({ inertia, response }: HttpContext) {
@@ -39,6 +41,7 @@ export default class ProjectsController {
 
   async show({ inertia, params }: HttpContext) {
     return inertia.render('fiches/projects/show', {
+      documents: await this.documents.forAttachable('home_project', Number(params.id)),
       project: await this.projects.detail(Number(params.id)),
     })
   }

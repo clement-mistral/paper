@@ -4,7 +4,6 @@ import ProjectService from '#domains/projects/services/project_service'
 import {
   projectCreateValidator,
   projectExpenseValidator,
-  projectLinkValidator,
   projectNoteValidator,
   projectTaskValidator,
   projectUpdateValidator,
@@ -12,7 +11,7 @@ import {
 import { toIsoDate, today } from '#support/dates'
 
 /**
- * « Projets »: personal projects (notes, tasks, links, budget), private
+ * « Projets »: personal projects (notes, tasks, documents, budget), private
  * unless shared with the household. Every action is checked against the
  * signed-in person by the service.
  */
@@ -100,21 +99,6 @@ export default class PersonalProjectsController {
 
   async destroyTask({ response, params, auth }: HttpContext) {
     await this.projects.deleteTask(
-      auth.getUserOrFail().id,
-      Number(params.id),
-      Number(params.itemId)
-    )
-    return response.redirect().back()
-  }
-
-  async storeLink({ request, response, params, auth }: HttpContext) {
-    const { url, title } = await request.validateUsing(projectLinkValidator)
-    await this.projects.addLink(auth.getUserOrFail().id, Number(params.id), url, title ?? null)
-    return response.redirect().back()
-  }
-
-  async destroyLink({ response, params, auth }: HttpContext) {
-    await this.projects.deleteLink(
       auth.getUserOrFail().id,
       Number(params.id),
       Number(params.itemId)

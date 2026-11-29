@@ -34,6 +34,13 @@ export interface ApiDefinition {
     toggle: typeof routes['shopping.toggle']
     destroy: typeof routes['shopping.destroy']
     clear: typeof routes['shopping.clear']
+    prepare: typeof routes['shopping.prepare'] & {
+      store: typeof routes['shopping.prepare.store']
+    }
+  }
+  usualShopping: {
+    store: typeof routes['usual_shopping.store']
+    destroy: typeof routes['usual_shopping.destroy']
   }
   pantry: {
     store: typeof routes['pantry.store']
@@ -104,10 +111,6 @@ export interface ApiDefinition {
       toggle: typeof routes['personal_projects.tasks.toggle']
       destroy: typeof routes['personal_projects.tasks.destroy']
     }
-    links: {
-      store: typeof routes['personal_projects.links.store']
-      destroy: typeof routes['personal_projects.links.destroy']
-    }
     expenses: {
       store: typeof routes['personal_projects.expenses.store']
       destroy: typeof routes['personal_projects.expenses.destroy']
@@ -126,6 +129,12 @@ export interface ApiDefinition {
   }
   fiches: {
     index: typeof routes['fiches.index']
+  }
+  documents: {
+    index: typeof routes['documents.index']
+    store: typeof routes['documents.store']
+    update: typeof routes['documents.update']
+    destroy: typeof routes['documents.destroy']
   }
   accounts: {
     index: typeof routes['accounts.index']

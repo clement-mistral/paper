@@ -19,8 +19,13 @@ import { ICON_STROKE } from '~/lib/icons'
 import { projectStatusLabels } from '~/lib/labels'
 import type { ProjectDetail } from '#shared/types/maison'
 import type { InertiaProps } from '~/types'
+import DocumentsSection from '~/components/domain/documents_section'
+import type { DocumentRow } from '#shared/types/documents'
 
-export default function ProjectShow({ project }: InertiaProps<{ project: ProjectDetail }>) {
+export default function ProjectShow({
+  project,
+  documents,
+}: InertiaProps<{ project: ProjectDetail; documents: DocumentRow[] }>) {
   const date = (label: string, value: string | null) =>
     value ? [{ label, value: formatDate(value) }] : []
 
@@ -226,6 +231,11 @@ export default function ProjectShow({ project }: InertiaProps<{ project: Project
           empty={<EmptyState title="Aucune dépense" />}
         />
       </Section>
+      <DocumentsSection
+        attachableType="home_project"
+        attachableId={project.id}
+        documents={documents}
+      />
     </Page>
   )
 }

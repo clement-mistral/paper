@@ -13,6 +13,7 @@ import { formatDate } from '#support/format'
 import { fromIsoDate } from '#support/dates'
 import { errors } from '@vinejs/vine'
 import { Exception } from '@adonisjs/core/exceptions'
+import DocumentService from '#domains/documents/services/document_service'
 
 @inject()
 export default class RecipesController {
@@ -20,7 +21,8 @@ export default class RecipesController {
     private recipes: RecipeService,
     private ingredients: IngredientService,
     private suggestions: SuggestionService,
-    private meals: MealPlanService
+    private meals: MealPlanService,
+    private documents: DocumentService
   ) {}
 
   /**
@@ -104,6 +106,7 @@ export default class RecipesController {
 
   async show({ inertia, params }: HttpContext) {
     return inertia.render('fiches/recipes/show', {
+      documents: await this.documents.forAttachable('recipe', Number(params.id)),
       recipe: await this.recipes.detail(Number(params.id)),
     })
   }

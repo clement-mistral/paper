@@ -1,5 +1,6 @@
 import { Link } from '@adonisjs/inertia/react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, FolderOpen } from 'lucide-react'
+import { buttonClasses } from '~/components/ui/button'
 import AppShell from '~/layouts/app_shell'
 import Page from '~/components/ui/page'
 import { FICHE_TYPES, ficheHref, ficheMeta } from '~/lib/fiches'
@@ -18,7 +19,16 @@ export default function FichesIndex() {
   })).filter((group) => group.types.length > 0)
 
   return (
-    <Page title="Fiches" description="Les objets du quotidien et tout ce qui s’y rattache.">
+    <Page
+      title="Fiches"
+      description="Les objets du quotidien et tout ce qui s’y rattache."
+      actions={
+        <Link route="documents.index" className={buttonClasses('primary')}>
+          <FolderOpen size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
+          Tous les documents
+        </Link>
+      }
+    >
       {groups.map(({ domain, types }) => (
         <section key={domain} className="flex flex-col gap-3">
           <h2

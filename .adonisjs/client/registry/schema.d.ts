@@ -255,6 +255,58 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['clearChecked']>>>
     }
   }
+  'shopping.prepare': {
+    methods: ["GET","HEAD"]
+    pattern: '/listes/courses/preparer'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/usual_shopping_controller').default['prepare']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/usual_shopping_controller').default['prepare']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/usual_shopping_controller').default['prepare']>>>
+    }
+  }
+  'shopping.prepare.store': {
+    methods: ["POST"]
+    pattern: '/listes/courses/preparer'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/lists/validators/shopping').prepareShoppingValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/lists/validators/shopping').prepareShoppingValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/usual_shopping_controller').default['addPicked']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/usual_shopping_controller').default['addPicked']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/usual_shopping_controller').default['addPicked']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'usual_shopping.store': {
+    methods: ["POST"]
+    pattern: '/listes/courses/habituels'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/lists/validators/shopping').usualShoppingValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/lists/validators/shopping').usualShoppingValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/usual_shopping_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/usual_shopping_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/usual_shopping_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'usual_shopping.destroy': {
+    methods: ["DELETE"]
+    pattern: '/listes/courses/habituels/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/usual_shopping_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/usual_shopping_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/usual_shopping_controller').default['destroy']>>>
+    }
+  }
   'pantry.store': {
     methods: ["POST"]
     pattern: '/listes/placards'
@@ -879,32 +931,6 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/personal_projects_controller').default['destroyTask']>>>
     }
   }
-  'personal_projects.links.store': {
-    methods: ["POST"]
-    pattern: '/projets/:id/liens'
-    types: {
-      body: ExtractBody<InferInput<(typeof import('#domains/projects/validators/project').projectLinkValidator)>>
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: ExtractQuery<InferInput<(typeof import('#domains/projects/validators/project').projectLinkValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/personal_projects_controller').default['storeLink']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/personal_projects_controller').default['storeLink']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/personal_projects_controller').default['storeLink']>>> | { status: 422; response: { errors: SimpleError[] } }
-    }
-  }
-  'personal_projects.links.destroy': {
-    methods: ["DELETE"]
-    pattern: '/projets/:id/liens/:itemId'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue, ParamValue]
-      params: { id: ParamValue; itemId: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/personal_projects_controller').default['destroyLink']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/personal_projects_controller').default['destroyLink']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/personal_projects_controller').default['destroyLink']>>>
-    }
-  }
   'personal_projects.expenses.store': {
     methods: ["POST"]
     pattern: '/projets/:id/depenses'
@@ -1033,6 +1059,58 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/fiches_controller').default['index']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/fiches_controller').default['index']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/fiches_controller').default['index']>>>
+    }
+  }
+  'documents.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/fiches/documents'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['index']>>>
+    }
+  }
+  'documents.store': {
+    methods: ["POST"]
+    pattern: '/documents'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/documents/validators/document').documentValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/documents/validators/document').documentValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'documents.update': {
+    methods: ["PATCH"]
+    pattern: '/documents/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/documents/validators/document').documentUpdateValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/documents/validators/document').documentUpdateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'documents.destroy': {
+    methods: ["DELETE"]
+    pattern: '/documents/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['destroy']>>>
     }
   }
   'accounts.index': {

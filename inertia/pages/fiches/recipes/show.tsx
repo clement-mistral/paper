@@ -17,8 +17,13 @@ import { ICON_STROKE } from '~/lib/icons'
 import { slotLabels, unitLabels } from '~/lib/labels'
 import type { RecipeDetail } from '#shared/types/menu'
 import type { InertiaProps } from '~/types'
+import DocumentsSection from '~/components/domain/documents_section'
+import type { DocumentRow } from '#shared/types/documents'
 
-export default function RecipeShow({ recipe }: InertiaProps<{ recipe: RecipeDetail }>) {
+export default function RecipeShow({
+  recipe,
+  documents,
+}: InertiaProps<{ recipe: RecipeDetail; documents: DocumentRow[] }>) {
   return (
     <Page
       title={recipe.name}
@@ -117,6 +122,7 @@ export default function RecipeShow({ recipe }: InertiaProps<{ recipe: RecipeDeta
           <p className="text-sm whitespace-pre-line">{recipe.notes}</p>
         </Section>
       )}
+      <DocumentsSection attachableType="recipe" attachableId={recipe.id} documents={documents} />
     </Page>
   )
 }

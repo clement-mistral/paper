@@ -159,10 +159,6 @@ router
         router
           .delete(':id/taches/:itemId', [ctl, 'destroyTask'])
           .as('personal_projects.tasks.destroy')
-        router.post(':id/liens', [ctl, 'storeLink']).as('personal_projects.links.store')
-        router
-          .delete(':id/liens/:itemId', [ctl, 'destroyLink'])
-          .as('personal_projects.links.destroy')
         router.post(':id/depenses', [ctl, 'storeExpense']).as('personal_projects.expenses.store')
         router
           .delete(':id/depenses/:itemId', [ctl, 'destroyExpense'])
@@ -187,6 +183,15 @@ router
       .where('id', router.matchers.number())
 
     router.get('fiches', [controllers.Fiches, 'index'])
+    router.get('fiches/documents', [controllers.Documents, 'index']).as('documents.index')
+    router
+      .group(() => {
+        router.post('/', [controllers.Documents, 'store']).as('documents.store')
+        router.patch(':id', [controllers.Documents, 'update']).as('documents.update')
+        router.delete(':id', [controllers.Documents, 'destroy']).as('documents.destroy')
+      })
+      .prefix('documents')
+      .where('id', router.matchers.number())
 
     router
       .group(() => {

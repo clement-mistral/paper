@@ -14,11 +14,14 @@ import { ICON_STROKE } from '~/lib/icons'
 import { billStatus } from '~/lib/labels'
 import type { BillDetail, BudgetOptions } from '#shared/types/maison'
 import type { InertiaProps } from '~/types'
+import DocumentsSection from '~/components/domain/documents_section'
+import type { DocumentRow } from '#shared/types/documents'
 
 export default function BillShow({
   bill,
   options,
-}: InertiaProps<{ bill: BillDetail; options: BudgetOptions }>) {
+  documents,
+}: InertiaProps<{ bill: BillDetail; options: BudgetOptions; documents: DocumentRow[] }>) {
   const envelope = options.envelopes.find(({ id }) => id === bill.envelopeId)
   const account = options.accounts.find(({ id }) => id === bill.accountId)
 
@@ -75,6 +78,7 @@ export default function BillShow({
           ...(bill.notes ? [{ label: 'Notes', value: bill.notes }] : []),
         ]}
       />
+      <DocumentsSection attachableType="bill" attachableId={bill.id} documents={documents} />
     </Page>
   )
 }

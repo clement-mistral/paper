@@ -3,12 +3,14 @@ import type { HttpContext } from '@adonisjs/core/http'
 import EquipmentService from '#domains/maison/services/equipment_service'
 import HomeService from '#domains/maison/services/home_service'
 import { equipmentValidator } from '#domains/maison/validators/home'
+import DocumentService from '#domains/documents/services/document_service'
 
 @inject()
 export default class EquipmentController {
   constructor(
     private equipment: EquipmentService,
-    private homes: HomeService
+    private homes: HomeService,
+    private documents: DocumentService
   ) {}
 
   async create({ inertia, params }: HttpContext) {
@@ -31,6 +33,7 @@ export default class EquipmentController {
 
   async show({ inertia, params }: HttpContext) {
     return inertia.render('fiches/equipment/show', {
+      documents: await this.documents.forAttachable('equipment', Number(params.id)),
       equipment: await this.equipment.detail(Number(params.id)),
     })
   }

@@ -14,6 +14,7 @@ export const controllers = {
   Circuits: () => import('#controllers/circuits_controller'),
   Claims: () => import('#controllers/claims_controller'),
   Contracts: () => import('#controllers/contracts_controller'),
+  Documents: () => import('#controllers/documents_controller'),
   Envelopes: () => import('#controllers/envelopes_controller'),
   Equipment: () => import('#controllers/equipment_controller'),
   EquipmentMaintenances: () => import('#controllers/equipment_maintenances_controller'),
@@ -43,5 +44,6 @@ export const controllers = {
   Subscriptions: () => import('#controllers/subscriptions_controller'),
   Tasks: () => import('#controllers/tasks_controller'),
   Today: () => import('#controllers/today_controller'),
+  UsualShopping: () => import('#controllers/usual_shopping_controller'),
   Vehicles: () => import('#controllers/vehicles_controller'),
 }

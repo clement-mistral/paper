@@ -3,12 +3,14 @@ import type { HttpContext } from '@adonisjs/core/http'
 import VehicleService from '#domains/auto/services/vehicle_service'
 import MaintenanceService from '#domains/auto/services/maintenance_service'
 import { vehicleValidator } from '#domains/auto/validators/vehicle'
+import DocumentService from '#domains/documents/services/document_service'
 
 @inject()
 export default class VehiclesController {
   constructor(
     private vehicles: VehicleService,
-    private maintenances: MaintenanceService
+    private maintenances: MaintenanceService,
+    private documents: DocumentService
   ) {}
 
   async index({ inertia }: HttpContext) {
@@ -32,7 +34,11 @@ export default class VehiclesController {
       this.vehicles.detail(id),
       this.maintenances.forVehicle(id),
     ])
-    return inertia.render('fiches/vehicles/show', { vehicle, maintenances })
+    return inertia.render('fiches/vehicles/show', {
+      vehicle,
+      maintenances,
+      documents: await this.documents.forAttachable('vehicle', Number(params.id)),
+    })
   }
 
   async edit({ inertia, params }: HttpContext) {

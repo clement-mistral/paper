@@ -23,6 +23,10 @@ export type ScannedRoutes = {
     'shopping.toggle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'shopping.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'shopping.clear': { paramsTuple?: []; params?: {} }
+    'shopping.prepare': { paramsTuple?: []; params?: {} }
+    'shopping.prepare.store': { paramsTuple?: []; params?: {} }
+    'usual_shopping.store': { paramsTuple?: []; params?: {} }
+    'usual_shopping.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'pantry.store': { paramsTuple?: []; params?: {} }
     'pantry.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'pantry.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -71,8 +75,6 @@ export type ScannedRoutes = {
     'personal_projects.tasks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'personal_projects.tasks.toggle': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'itemId': ParamValue} }
     'personal_projects.tasks.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'itemId': ParamValue} }
-    'personal_projects.links.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'personal_projects.links.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'itemId': ParamValue} }
     'personal_projects.expenses.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'personal_projects.expenses.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'itemId': ParamValue} }
     'meals.week': { paramsTuple?: []; params?: {} }
@@ -83,6 +85,10 @@ export type ScannedRoutes = {
     'capture.commit': { paramsTuple?: []; params?: {} }
     'capture.undo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'fiches.index': { paramsTuple?: []; params?: {} }
+    'documents.index': { paramsTuple?: []; params?: {} }
+    'documents.store': { paramsTuple?: []; params?: {} }
+    'documents.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'documents.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'accounts.index': { paramsTuple?: []; params?: {} }
     'accounts.create': { paramsTuple?: []; params?: {} }
     'accounts.store': { paramsTuple?: []; params?: {} }
@@ -240,6 +246,7 @@ export type ScannedRoutes = {
     'money.income': { paramsTuple?: []; params?: {} }
     'money.transfer': { paramsTuple?: []; params?: {} }
     'lists': { paramsTuple?: []; params?: {} }
+    'shopping.prepare': { paramsTuple?: []; params?: {} }
     'tasks.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'newspapers.current': { paramsTuple?: []; params?: {} }
     'newspapers.tomorrow': { paramsTuple?: []; params?: {} }
@@ -255,6 +262,7 @@ export type ScannedRoutes = {
     'personal_projects.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'meals.week': { paramsTuple?: []; params?: {} }
     'fiches.index': { paramsTuple?: []; params?: {} }
+    'documents.index': { paramsTuple?: []; params?: {} }
     'accounts.index': { paramsTuple?: []; params?: {} }
     'accounts.create': { paramsTuple?: []; params?: {} }
     'accounts.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -329,6 +337,7 @@ export type ScannedRoutes = {
     'money.income': { paramsTuple?: []; params?: {} }
     'money.transfer': { paramsTuple?: []; params?: {} }
     'lists': { paramsTuple?: []; params?: {} }
+    'shopping.prepare': { paramsTuple?: []; params?: {} }
     'tasks.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'newspapers.current': { paramsTuple?: []; params?: {} }
     'newspapers.tomorrow': { paramsTuple?: []; params?: {} }
@@ -344,6 +353,7 @@ export type ScannedRoutes = {
     'personal_projects.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'meals.week': { paramsTuple?: []; params?: {} }
     'fiches.index': { paramsTuple?: []; params?: {} }
+    'documents.index': { paramsTuple?: []; params?: {} }
     'accounts.index': { paramsTuple?: []; params?: {} }
     'accounts.create': { paramsTuple?: []; params?: {} }
     'accounts.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -415,6 +425,8 @@ export type ScannedRoutes = {
     'money.income.store': { paramsTuple?: []; params?: {} }
     'money.transfer.store': { paramsTuple?: []; params?: {} }
     'shopping.store': { paramsTuple?: []; params?: {} }
+    'shopping.prepare.store': { paramsTuple?: []; params?: {} }
+    'usual_shopping.store': { paramsTuple?: []; params?: {} }
     'pantry.store': { paramsTuple?: []; params?: {} }
     'tasks.store': { paramsTuple?: []; params?: {} }
     'tasks.items.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -431,13 +443,13 @@ export type ScannedRoutes = {
     'personal_projects.store': { paramsTuple?: []; params?: {} }
     'personal_projects.notes.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'personal_projects.tasks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'personal_projects.links.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'personal_projects.expenses.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'meals.store': { paramsTuple?: []; params?: {} }
     'meals.store_many': { paramsTuple?: []; params?: {} }
     'capture.preview': { paramsTuple?: []; params?: {} }
     'capture.commit': { paramsTuple?: []; params?: {} }
     'capture.undo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'documents.store': { paramsTuple?: []; params?: {} }
     'accounts.store': { paramsTuple?: []; params?: {} }
     'bank_imports.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'bank_imports.confirm': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'importId': ParamValue} }
@@ -478,6 +490,7 @@ export type ScannedRoutes = {
     'money.transactions.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'shopping.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'shopping.clear': { paramsTuple?: []; params?: {} }
+    'usual_shopping.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'pantry.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.items.destroy': { paramsTuple: [ParamValue]; params: {'itemId': ParamValue} }
@@ -486,9 +499,9 @@ export type ScannedRoutes = {
     'personal_projects.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'personal_projects.notes.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'itemId': ParamValue} }
     'personal_projects.tasks.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'itemId': ParamValue} }
-    'personal_projects.links.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'itemId': ParamValue} }
     'personal_projects.expenses.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'itemId': ParamValue} }
     'meals.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'documents.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'accounts.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'bank_imports.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'importId': ParamValue} }
     'portfolios.plans.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'planId': ParamValue} }
@@ -522,6 +535,7 @@ export type ScannedRoutes = {
     'tasks.toggle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.items.toggle': { paramsTuple: [ParamValue]; params: {'itemId': ParamValue} }
     'personal_projects.tasks.toggle': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'itemId': ParamValue} }
+    'documents.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'projects.items.toggle': { paramsTuple: [ParamValue]; params: {'itemId': ParamValue} }
   }
   PUT: {

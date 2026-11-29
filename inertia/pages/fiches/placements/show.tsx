@@ -30,6 +30,8 @@ import {
   type InvestmentPlanRow,
 } from '#shared/types/budget'
 import type { InertiaProps } from '~/types'
+import DocumentsSection from '~/components/domain/documents_section'
+import type { DocumentRow } from '#shared/types/documents'
 
 const NEW_LINE = 'new'
 
@@ -378,12 +380,14 @@ export default function PortfolioShow({
   holdings,
   plans,
   today,
+  documents,
 }: InertiaProps<{
   account: PortfolioAccount
   operations: OperationRow[]
   holdings: Array<{ id: number; name: string; symbol: string | null }>
   plans: InvestmentPlanRow[]
   today: string
+  documents: DocumentRow[]
 }>) {
   return (
     <Page
@@ -455,6 +459,7 @@ export default function PortfolioShow({
           <OperationsTable operations={operations} />
         </Section>
       )}
+      <DocumentsSection attachableType="account" attachableId={account.id} documents={documents} />
     </Page>
   )
 }

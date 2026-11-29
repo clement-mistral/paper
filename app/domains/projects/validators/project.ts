@@ -23,15 +23,6 @@ export const projectTaskValidator = vine.create({
   title: vine.string().trim().minLength(1).maxLength(200),
 })
 
-export const projectLinkValidator = vine.create({
-  url: vine
-    .string()
-    .trim()
-    .url({ protocols: ['http', 'https'], require_protocol: true })
-    .maxLength(2000),
-  title: vine.string().trim().maxLength(200).nullable().optional(),
-})
-
 export const projectExpenseValidator = vine.create({
   amount: vine.number().positive().max(10_000_000),
   label: vine.string().trim().minLength(1).maxLength(120),

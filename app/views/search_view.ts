@@ -4,6 +4,9 @@ import { normalize } from '#capture/normalizer'
 import { formatAmount, formatDate } from '#support/format'
 import { fromIsoDate } from '#support/dates'
 import type { Domain } from '#shared/types/domain'
+import { attachables } from '#domains/documents/attachables'
+import { isProton } from '#domains/documents/services/document_service'
+import { documentKindLabels, type AttachableType, type DocumentKind } from '#shared/types/documents'
 import type { SearchResponse, SearchResult } from '#shared/types/search'
 
 /** Shorter queries return nothing (too many matches to be useful). */
@@ -27,6 +30,8 @@ type Source = {
   text: string
   columns: string[]
   where?: string
+  /** A condition on the person searching (`?` bound to their id). */
+  visibleTo?: string
   orderBy?: string
   title: (row: Row) => string
   detail?: (row: Row) => string | null
@@ -46,7 +51,31 @@ const date = (value: unknown) => {
 const joined = (...parts: Array<string | null>) => parts.filter(Boolean).join(' · ') || null
 const fixed = (domain: Domain | null) => (): Domain | null => domain
 
+/** The kind of a document in words, for « facture » to find invoices. */
+const KIND_TEXT = `case kind ${Object.entries(documentKindLabels)
+  .map(([kind, label]) => `when '${kind}' then '${label}'`)
+  .join(' ')} end`
+
 const SOURCES: Source[] = [
+  {
+    group: 'Documents',
+    table: 'documents',
+    text: `concat_ws(' ', title, ${KIND_TEXT})`,
+    columns: ['title', 'kind', 'url', 'attachable_type', 'attachable_id'],
+    visibleTo: `(attachable_type <> 'personal_project' or exists (
+      select 1 from personal_projects p
+      where p.id = documents.attachable_id and (p.user_id = ? or p.shared)))`,
+    title: (row) => str(row.title) ?? documentKindLabels[row.kind as DocumentKind],
+    detail: (row) =>
+      joined(
+        documentKindLabels[row.kind as DocumentKind],
+        isProton(String(row.url)) ? 'Proton Drive' : null
+      ),
+    href: (row) =>
+      attachables[row.attachable_type as AttachableType]?.href(Number(row.attachable_id)) ??
+      String(row.url),
+    domain: (row) => attachables[row.attachable_type as AttachableType]?.domain ?? null,
+  },
   {
     group: 'Recettes',
     table: 'recipes',
@@ -216,11 +245,11 @@ const SOURCES: Source[] = [
  * matched without accents and with typos (pg_trgm). Read only.
  */
 export default class SearchView {
-  async search(query: string): Promise<SearchResponse> {
+  async search(query: string, userId: number): Promise<SearchResponse> {
     const text = normalize(query)
     if (text.length < MIN_LENGTH) return { query, results: [] }
 
-    const matches = await Promise.all(SOURCES.map((source) => this.match(source, text)))
+    const matches = await Promise.all(SOURCES.map((source) => this.match(source, text, userId)))
     const results = matches
       .flat()
       .sort((a, b) => b.score - a.score)
@@ -235,7 +264,8 @@ export default class SearchView {
    */
   private async match(
     source: Source,
-    text: string
+    text: string,
+    userId: number
   ): Promise<Array<SearchResult & { score: number }>> {
     const searched = `unaccent(lower(${source.text}))`
     const score = `greatest(word_similarity(?, ${searched}), case when ${searched} ~ ? then 1 else 0 end)`
@@ -248,6 +278,7 @@ export default class SearchView {
       .orderBy('score', 'desc')
       .limit(PER_SOURCE)
     if (source.where) query.whereRaw(source.where)
+    if (source.visibleTo) query.whereRaw(source.visibleTo, [userId])
     if (source.orderBy) query.orderByRaw(source.orderBy)
 
     const rows = (await query) as Row[]

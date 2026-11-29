@@ -17,6 +17,8 @@ import { ICON_STROKE } from '~/lib/icons'
 import { equipmentCategoryLabels } from '~/lib/labels'
 import type { EquipmentDetail, EquipmentMaintenanceRow } from '#shared/types/maison'
 import type { InertiaProps } from '~/types'
+import DocumentsSection from '~/components/domain/documents_section'
+import type { DocumentRow } from '#shared/types/documents'
 
 function MaintenanceTitle({ row, extra }: { row: EquipmentMaintenanceRow; extra?: string | null }) {
   return (
@@ -33,7 +35,10 @@ function MaintenanceTitle({ row, extra }: { row: EquipmentMaintenanceRow; extra?
   )
 }
 
-export default function EquipmentShow({ equipment }: InertiaProps<{ equipment: EquipmentDetail }>) {
+export default function EquipmentShow({
+  equipment,
+  documents,
+}: InertiaProps<{ equipment: EquipmentDetail; documents: DocumentRow[] }>) {
   const { maintenances } = equipment
 
   return (
@@ -174,6 +179,11 @@ export default function EquipmentShow({ equipment }: InertiaProps<{ equipment: E
           empty={<EmptyState title="Aucun entretien noté" />}
         />
       </Section>
+      <DocumentsSection
+        attachableType="equipment"
+        attachableId={equipment.id}
+        documents={documents}
+      />
     </Page>
   )
 }

@@ -17,15 +17,19 @@ import { MONTHS, frequencyLabels } from '~/lib/labels'
 import type { TransactionRow } from '#shared/types/budget'
 import type { BudgetOptions, SubscriptionDetail } from '#shared/types/maison'
 import type { InertiaProps } from '~/types'
+import DocumentsSection from '~/components/domain/documents_section'
+import type { DocumentRow } from '#shared/types/documents'
 
 export default function SubscriptionShow({
   subscription,
   charges,
   options,
+  documents,
 }: InertiaProps<{
   subscription: SubscriptionDetail
   charges: TransactionRow[]
   options: BudgetOptions
+  documents: DocumentRow[]
 }>) {
   const envelope = options.envelopes.find(({ id }) => id === subscription.envelopeId)
   const account = options.accounts.find(({ id }) => id === subscription.accountId)
@@ -85,6 +89,11 @@ export default function SubscriptionShow({
       <Section title="Prélèvements">
         <TransactionTable transactions={charges} hide={['envelope', 'account', 'domain']} />
       </Section>
+      <DocumentsSection
+        attachableType="subscription"
+        attachableId={subscription.id}
+        documents={documents}
+      />
     </Page>
   )
 }

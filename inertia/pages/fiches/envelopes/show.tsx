@@ -16,15 +16,19 @@ import { formatAmount, formatAxisAmount, formatMonthLong, formatMonthShort } fro
 import { ICON_STROKE } from '~/lib/icons'
 import type { EnvelopeDetail, MonthlyAmount, TransactionRow } from '#shared/types/budget'
 import type { InertiaProps } from '~/types'
+import DocumentsSection from '~/components/domain/documents_section'
+import type { DocumentRow } from '#shared/types/documents'
 
 export default function EnvelopeShow({
   envelope,
   transactions,
   monthlySpending,
+  documents,
 }: InertiaProps<{
   envelope: EnvelopeDetail
   transactions: TransactionRow[]
   monthlySpending: MonthlyAmount[]
+  documents: DocumentRow[]
 }>) {
   return (
     <Page
@@ -105,6 +109,11 @@ export default function EnvelopeShow({
       <Section title="Mentionnée dans">
         <TransactionTable transactions={transactions} hide={['envelope']} />
       </Section>
+      <DocumentsSection
+        attachableType="envelope"
+        attachableId={envelope.id}
+        documents={documents}
+      />
     </Page>
   )
 }

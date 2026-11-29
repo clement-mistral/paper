@@ -122,6 +122,30 @@ const routes = {
     tokens: [[0,"listes"],[0,"courses"]],
     types: placeholder as Registry['shopping.clear']['types'],
   },
+  'shopping.prepare': {
+    methods: ["GET","HEAD"],
+    pattern: '/listes/courses/preparer',
+    tokens: [[0,"listes"],[0,"courses"],[0,"preparer"]],
+    types: placeholder as Registry['shopping.prepare']['types'],
+  },
+  'shopping.prepare.store': {
+    methods: ["POST"],
+    pattern: '/listes/courses/preparer',
+    tokens: [[0,"listes"],[0,"courses"],[0,"preparer"]],
+    types: placeholder as Registry['shopping.prepare.store']['types'],
+  },
+  'usual_shopping.store': {
+    methods: ["POST"],
+    pattern: '/listes/courses/habituels',
+    tokens: [[0,"listes"],[0,"courses"],[0,"habituels"]],
+    types: placeholder as Registry['usual_shopping.store']['types'],
+  },
+  'usual_shopping.destroy': {
+    methods: ["DELETE"],
+    pattern: '/listes/courses/habituels/:id',
+    tokens: [[0,"listes"],[0,"courses"],[0,"habituels"],[1,"id"]],
+    types: placeholder as Registry['usual_shopping.destroy']['types'],
+  },
   'pantry.store': {
     methods: ["POST"],
     pattern: '/listes/placards',
@@ -410,18 +434,6 @@ const routes = {
     tokens: [[0,"projets"],[1,"id"],[0,"taches"],[1,"itemId"]],
     types: placeholder as Registry['personal_projects.tasks.destroy']['types'],
   },
-  'personal_projects.links.store': {
-    methods: ["POST"],
-    pattern: '/projets/:id/liens',
-    tokens: [[0,"projets"],[1,"id"],[0,"liens"]],
-    types: placeholder as Registry['personal_projects.links.store']['types'],
-  },
-  'personal_projects.links.destroy': {
-    methods: ["DELETE"],
-    pattern: '/projets/:id/liens/:itemId',
-    tokens: [[0,"projets"],[1,"id"],[0,"liens"],[1,"itemId"]],
-    types: placeholder as Registry['personal_projects.links.destroy']['types'],
-  },
   'personal_projects.expenses.store': {
     methods: ["POST"],
     pattern: '/projets/:id/depenses',
@@ -481,6 +493,30 @@ const routes = {
     pattern: '/fiches',
     tokens: [[0,"fiches"]],
     types: placeholder as Registry['fiches.index']['types'],
+  },
+  'documents.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/fiches/documents',
+    tokens: [[0,"fiches"],[0,"documents"]],
+    types: placeholder as Registry['documents.index']['types'],
+  },
+  'documents.store': {
+    methods: ["POST"],
+    pattern: '/documents',
+    tokens: [[0,"documents"]],
+    types: placeholder as Registry['documents.store']['types'],
+  },
+  'documents.update': {
+    methods: ["PATCH"],
+    pattern: '/documents/:id',
+    tokens: [[0,"documents"],[1,"id"]],
+    types: placeholder as Registry['documents.update']['types'],
+  },
+  'documents.destroy': {
+    methods: ["DELETE"],
+    pattern: '/documents/:id',
+    tokens: [[0,"documents"],[1,"id"]],
+    types: placeholder as Registry['documents.destroy']['types'],
   },
   'accounts.index': {
     methods: ["GET","HEAD"],

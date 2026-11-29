@@ -15,7 +15,7 @@ import type { SearchResponse } from '#shared/types/search'
 
 async function titles(query: string): Promise<string[]> {
   const search = await app.container.make(SearchView)
-  const { results } = await search.search(query)
+  const { results } = await search.search(query, 0)
   return results.map((result) => result.title)
 }
 
@@ -48,7 +48,7 @@ test.group('Search | global search', (group) => {
     await tasks.complete(done.id)
 
     const search = await app.container.make(SearchView)
-    const { results } = await search.search('edf')
+    const { results } = await search.search('edf', 0)
     const byTitle = new Map(results.map((result) => [result.title, result]))
     assert.sameMembers([...byTitle.keys()], ['Facture EDF', 'Relever le compteur EDF'])
     assert.equal(byTitle.get('Facture EDF')!.group, 'Factures')

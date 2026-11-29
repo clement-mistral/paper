@@ -4,6 +4,7 @@ import ClaimService from '#domains/maison/services/claim_service'
 import ContractService from '#domains/maison/services/contract_service'
 import HomeService from '#domains/maison/services/home_service'
 import { claimValidator } from '#domains/maison/validators/household'
+import DocumentService from '#domains/documents/services/document_service'
 
 /**
  * « Sinistres » : insurance claims on the home.
@@ -13,7 +14,8 @@ export default class ClaimsController {
   constructor(
     private claims: ClaimService,
     private contracts: ContractService,
-    private homes: HomeService
+    private homes: HomeService,
+    private documents: DocumentService
   ) {}
 
   async create({ inertia, response }: HttpContext) {
@@ -34,6 +36,7 @@ export default class ClaimsController {
 
   async show({ inertia, params }: HttpContext) {
     return inertia.render('fiches/claims/show', {
+      documents: await this.documents.forAttachable('claim', Number(params.id)),
       claim: await this.claims.detail(Number(params.id)),
     })
   }

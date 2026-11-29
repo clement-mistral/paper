@@ -11,8 +11,8 @@ import { searchValidator } from '#validators/search'
 export default class SearchController {
   constructor(private search: SearchView) {}
 
-  async index({ request, response }: HttpContext) {
+  async index({ request, response, auth }: HttpContext) {
     const { q } = await request.validateUsing(searchValidator)
-    return response.json(await this.search.search(q))
+    return response.json(await this.search.search(q, auth.getUserOrFail().id))
   }
 }

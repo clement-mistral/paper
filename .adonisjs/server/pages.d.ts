@@ -34,6 +34,7 @@ declare module '@adonisjs/inertia/types' {
     'fiches/contracts/form': ExtractProps<(typeof import('../../inertia/pages/fiches/contracts/form.tsx'))['default']>
     'fiches/contracts/index': ExtractProps<(typeof import('../../inertia/pages/fiches/contracts/index.tsx'))['default']>
     'fiches/contracts/show': ExtractProps<(typeof import('../../inertia/pages/fiches/contracts/show.tsx'))['default']>
+    'fiches/documents/index': ExtractProps<(typeof import('../../inertia/pages/fiches/documents/index.tsx'))['default']>
     'fiches/envelopes/form': ExtractProps<(typeof import('../../inertia/pages/fiches/envelopes/form.tsx'))['default']>
     'fiches/envelopes/index': ExtractProps<(typeof import('../../inertia/pages/fiches/envelopes/index.tsx'))['default']>
     'fiches/envelopes/show': ExtractProps<(typeof import('../../inertia/pages/fiches/envelopes/show.tsx'))['default']>
@@ -66,6 +67,7 @@ declare module '@adonisjs/inertia/types' {
     'fiches/vehicles/index': ExtractProps<(typeof import('../../inertia/pages/fiches/vehicles/index.tsx'))['default']>
     'fiches/vehicles/show': ExtractProps<(typeof import('../../inertia/pages/fiches/vehicles/show.tsx'))['default']>
     'lists': ExtractProps<(typeof import('../../inertia/pages/lists.tsx'))['default']>
+    'lists/prepare': ExtractProps<(typeof import('../../inertia/pages/lists/prepare.tsx'))['default']>
     'meals/week': ExtractProps<(typeof import('../../inertia/pages/meals/week.tsx'))['default']>
     'money': ExtractProps<(typeof import('../../inertia/pages/money.tsx'))['default']>
     'money/income': ExtractProps<(typeof import('../../inertia/pages/money/income.tsx'))['default']>

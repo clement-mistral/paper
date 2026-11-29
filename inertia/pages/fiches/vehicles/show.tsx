@@ -27,6 +27,8 @@ import { ICON_STROKE } from '~/lib/icons'
 import { fuelLabels } from '~/lib/labels'
 import type { MaintenanceRow, VehicleDetail, VehicleMaintenances } from '#shared/types/auto'
 import type { InertiaProps } from '~/types'
+import DocumentsSection from '~/components/domain/documents_section'
+import type { DocumentRow } from '#shared/types/documents'
 
 function MaintenanceTitle({ row, extra }: { row: MaintenanceRow; extra?: string | null }) {
   return (
@@ -46,7 +48,12 @@ function MaintenanceTitle({ row, extra }: { row: MaintenanceRow; extra?: string 
 export default function VehicleShow({
   vehicle,
   maintenances,
-}: InertiaProps<{ vehicle: VehicleDetail; maintenances: VehicleMaintenances }>) {
+  documents,
+}: InertiaProps<{
+  vehicle: VehicleDetail
+  maintenances: VehicleMaintenances
+  documents: DocumentRow[]
+}>) {
   const prices = vehicle.fuelLogs.map((log) => ({
     key: String(log.id),
     date: log.filledOn,
@@ -300,6 +307,7 @@ export default function VehicleShow({
           }
         />
       </Section>
+      <DocumentsSection attachableType="vehicle" attachableId={vehicle.id} documents={documents} />
     </Page>
   )
 }
