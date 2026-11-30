@@ -206,7 +206,7 @@ export default function DayHero({
         <div className="flex flex-col items-end gap-2">
           {routine && routine.streak > 0 && (
             <span className="inline-flex h-7 items-center gap-1 rounded-full bg-black/20 px-2.5 text-label font-semibold backdrop-blur">
-              <Flame size={14} strokeWidth={2} aria-hidden="true" className="text-[#ffc65c]" />
+              <Flame size={14} strokeWidth={2} aria-hidden="true" className="text-[#fdba74]" />
               {routine.streak} j
             </span>
           )}

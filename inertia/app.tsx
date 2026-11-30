@@ -24,8 +24,8 @@ createInertiaApp({
     )
   },
   progress: {
-    /* accent-bright: visible on the cream page and in the dark theme */
-    color: '#d4a72c',
+    /* Indigo, the default accent: visible in both themes. */
+    color: '#6366f1',
   },
 })
 

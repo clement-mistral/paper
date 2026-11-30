@@ -179,11 +179,12 @@
 
 /*
  * The mark of Paper (rail logo, app icons): the four domain colours,
- * Budget's green to Auto's blue. Fixed values: the mark is the same on
+ * Budget's green to Menu's coral by Auto's blue and Maison's violet (no
+ * muddy mix between neighbours). Fixed values: the mark is the same on
  * every page and in both themes.
  */
 .brand-tile {
-  background: linear-gradient(135deg, #059669 0%, #e8604a 38%, #7c5ce0 70%, #2f7fe0 100%);
+  background: linear-gradient(135deg, #059669 0%, #2f7fe0 36%, #7c5ce0 68%, #e8604a 100%);
 }
 
 /*
