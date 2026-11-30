@@ -59,4 +59,14 @@ export const domainMeta: Record<
     ring: 'ring-menu/20',
     check: 'accent-menu',
   },
+  sante: {
+    label: 'Santé',
+    text: 'text-sante',
+    ink: 'text-sante-ink',
+    soft: 'bg-sante-soft',
+    bar: 'bg-sante',
+    tint: 'bg-linear-to-br from-sante-soft/90 to-sante-soft/30 backdrop-blur-xl',
+    ring: 'ring-sante/20',
+    check: 'accent-sante',
+  },
 }

@@ -670,6 +670,7 @@ const domainDot = {
   maison: 'bg-maison',
   auto: 'bg-auto',
   menu: 'bg-menu',
+  sante: 'bg-sante',
 } as const
 
 function IntentChips({

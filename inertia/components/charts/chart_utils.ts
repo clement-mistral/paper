@@ -10,6 +10,7 @@ export const markColor: Record<Domain, { fill: string; stroke: string; bg: strin
   maison: { fill: 'fill-maison', stroke: 'stroke-maison', bg: 'bg-maison' },
   auto: { fill: 'fill-auto', stroke: 'stroke-auto', bg: 'bg-auto' },
   menu: { fill: 'fill-menu', stroke: 'stroke-menu', bg: 'bg-menu' },
+  sante: { fill: 'fill-sante', stroke: 'stroke-sante', bg: 'bg-sante' },
 }
 
 /**

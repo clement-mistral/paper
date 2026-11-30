@@ -13,6 +13,7 @@ import MaintenanceService from '#domains/auto/services/maintenance_service'
 import TaskService from '#domains/lists/services/task_service'
 import InvestmentCalendarService from '#domains/budget/services/investment_calendar_service'
 import HouseholdDateService from '#domains/maison/services/household_date_service'
+import MedicationService from '#domains/sante/services/medication_service'
 import { formatAmount, formatDate, formatKm } from '#support/format'
 import { fromIsoDate, now, toIsoDate } from '#support/dates'
 import type { DeadlineReminderSettings, PushMessage } from '#shared/types/notifications'
@@ -190,7 +191,8 @@ export default class DeadlineReminders {
     private maintenances: MaintenanceService,
     private tasks: TaskService,
     private investments: InvestmentCalendarService,
-    private householdDates: HouseholdDateService
+    private householdDates: HouseholdDateService,
+    private medications: MedicationService
   ) {}
 
   async settings(userId: number): Promise<DeadlineReminderSettings> {
@@ -335,6 +337,42 @@ export default class DeadlineReminders {
   }
 
   /**
+   * What is a person's own: their medications, reminded on the day they
+   * run out (and before, as any deadline), with where to go, and the
+   * end of their prescription.
+   */
+  async personal(userId: number, day: DateTime): Promise<Deadline[]> {
+    const medications = await this.medications.list(userId, [], day)
+    const href = urlFor('medications.index')
+    return medications.flatMap((medication) => {
+      const deadlines: Deadline[] = [
+        {
+          key: `medication:${medication.id}`,
+          date: medication.runOutOn,
+          title: `Plus de ${medication.name}`,
+          detail:
+            medication.next === 'doctor'
+              ? 'prendre rendez-vous chez le médecin pour l’ordonnance'
+              : 'passer à la pharmacie',
+          href,
+          canBeLate: true,
+        },
+      ]
+      if (medication.prescriptionUntil) {
+        deadlines.push({
+          key: `prescription:${medication.id}`,
+          date: medication.prescriptionUntil,
+          title: `Ordonnance ${medication.name}`,
+          detail: `valable jusqu’au ${formatDate(fromIsoDate(medication.prescriptionUntil))}`,
+          href,
+          canBeLate: false,
+        })
+      }
+      return deadlines
+    })
+  }
+
+  /**
    * Every person of the household, each with their own settings and
    * devices. Returns how many notifications were sent.
    */
@@ -388,7 +426,7 @@ export default class DeadlineReminders {
     }
 
     if (digestWindowOpen(settings.sendTime, at)) {
-      const deadlines = await this.deadlines(at)
+      const deadlines = [...(await this.deadlines(at)), ...(await this.personal(userId, at))]
       const due = deadlines
         .map((deadline) => stageOf(deadline, at, settings.leadDays))
         .filter((item): item is DueDeadline => item !== null)

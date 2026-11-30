@@ -1,3 +1,4 @@
+import type { Domain } from '#shared/types/domain'
 /**
  * Budget types shared by the server (views, controllers) and the client
  * (page props). Amounts are always in cents, dates are ISO `YYYY-MM-DD`.
@@ -46,7 +47,7 @@ export type TransactionRow = {
   label: string
   amountCents: number
   occurredOn: string
-  domain: 'budget' | 'maison' | 'auto' | 'menu'
+  domain: Domain
   envelope: { id: number; name: string } | null
   account: { id: number; name: string } | null
   /** A transfer leg is neither spent nor earned. */

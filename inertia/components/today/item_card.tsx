@@ -38,18 +38,21 @@ const fills = {
   maison: 'bg-maison border-maison',
   auto: 'bg-auto border-auto',
   menu: 'bg-menu border-menu',
+  sante: 'bg-sante border-sante',
 } as const
 const glows = {
   budget: 'hover:shadow-budget/20',
   maison: 'hover:shadow-maison/20',
   auto: 'hover:shadow-auto/20',
   menu: 'hover:shadow-menu/20',
+  sante: 'hover:shadow-sante/20',
 } as const
 const borders = {
   budget: 'border-budget hover:bg-budget-soft',
   maison: 'border-maison hover:bg-maison-soft',
   auto: 'border-auto hover:bg-auto-soft',
   menu: 'border-menu hover:bg-menu-soft',
+  sante: 'border-sante hover:bg-sante-soft',
 } as const
 
 /**

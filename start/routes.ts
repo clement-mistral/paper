@@ -237,6 +237,19 @@ router
       .where('id', router.matchers.number())
     router
       .group(() => {
+        router.get('/', [controllers.Medications, 'index']).as('medications.index')
+        router.post('/', [controllers.Medications, 'store']).as('medications.store')
+        router.put(':id', [controllers.Medications, 'update']).as('medications.update')
+        router.post(':id/boite', [controllers.Medications, 'restock']).as('medications.restock')
+        router
+          .put(':id/ordonnance', [controllers.Medications, 'prescription'])
+          .as('medications.prescription')
+        router.delete(':id', [controllers.Medications, 'destroy']).as('medications.destroy')
+      })
+      .prefix('fiches/medicaments')
+      .where('id', router.matchers.number())
+    router
+      .group(() => {
         router.post('/', [controllers.Documents, 'store']).as('documents.store')
         router.patch(':id', [controllers.Documents, 'update']).as('documents.update')
         router.delete(':id', [controllers.Documents, 'destroy']).as('documents.destroy')

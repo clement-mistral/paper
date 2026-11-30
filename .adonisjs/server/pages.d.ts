@@ -50,6 +50,7 @@ declare module '@adonisjs/inertia/types' {
     'fiches/ingredients/index': ExtractProps<(typeof import('../../inertia/pages/fiches/ingredients/index.tsx'))['default']>
     'fiches/maintenances/complete': ExtractProps<(typeof import('../../inertia/pages/fiches/maintenances/complete.tsx'))['default']>
     'fiches/maintenances/form': ExtractProps<(typeof import('../../inertia/pages/fiches/maintenances/form.tsx'))['default']>
+    'fiches/medicaments/index': ExtractProps<(typeof import('../../inertia/pages/fiches/medicaments/index.tsx'))['default']>
     'fiches/meters/form': ExtractProps<(typeof import('../../inertia/pages/fiches/meters/form.tsx'))['default']>
     'fiches/meters/show': ExtractProps<(typeof import('../../inertia/pages/fiches/meters/show.tsx'))['default']>
     'fiches/placements/holding': ExtractProps<(typeof import('../../inertia/pages/fiches/placements/holding.tsx'))['default']>

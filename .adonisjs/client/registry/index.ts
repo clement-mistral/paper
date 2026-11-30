@@ -602,6 +602,42 @@ const routes = {
     tokens: [[0,"fiches"],[0,"dates"],[1,"id"]],
     types: placeholder as Registry['household_dates.destroy']['types'],
   },
+  'medications.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/fiches/medicaments',
+    tokens: [[0,"fiches"],[0,"medicaments"]],
+    types: placeholder as Registry['medications.index']['types'],
+  },
+  'medications.store': {
+    methods: ["POST"],
+    pattern: '/fiches/medicaments',
+    tokens: [[0,"fiches"],[0,"medicaments"]],
+    types: placeholder as Registry['medications.store']['types'],
+  },
+  'medications.update': {
+    methods: ["PUT"],
+    pattern: '/fiches/medicaments/:id',
+    tokens: [[0,"fiches"],[0,"medicaments"],[1,"id"]],
+    types: placeholder as Registry['medications.update']['types'],
+  },
+  'medications.restock': {
+    methods: ["POST"],
+    pattern: '/fiches/medicaments/:id/boite',
+    tokens: [[0,"fiches"],[0,"medicaments"],[1,"id"],[0,"boite"]],
+    types: placeholder as Registry['medications.restock']['types'],
+  },
+  'medications.prescription': {
+    methods: ["PUT"],
+    pattern: '/fiches/medicaments/:id/ordonnance',
+    tokens: [[0,"fiches"],[0,"medicaments"],[1,"id"],[0,"ordonnance"]],
+    types: placeholder as Registry['medications.prescription']['types'],
+  },
+  'medications.destroy': {
+    methods: ["DELETE"],
+    pattern: '/fiches/medicaments/:id',
+    tokens: [[0,"fiches"],[0,"medicaments"],[1,"id"]],
+    types: placeholder as Registry['medications.destroy']['types'],
+  },
   'documents.store': {
     methods: ["POST"],
     pattern: '/documents',

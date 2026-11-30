@@ -750,6 +750,37 @@ export class MealPlanSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class MedicationSchema extends BaseModel {
+  static $columns = ['alertDays', 'boxSize', 'createdAt', 'habitId', 'id', 'name', 'notes', 'prescriptionUntil', 'renewalsLeft', 'stock', 'unitsPerDay', 'updatedAt', 'userId'] as const
+  $columns = MedicationSchema.$columns
+  @column()
+  declare alertDays: number
+  @column()
+  declare boxSize: number | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare habitId: number | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare name: string
+  @column()
+  declare notes: string | null
+  @column.date()
+  declare prescriptionUntil: DateTime | null
+  @column()
+  declare renewalsLeft: number | null
+  @column()
+  declare stock: number
+  @column()
+  declare unitsPerDay: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare userId: number
+}
+
 export class MeterReadingSchema extends BaseModel {
   static $columns = ['createdAt', 'id', 'meterId', 'readOn', 'updatedAt', 'value'] as const
   $columns = MeterReadingSchema.$columns

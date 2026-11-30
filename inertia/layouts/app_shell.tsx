@@ -22,6 +22,7 @@ const BAR_COLOURS: Record<App | Domain, string> = {
   maison: '#5638c0',
   auto: '#1b5aac',
   menu: '#ad3a27',
+  sante: '#0f766e',
 }
 
 /**

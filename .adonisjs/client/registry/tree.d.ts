@@ -166,6 +166,14 @@ export interface ApiDefinition {
     update: typeof routes['household_dates.update']
     destroy: typeof routes['household_dates.destroy']
   }
+  medications: {
+    index: typeof routes['medications.index']
+    store: typeof routes['medications.store']
+    update: typeof routes['medications.update']
+    restock: typeof routes['medications.restock']
+    prescription: typeof routes['medications.prescription']
+    destroy: typeof routes['medications.destroy']
+  }
   accounts: {
     index: typeof routes['accounts.index']
     create: typeof routes['accounts.create']

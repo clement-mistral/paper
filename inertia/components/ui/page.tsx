@@ -11,6 +11,7 @@ const heroes: Record<Domain | 'mixed', string> = {
   maison: 'hero-maison',
   auto: 'hero-auto',
   menu: 'hero-menu',
+  sante: 'hero-sante',
 }
 
 /** A bare page's heading: a gradient of its domain. Literal classes. */
@@ -20,6 +21,7 @@ const bareHeadings: Record<Domain | 'mixed', string> = {
   maison: 'from-maison-ink to-menu-ink',
   auto: 'from-auto-ink to-maison-ink',
   menu: 'from-menu-ink to-accent-ink',
+  sante: 'from-sante-ink to-auto-ink',
 }
 
 /**

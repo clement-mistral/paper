@@ -1295,6 +1295,84 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['destroy']>>>
     }
   }
+  'medications.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/fiches/medicaments'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['index']>>>
+    }
+  }
+  'medications.store': {
+    methods: ["POST"]
+    pattern: '/fiches/medicaments'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/sante/validators/medication').medicationValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/sante/validators/medication').medicationValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'medications.update': {
+    methods: ["PUT"]
+    pattern: '/fiches/medicaments/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/sante/validators/medication').medicationValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/sante/validators/medication').medicationValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'medications.restock': {
+    methods: ["POST"]
+    pattern: '/fiches/medicaments/:id/boite'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['restock']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['restock']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['restock']>>>
+    }
+  }
+  'medications.prescription': {
+    methods: ["PUT"]
+    pattern: '/fiches/medicaments/:id/ordonnance'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/sante/validators/medication').prescriptionValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/sante/validators/medication').prescriptionValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['prescription']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['prescription']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['prescription']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'medications.destroy': {
+    methods: ["DELETE"]
+    pattern: '/fiches/medicaments/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['destroy']>>>
+    }
+  }
   'documents.store': {
     methods: ["POST"]
     pattern: '/documents'

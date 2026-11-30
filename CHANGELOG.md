@@ -44,6 +44,14 @@ Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
   que le foyer a saisi (JSON), ou vos transactions pour un tableur (CSV,
   qui s'ouvre directement dans Excel ou LibreOffice). Les mots de passe,
   les liens secrets et ce qui est privé aux autres membres n'y sont pas.
+- Santé, un cinquième domaine (vert d'eau), avec vos médicaments (Fiches →
+  Médicaments) : liez-en un à une habitude comme « Prendre mon
+  traitement », et chaque fois que vous la cochez, le stock baisse de la
+  dose du jour. Paper compte les jours qu'il vous reste, les affiche sur
+  l'habitude et dans Aujourd'hui quand il est temps d'agir, et vous dit
+  où aller : à la pharmacie, ou chez le médecin si l'ordonnance n'a plus
+  de boîte à donner ou se termine avant. Un rappel arrive avant d'en
+  manquer. Vos médicaments ne sont visibles que par vous.
 
 ### Modifié
 

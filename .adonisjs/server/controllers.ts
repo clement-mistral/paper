@@ -29,6 +29,7 @@ export const controllers = {
   Lists: () => import('#controllers/lists_controller'),
   Maintenances: () => import('#controllers/maintenances_controller'),
   Meals: () => import('#controllers/meals_controller'),
+  Medications: () => import('#controllers/medications_controller'),
   Meters: () => import('#controllers/meters_controller'),
   Money: () => import('#controllers/money_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),

@@ -11,6 +11,7 @@ import EnvelopeService from '#domains/budget/services/envelope_service'
 import TransactionService from '#domains/budget/services/transaction_service'
 import TaskService from '#domains/lists/services/task_service'
 import MealPlanService from '#domains/menu/services/meal_plan_service'
+import MedicationService from '#domains/sante/services/medication_service'
 import MoneyView from '#views/money_view'
 import { fromIsoDate, now, toIsoDate, today } from '#support/dates'
 import type { MealOutcome } from '#shared/types/menu'
@@ -44,7 +45,8 @@ export default class RoutineService {
     private accounts: AccountService,
     private tasks: TaskService,
     private meals: MealPlanService,
-    private money: MoneyView
+    private money: MoneyView,
+    private medications: MedicationService
   ) {}
 
   /**
@@ -123,14 +125,20 @@ export default class RoutineService {
    * Shown in the review and, during the day, in « Aujourd'hui ».
    */
   async habitsOn(userId: number, dayIso: string): Promise<HabitRow[]> {
-    const [habits, checks] = await Promise.all([
+    const [habits, checks, medications] = await Promise.all([
       this.activeHabits(userId),
       HabitCheck.query()
         .where('day', dayIso)
         .whereIn('habit_id', Habit.query().select('id').where('user_id', userId)),
+      this.medications.byHabit(userId),
     ])
     const done = new Set(checks.map((check) => check.habitId))
-    return habits.map((habit) => ({ id: habit.id, name: habit.name, done: done.has(habit.id) }))
+    return habits.map((habit) => ({
+      id: habit.id,
+      name: habit.name,
+      done: done.has(habit.id),
+      medication: medications.get(habit.id) ?? null,
+    }))
   }
 
   /**
@@ -161,12 +169,22 @@ export default class RoutineService {
     await this.upsert(userId, dayIso, { mood: input.mood ?? null, note: input.note ?? null })
   }
 
+  /**
+   * Checks or unchecks a habit for a day. A habit that takes a medication
+   * moves its stock along (Santé).
+   */
   async toggleHabit(userId: number, dayIso: string, habitId: number) {
     await this.assertOpen(userId, dayIso)
     await Habit.query().where({ id: habitId, userId }).firstOrFail()
-    const check = await HabitCheck.query().where({ habitId, day: dayIso }).first()
-    if (check) await check.delete()
-    else await HabitCheck.create({ habitId, day: fromIsoDate(dayIso) })
+    await db.transaction(async (trx) => {
+      const check = await HabitCheck.query({ client: trx })
+        .where({ habitId, day: dayIso })
+        .forUpdate()
+        .first()
+      if (check) await check.delete()
+      else await HabitCheck.create({ habitId, day: fromIsoDate(dayIso) }, { client: trx })
+      await this.medications.habitToggled(habitId, !check, trx)
+    })
   }
 
   /**
@@ -239,9 +257,14 @@ export default class RoutineService {
     return habits.map(({ id, name }) => ({ id, name }))
   }
 
-  async addHabit(userId: number, name: string) {
+  async addHabit(userId: number, name: string): Promise<{ id: number; name: string }> {
     const last = await Habit.query().where('user_id', userId).max('position as max').first()
-    await Habit.create({ userId, name, position: Number(last?.$extras.max ?? -1) + 1 })
+    const habit = await Habit.create({
+      userId,
+      name,
+      position: Number(last?.$extras.max ?? -1) + 1,
+    })
+    return { id: habit.id, name: habit.name }
   }
 
   /**

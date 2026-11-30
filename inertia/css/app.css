@@ -82,6 +82,9 @@
   --color-menu: #e8604a;
   --color-menu-ink: #ad3a27;
   --color-menu-soft: #fde3dc;
+  --color-sante: #0d9488;
+  --color-sante-ink: #0f766e;
+  --color-sante-soft: #ccfbf1;
 
   --color-success: #1e6b40;
   --color-success-soft: #ddf2e4;
@@ -166,6 +169,9 @@
     --color-menu: #ee7b67;
     --color-menu-ink: #f6a898;
     --color-menu-soft: #3d201b;
+    --color-sante: #2dd4bf;
+    --color-sante-ink: #5eead4;
+    --color-sante-soft: #0f302c;
 
     --color-success: #74cf98;
     --color-success-soft: #143222;
@@ -245,6 +251,12 @@
   --color-accent-ink: var(--color-auto-ink);
   --color-accent-soft: var(--color-auto-soft);
   --color-accent-bright: var(--color-auto);
+}
+[data-app='sante'] {
+  --color-accent: var(--color-sante-ink);
+  --color-accent-ink: var(--color-sante-ink);
+  --color-accent-soft: var(--color-sante-soft);
+  --color-accent-bright: var(--color-sante);
 }
 [data-app='menu'] {
   --color-accent: var(--color-menu-ink);
@@ -536,6 +548,9 @@
   --color-menu: #ffffff;
   --color-menu-ink: #ffffff;
   --color-menu-soft: rgb(255 255 255 / 0.18);
+  --color-sante: #ffffff;
+  --color-sante-ink: #ffffff;
+  --color-sante-soft: rgb(255 255 255 / 0.18);
   --color-success: #c8f5d8;
   --color-success-soft: rgb(255 255 255 / 0.16);
   --color-warning: #ffe1a6;
@@ -578,6 +593,13 @@
   --hero-shadow: rgb(27 90 172 / 0.7);
   --blob-a: rgb(34 211 238 / 0.55);
   --blob-b: rgb(167 139 250 / 0.45);
+}
+.hero-sante {
+  --hero-deep: #0f5f58;
+  --hero-base: linear-gradient(135deg, #0f766e 0%, #0d6466 50%, #155e75 100%);
+  --hero-shadow: rgb(15 118 110 / 0.65);
+  --blob-a: rgb(45 212 191 / 0.42);
+  --blob-b: rgb(56 189 248 / 0.32);
 }
 .hero-menu {
   --hero-deep: #8a2a1c;
@@ -792,6 +814,9 @@ section .glass-table {
 }
 .accent-menu {
   --cb: var(--color-menu);
+}
+.accent-sante {
+  --cb: var(--color-sante);
 }
 .accent-ink {
   --cb: var(--color-ink);

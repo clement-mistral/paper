@@ -21,6 +21,7 @@ import type { DailyReview, Mood, ReviewSection, Streak } from '#shared/types/rou
 import type { TransactionRow } from '#shared/types/budget'
 import type { BudgetOptions } from '#shared/types/maison'
 import type { InertiaProps } from '~/types'
+import MedicationBadge from '~/components/domain/medication_badge'
 
 const MOOD_LABELS: Record<Mood, string> = {
   1: 'Difficile',
@@ -431,6 +432,7 @@ function Habits({
                     <Repeat size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
                   )}
                   {habit.name}
+                  {habit.medication && <MedicationBadge medication={habit.medication} />}
                 </button>
               </li>
             ))}

@@ -53,7 +53,7 @@ const HOUSEHOLD_TABLES = [
  * for the person asking (JSON), and the transactions for a spreadsheet
  * (CSV). Left out: secrets (passwords, tokens, the calendar link,
  * invitations, push subscriptions), what is private to another person
- * (their projects, reviews and habits), internal caches (news, quotes,
+ * (their projects, reviews, habits and medications), internal caches (news, quotes,
  * import drafts, logs). Read only.
  */
 export default class ExportView {
@@ -93,6 +93,7 @@ export default class ExportView {
       .whereIn('habit_id', habitIds.length > 0 ? habitIds : [0])
       .orderBy('id')
     tables.daily_reviews = await db.from('daily_reviews').where('user_id', userId).orderBy('day')
+    tables.medications = await db.from('medications').where('user_id', userId).orderBy('id')
 
     const members = await db.from('users').select('id', 'full_name', 'email').orderBy('id')
     const me = members.find((member) => member.id === userId)

@@ -10,12 +10,13 @@
 **Paper** est un « Home OS » personnel, auto-hébergé (accès réseau local / Tailscale, PWA).
 Une **seule application** AdonisJS + Inertia + React qui regroupe :
 
-| Domaine    | Couvre                                                    | Couleur          |
-| ---------- | --------------------------------------------------------- | ---------------- |
-| **Budget** | patrimoine, comptes, placements, enveloppes, transactions | or `#C99A1A`     |
-| **Maison** | factures, abonnements, équipements, tableau électrique    | violet `#7C5CE0` |
-| **Auto**   | véhicules, pleins, entretiens, échéances, coût au km      | bleu `#2F7FE0`   |
-| **Menu**   | planning repas, recettes, frigo / placards, courses       | corail `#E8604A` |
+| Domaine    | Couvre                                                    | Couleur              |
+| ---------- | --------------------------------------------------------- | -------------------- |
+| **Budget** | patrimoine, comptes, placements, enveloppes, transactions | vert `#059669`       |
+| **Maison** | factures, abonnements, équipements, tableau électrique    | violet `#7C5CE0`     |
+| **Auto**   | véhicules, pleins, entretiens, échéances, coût au km      | bleu `#2F7FE0`       |
+| **Menu**   | planning repas, recettes, frigo / placards, courses       | corail `#E8604A`     |
+| **Santé**  | médicaments (stock, pharmacie, ordonnance), privés        | vert d'eau `#0D9488` |
 
 ### Principe clé : organisation par **dimension**, pas par app
 
@@ -68,6 +69,7 @@ app/
     maison/        models/ services/ validators/ events/ listeners/
     auto/          models/ services/ validators/ events/ listeners/
     menu/          models/ services/ validators/ events/ listeners/
+    sante/         models/ services/ validators/ (médicaments, privés à chaque personne)
     lists/         shopping_items (module Listes, rempli par les autres domaines)
   capture/         # moteur de saisie universelle (cf. §6)
     registry.ts
@@ -196,6 +198,7 @@ Chaque élément affichable dans Agenda/Aujourd'hui expose un `domain` (`budget 
   --color-maison: #7c5ce0; /* -ink #5638c0, -soft #ebe5fd */
   --color-auto: #2f7fe0; /* -ink #1b5aac, -soft #deebfc */
   --color-menu: #e8604a; /* -ink #ad3a27, -soft #fde3dc */
+  --color-sante: #0d9488; /* -ink #0f766e, -soft #ccfbf1 */
   /* success, warning, danger : idem (couleur, -soft) */
 
   --radius-tag: 6px;
@@ -355,7 +358,8 @@ pnpm typecheck && pnpm lint
 17. **Objectifs d'épargne** (Argent → « Objectifs d'épargne », tables `savings_goals` et `savings_goal_entries`) : un montant visé et un mois facultatif ; ce qui est mis de côté (ou repris, montant négatif, jamais sous zéro en tout) est noté dans l'objectif, indépendamment des comptes, pour qu'un même livret porte plusieurs objectifs sans double compte. `standing()` calcule le reste, les mois restants (mois en cours compris) et l'effort mensuel arrondi à l'euro supérieur ; un objectif atteint passe en vert, une date passée non atteinte en orange ; la section donne l'effort mensuel total.
 18. **Rayons des courses** (Listes → Courses) : chaque article est rangé dans un rayon (`SHOPPING_AISLES` : fruits et légumes, boulangerie, boucherie-poissonnerie, crèmerie, épicerie salée, épicerie sucrée, boissons, surgelés, hygiène, entretien, autres), deviné par un dictionnaire de mots et d'expressions sans IA (`app/domains/lists/aisles.ts`, expressions d'abord : « papier toilette » → hygiène), corrigé une fois pour toutes par libellé (`shopping_aisles`, clé normalisée au singulier sans accents). La liste est groupée par rayon dans l'ordre du magasin du foyer (`shopping_aisle_order`, réglable par « Ranger les rayons » : rayon de chaque article et flèches pour monter/descendre un rayon) ; les articles cochés passent dans « Dans le panier ».
 19. **Vos données** (Profil → « Vos données », `app/views/export_view.ts`) : téléchargement de tout ce que le foyer partage en JSON (`/profil/export/paper.json`, format `paper-export` v1 : tables en snake_case, liste blanche `HOUSEHOLD_TABLES`, plus les projets visibles de la personne, ses habitudes et ses bilans, les documents hors projets privés des autres ; les autres membres n'y figurent que par leur nom) et des transactions en CSV pour un tableur (`/profil/export/transactions.csv` : `;`, virgule décimale, BOM UTF-8). Exclus : mots de passe, jetons (session, calendrier, invitations), abonnements push, projets et bilans privés des autres, caches (actualités, cours, brouillons d'import, journaux).
-14. Plus tard : documents (un lien Proton Drive suffit), wattmètre par circuit.
+20. **Médicaments** (domaine Santé, Fiches → Médicaments, `app/domains/sante/`) : privés à chaque personne (`medications.user_id`). Un médicament peut être lié à une habitude (créée « Prendre <nom> » à l'ajout) : cocher l'habitude (Aujourd'hui ou bilan, `RoutineService.toggleHabit`) retire `units_per_day` du stock dans la même transaction, la décocher les rend. `standing()` donne les jours restants, la date où le stock est épuisé, l'état (`ok` / `soon` dans les `alert_days` ou ordonnance qui finit / `out`) et où aller : pharmacie, ou médecin quand l'ordonnance n'a plus de boîte (`renewals_left` 0) ou finit avant le stock. « J'ai acheté une boîte » ajoute `box_size` et décompte un renouvellement ; « Nouvelle ordonnance » remet renouvellements et date. Affichés sur les pastilles d'habitude, dans une carte « Médicaments » d'Aujourd'hui (seulement s'il faut agir), et rappelés à la personne seule (`DeadlineReminders.personal`). Exportés avec ses données.
+21. Plus tard : documents (un lien Proton Drive suffit), wattmètre par circuit.
 
 ---
 

@@ -7,6 +7,7 @@ import {
   FileText,
   House,
   Landmark,
+  Pill,
   ReceiptText,
   Repeat,
   WalletCards,
@@ -31,6 +32,7 @@ export const FICHE_TYPES = [
   'dates',
   'recettes',
   'ingredients',
+  'medicaments',
 ] as const
 
 export type FicheType = (typeof FICHE_TYPES)[number]
@@ -116,6 +118,13 @@ export const ficheMeta: Record<
     icon: Carrot,
     description: 'Catalogue créé au fil des recettes : unités et basiques.',
   },
+  medicaments: {
+    label: 'Médicaments',
+    singular: 'Médicament',
+    domain: 'sante',
+    icon: Pill,
+    description: 'Stock suivi avec une habitude, pharmacie et ordonnance : rien qu’à vous.',
+  },
 }
 
 /**
@@ -145,5 +154,7 @@ export function ficheHref(type: FicheType): string {
       return urlFor('ingredients.index')
     case 'logement':
       return urlFor('homes.index')
+    case 'medicaments':
+      return urlFor('medications.index')
   }
 }
