@@ -57,6 +57,10 @@ router
       .where('id', router.matchers.number())
     router.post('argent/virement', [controllers.Money, 'storeTransfer']).as('money.transfer.store')
     router
+      .put('argent/transactions/:id', [controllers.Money, 'updateTransaction'])
+      .as('money.transactions.update')
+      .where('id', router.matchers.number())
+    router
       .delete('argent/transactions/:id', [controllers.Money, 'destroyTransaction'])
       .as('money.transactions.destroy')
       .where('id', router.matchers.number())

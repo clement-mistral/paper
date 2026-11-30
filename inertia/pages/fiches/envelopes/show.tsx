@@ -18,17 +18,20 @@ import type { EnvelopeDetail, MonthlyAmount, TransactionRow } from '#shared/type
 import type { InertiaProps } from '~/types'
 import DocumentsSection from '~/components/domain/documents_section'
 import type { DocumentRow } from '#shared/types/documents'
+import type { BudgetOptions } from '#shared/types/maison'
 
 export default function EnvelopeShow({
   envelope,
   transactions,
   monthlySpending,
   documents,
+  options,
 }: InertiaProps<{
   envelope: EnvelopeDetail
   transactions: TransactionRow[]
   monthlySpending: MonthlyAmount[]
   documents: DocumentRow[]
+  options: BudgetOptions
 }>) {
   return (
     <Page
@@ -107,7 +110,7 @@ export default function EnvelopeShow({
       </Section>
 
       <Section title="Mentionnée dans">
-        <TransactionTable transactions={transactions} hide={['envelope']} />
+        <TransactionTable transactions={transactions} hide={['envelope']} options={options} />
       </Section>
       <DocumentsSection
         attachableType="envelope"

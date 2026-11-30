@@ -242,6 +242,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/money_controller').default['storeTransfer']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'money.transactions.update': {
+    methods: ["PUT"]
+    pattern: '/argent/transactions/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/budget/validators/money').transactionUpdateValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/budget/validators/money').transactionUpdateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/money_controller').default['updateTransaction']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/money_controller').default['updateTransaction']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/money_controller').default['updateTransaction']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'money.transactions.destroy': {
     methods: ["DELETE"]
     pattern: '/argent/transactions/:id'

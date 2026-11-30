@@ -4,13 +4,15 @@ import EnvelopeService from '#domains/budget/services/envelope_service'
 import { envelopeValidator } from '#domains/budget/validators/envelope'
 import MoneyView from '#views/money_view'
 import DocumentService from '#domains/documents/services/document_service'
+import BudgetOptionsView from '#views/budget_options_view'
 
 @inject()
 export default class EnvelopesController {
   constructor(
     private envelopes: EnvelopeService,
     private money: MoneyView,
-    private documents: DocumentService
+    private documents: DocumentService,
+    private budget: BudgetOptionsView
   ) {}
 
   async index({ inertia }: HttpContext) {
@@ -36,6 +38,7 @@ export default class EnvelopesController {
       this.money.monthlySpending({ envelopeId: id }),
     ])
     return inertia.render('fiches/envelopes/show', {
+      options: await this.budget.options(),
       envelope,
       transactions,
       monthlySpending,

@@ -22,6 +22,7 @@ export type ScannedRoutes = {
     'recurring_incomes.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'recurring_incomes.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'money.transfer.store': { paramsTuple?: []; params?: {} }
+    'money.transactions.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'money.transactions.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'lists': { paramsTuple?: []; params?: {} }
     'shopping.store': { paramsTuple?: []; params?: {} }
@@ -501,6 +502,7 @@ export type ScannedRoutes = {
   }
   PUT: {
     'recurring_incomes.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'money.transactions.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'newspapers.sources.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'newspapers.settings': { paramsTuple?: []; params?: {} }

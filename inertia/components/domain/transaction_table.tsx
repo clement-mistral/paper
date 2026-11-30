@@ -1,8 +1,10 @@
-import { ArrowLeftRight, Receipt, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowLeftRight, Pencil, Receipt, Trash2 } from 'lucide-react'
 import { Link } from '@adonisjs/inertia/react'
 import { router } from '@inertiajs/react'
 import { urlFor } from '~/client'
 import AmountCell from '~/components/domain/amount_cell'
+import TransactionDialog, { type TransactionOptions } from '~/components/domain/transaction_dialog'
 import DataTable from '~/components/ui/data_table'
 import EmptyState from '~/components/ui/empty_state'
 import { cn } from '~/lib/cn'
@@ -20,13 +22,50 @@ export default function TransactionTable({
   transactions,
   hide = [],
   allowDelete = false,
+  options,
 }: {
   transactions: TransactionRow[]
   hide?: Array<'envelope' | 'account' | 'domain'>
   /** Offer to delete what was typed by hand (and transfers). */
   allowDelete?: boolean
+  /** The envelopes and accounts: given, transactions can be corrected. */
+  options?: TransactionOptions
 }) {
   const { by } = useMembers()
+  const [editing, setEditing] = useState<TransactionRow | null>(null)
+  const canEdit = (row: TransactionRow) => options !== undefined && row.editing !== 'none'
+  const actions = (row: TransactionRow, size: string) => (
+    <span className="inline-flex justify-end gap-0.5">
+      {canEdit(row) && (
+        <button
+          type="button"
+          aria-label={`Modifier « ${row.label} »`}
+          title={row.editing === 'full' ? 'Modifier' : 'Changer d’enveloppe'}
+          onClick={() => setEditing(row)}
+          className={cn(
+            'grid cursor-pointer place-items-center rounded-control text-muted hover:bg-hover hover:text-ink',
+            size
+          )}
+        >
+          <Pencil size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+        </button>
+      )}
+      {allowDelete && row.deletable && (
+        <button
+          type="button"
+          aria-label={`Supprimer « ${row.label} »`}
+          title={row.kind === 'transfer' ? 'Supprimer le virement' : 'Supprimer'}
+          onClick={() => confirmDelete(row)}
+          className={cn(
+            'grid cursor-pointer place-items-center rounded-control text-muted hover:bg-hover hover:text-danger',
+            size
+          )}
+        >
+          <Trash2 size={15} strokeWidth={ICON_STROKE} aria-hidden="true" />
+        </button>
+      )}
+    </span>
+  )
   const author = (row: TransactionRow) =>
     by(row.createdById) && (
       <span className="ml-2 text-label text-muted">par {by(row.createdById)}</span>
@@ -105,24 +144,13 @@ export default function TransactionTable({
         <AmountCell cents={row.amountCents} neutral={row.kind === 'transfer'} />
       ),
     },
-    ...(allowDelete
+    ...(allowDelete || options
       ? [
           {
-            key: 'delete',
-            header: 'Supprimer',
+            key: 'actions',
+            header: 'Actions',
             align: 'right' as const,
-            cell: (row: TransactionRow) =>
-              row.deletable ? (
-                <button
-                  type="button"
-                  aria-label={`Supprimer « ${row.label} »`}
-                  title={row.kind === 'transfer' ? 'Supprimer le virement' : 'Supprimer'}
-                  onClick={() => confirmDelete(row)}
-                  className="inline-grid size-8 place-items-center rounded-control text-muted hover:bg-hover hover:text-danger"
-                >
-                  <Trash2 size={15} strokeWidth={ICON_STROKE} aria-hidden="true" />
-                </button>
-              ) : null,
+            cell: (row: TransactionRow) => actions(row, 'size-8'),
           },
         ]
       : []),
@@ -168,15 +196,8 @@ export default function TransactionTable({
                   </span>
                 </span>
                 <AmountCell cents={row.amountCents} neutral={row.kind === 'transfer'} />
-                {allowDelete && row.deletable && (
-                  <button
-                    type="button"
-                    aria-label={`Supprimer « ${row.label} »`}
-                    onClick={() => confirmDelete(row)}
-                    className="-mr-2 grid size-9 shrink-0 place-items-center rounded-control text-muted hover:bg-hover hover:text-danger"
-                  >
-                    <Trash2 size={15} strokeWidth={ICON_STROKE} aria-hidden="true" />
-                  </button>
+                {(canEdit(row) || (allowDelete && row.deletable)) && (
+                  <span className="-mr-2 shrink-0">{actions(row, 'size-9')}</span>
                 )}
               </li>
             ))}
@@ -192,6 +213,13 @@ export default function TransactionTable({
           empty={empty}
         />
       </div>
+      {options && (
+        <TransactionDialog
+          transaction={editing}
+          options={options}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </>
   )
 }

@@ -4,13 +4,15 @@ import AccountService from '#domains/budget/services/account_service'
 import { accountValidator } from '#domains/budget/validators/account'
 import MoneyView from '#views/money_view'
 import DocumentService from '#domains/documents/services/document_service'
+import BudgetOptionsView from '#views/budget_options_view'
 
 @inject()
 export default class AccountsController {
   constructor(
     private accounts: AccountService,
     private money: MoneyView,
-    private documents: DocumentService
+    private documents: DocumentService,
+    private budget: BudgetOptionsView
   ) {}
 
   async index({ inertia }: HttpContext) {
@@ -36,6 +38,7 @@ export default class AccountsController {
     ])
     const balanceHistory = await this.money.balanceHistory(id, account.openingBalanceCents)
     return inertia.render('fiches/accounts/show', {
+      options: await this.budget.options(),
       account,
       transactions,
       balanceHistory,

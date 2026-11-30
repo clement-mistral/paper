@@ -251,7 +251,7 @@ export default function Transactions({
             {filtered ? 'Aucune transaction ne correspond.' : 'Aucune transaction pour l’instant.'}
           </p>
         ) : (
-          <TransactionTable transactions={search.rows} allowDelete />
+          <TransactionTable transactions={search.rows} allowDelete options={options} />
         )}
       </section>
 

@@ -30,6 +30,7 @@ export interface ApiDefinition {
       store: typeof routes['money.transfer.store']
     }
     transactions: typeof routes['money.transactions'] & {
+      update: typeof routes['money.transactions.update']
       destroy: typeof routes['money.transactions.destroy']
     }
   }

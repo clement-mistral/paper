@@ -14,6 +14,29 @@ absente de ce fichier.
 
 Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
 
+## [Non publié]
+
+### Ajouté
+
+- Corriger une transaction (le crayon dans Argent, Toutes les
+  transactions, les fiches d'un compte ou d'une enveloppe, et le bilan) :
+  libellé, montant, date, enveloppe et compte d'une dépense saisie, d'un
+  revenu ou d'un prélèvement. Une dépense venue d'une fiche (un plein, une
+  facture payée) change seulement d'enveloppe : son montant se corrige sur
+  la fiche.
+- Le bilan du jour montre l'argent entré ce jour-là, comme un salaire
+  enregistré tout seul : vous vérifiez le montant et le corrigez s'il a
+  varié.
+
+### Modifié
+
+- Fini le doré : chaque partie de Paper a sa couleur (Aujourd'hui indigo,
+  Agenda cyan, Argent vert, Listes fuchsia, Bilan rose, Projets vert,
+  Fiches et Profil ardoise, chaque fiche celle de son domaine). Les
+  boutons, la navigation et la barre du navigateur la prennent, jusque
+  dans l'application installée ; le logo et l'icône de l'application
+  passent aux quatre couleurs des domaines.
+
 ## [3.0.0] - 2026-11-29
 
 ### Ajouté
@@ -57,8 +80,8 @@ Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
   derniers jours), ses étapes en grille, et le bouton « Valider la
   journée » reste toujours à portée de main.
 - Sur ordinateur, le bouton « + » quitte la barre de navigation : la saisie
-rapide s'ouvre avec Ctrl K (⌘ K sur Mac). Sur téléphone, le « + » de la
-barre du bas reste.
+  rapide s'ouvre avec Ctrl K (⌘ K sur Mac). Sur téléphone, le « + » de la
+  barre du bas reste.
 
 ## [2.1.0] - 2026-11-29
 

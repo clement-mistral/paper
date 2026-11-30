@@ -116,6 +116,12 @@ const routes = {
     tokens: [[0,"argent"],[0,"virement"]],
     types: placeholder as Registry['money.transfer.store']['types'],
   },
+  'money.transactions.update': {
+    methods: ["PUT"],
+    pattern: '/argent/transactions/:id',
+    tokens: [[0,"argent"],[0,"transactions"],[1,"id"]],
+    types: placeholder as Registry['money.transactions.update']['types'],
+  },
   'money.transactions.destroy': {
     methods: ["DELETE"],
     pattern: '/argent/transactions/:id',

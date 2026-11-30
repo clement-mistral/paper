@@ -37,6 +37,22 @@ export const transactionFiltersValidator = vine.create({
   page: vine.number().withoutDecimals().min(1).max(10_000).optional(),
 })
 
+/**
+ * A transaction corrected from « Argent » or the review; what its origin
+ * allows is checked by TransactionService.update.
+ */
+export const transactionUpdateValidator = vine.create({
+  label: vine.string().trim().minLength(1).maxLength(160),
+  amount: euros(),
+  occurredOn: vine.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  envelopeId: vine
+    .number()
+    .withoutDecimals()
+    .exists({ table: 'envelopes', column: 'id' })
+    .nullable(),
+  accountId: accountId().nullable(),
+})
+
 /** A recurring income: an amount on a day of each month. */
 export const recurringIncomeValidator = vine.create({
   label: vine.string().trim().minLength(1).maxLength(120),

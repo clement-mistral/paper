@@ -145,7 +145,7 @@ function MonthHero({ overview, className }: { overview: MoneyOverview; className
             />
             <span
               aria-hidden="true"
-              className="absolute -top-1.5 h-5.5 w-0.5 rounded-full bg-[#ffc65c] shadow"
+              className="absolute -top-1.5 h-5.5 w-0.5 rounded-full bg-[#a5f3fc] shadow"
               style={{ left: `${monthRatio * 100}%` }}
             />
           </div>
@@ -154,7 +154,7 @@ function MonthHero({ overview, className }: { overview: MoneyOverview; className
             <span>
               <span
                 aria-hidden="true"
-                className="mr-1 inline-block size-2 rounded-full bg-[#ffc65c]"
+                className="mr-1 inline-block size-2 rounded-full bg-[#a5f3fc]"
               />
               jour {day} sur {daysInMonth}
             </span>
@@ -751,7 +751,14 @@ export default function Money({
           action={{ label: 'Tout voir et chercher', href: urlFor('money.transactions') }}
           className="min-w-0 lg:col-span-12"
         >
-          <TransactionTable transactions={overview.transactions} allowDelete />
+          <TransactionTable
+            transactions={overview.transactions}
+            allowDelete
+            options={{
+              accounts,
+              envelopes: overview.envelopes.map(({ id, name }) => ({ id, name })),
+            }}
+          />
         </Section>
       </div>
     </Page>

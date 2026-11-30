@@ -24,6 +24,8 @@ export type DailyReview = {
   moneyConfirmed: boolean
   expenses: TransactionRow[]
   spentCents: number
+  /** Money in that day (a salary recorded on its own), to check or correct. */
+  incomes: TransactionRow[]
   tasks: { open: TaskRow[]; closed: Array<TaskRow & { cancelled: boolean }> }
   meals: MealPlanRow[]
   habits: HabitRow[]

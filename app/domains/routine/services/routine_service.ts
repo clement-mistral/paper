@@ -93,6 +93,7 @@ export default class RoutineService {
     ])
 
     const spent = expenses.filter((row) => row.kind === 'expense')
+    const incomes = expenses.filter((row) => row.kind === 'income')
     const moneyConfirmed = review?.moneyConfirmed ?? false
     const pending: ReviewSection[] = []
     if (!moneyConfirmed) pending.push('money')
@@ -107,6 +108,7 @@ export default class RoutineService {
       moneyConfirmed,
       expenses: spent,
       spentCents: spent.reduce((total, row) => total - row.amountCents, 0),
+      incomes,
       tasks,
       meals,
       habits,

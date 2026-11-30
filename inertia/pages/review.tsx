@@ -1,10 +1,11 @@
 import { type ReactNode, useState } from 'react'
 import { router } from '@inertiajs/react'
 import { Form } from '@adonisjs/inertia/react'
-import { Check, CircleCheck, Flame, Lock, Repeat, X } from 'lucide-react'
+import { Check, CircleCheck, Flame, Lock, Pencil, Repeat, X } from 'lucide-react'
 import { urlFor } from '~/client'
 import AppShell from '~/layouts/app_shell'
 import AmountCell from '~/components/domain/amount_cell'
+import TransactionDialog from '~/components/domain/transaction_dialog'
 import StreakCalendar from '~/components/domain/streak_calendar'
 import Button from '~/components/ui/button'
 import DomainTag from '~/components/ui/domain_tag'
@@ -17,6 +18,8 @@ import { ICON_STROKE } from '~/lib/icons'
 import { mealOutcomeLabels, slotLabels } from '~/lib/labels'
 import type { MealOutcome, MealPlanRow } from '#shared/types/menu'
 import type { DailyReview, Mood, ReviewSection, Streak } from '#shared/types/routine'
+import type { TransactionRow } from '#shared/types/budget'
+import type { BudgetOptions } from '#shared/types/maison'
 import type { InertiaProps } from '~/types'
 
 const MOOD_LABELS: Record<Mood, string> = {
@@ -102,10 +105,43 @@ function Step({
   )
 }
 
-function Money({ review }: { review: DailyReview }) {
+function Money({ review, budget }: { review: DailyReview; budget: BudgetOptions }) {
   const [text, setText] = useState('')
+  const [editing, setEditing] = useState<TransactionRow | null>(null)
+  const pencil = (row: TransactionRow, label: string) =>
+    review.open &&
+    row.editing !== 'none' && (
+      <button
+        type="button"
+        aria-label={`${label} « ${row.label} »`}
+        title={label}
+        onClick={() => setEditing(row)}
+        className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-control text-muted hover:bg-hover hover:text-ink"
+      >
+        <Pencil size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+      </button>
+    )
   return (
     <Step index={1} title="Argent du jour" done={review.moneyConfirmed}>
+      {review.incomes.length > 0 && (
+        <div className="flex flex-col gap-1.5 rounded-card bg-success-soft/60 p-3 ring-1 ring-success/20">
+          <p className="text-label font-semibold text-success">
+            Entré aujourd’hui : vérifiez le montant
+          </p>
+          <ul className="flex flex-col">
+            {review.incomes.map((row) => (
+              <li key={row.id} className="flex min-h-9 items-center gap-3">
+                <span className="min-w-0 flex-1 truncate text-sm">{row.label}</span>
+                {row.account && (
+                  <span className="hidden text-label text-muted sm:inline">{row.account.name}</span>
+                )}
+                <AmountCell cents={row.amountCents} />
+                {pencil(row, 'Corriger')}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {review.expenses.length === 0 ? (
         <p className="text-sm text-muted">Aucune dépense enregistrée ce jour.</p>
       ) : (
@@ -116,6 +152,7 @@ function Money({ review }: { review: DailyReview }) {
               {row.envelope && <span className="text-label text-muted">{row.envelope.name}</span>}
               <DomainTag domain={row.domain} className="hidden sm:inline-flex" />
               <AmountCell cents={row.amountCents} />
+              {pencil(row, 'Modifier')}
             </li>
           ))}
           <li className="flex min-h-9 items-center justify-between text-sm font-medium">
@@ -173,6 +210,7 @@ function Money({ review }: { review: DailyReview }) {
           )}
         </>
       )}
+      <TransactionDialog transaction={editing} options={budget} onClose={() => setEditing(null)} />
     </Step>
   )
 }
@@ -653,10 +691,12 @@ export default function Review({
   review,
   streak,
   habits,
+  options: budget,
 }: InertiaProps<{
   review: DailyReview
   streak: Streak
   habits: Array<{ id: number; name: string }>
+  options: BudgetOptions
 }>) {
   const isToday = review.day === todayIso()
 
@@ -672,7 +712,7 @@ export default function Review({
         <StreakTile streak={streak} className="lg:col-span-4" />
 
         <div className="min-w-0 lg:col-span-6">
-          <Money review={review} />
+          <Money review={review} budget={budget} />
         </div>
         <div className="min-w-0 lg:col-span-6">
           <Tasks review={review} />
