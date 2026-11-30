@@ -1412,6 +1412,18 @@ const routes = {
     tokens: [[0,"profil"]],
     types: placeholder as Registry['profile.show']['types'],
   },
+  'export.json': {
+    methods: ["GET","HEAD"],
+    pattern: '/profil/export/paper.json',
+    tokens: [[0,"profil"],[0,"export"],[0,"paper.json"]],
+    types: placeholder as Registry['export.json']['types'],
+  },
+  'export.transactions': {
+    methods: ["GET","HEAD"],
+    pattern: '/profil/export/transactions.csv',
+    tokens: [[0,"profil"],[0,"export"],[0,"transactions.csv"]],
+    types: placeholder as Registry['export.transactions']['types'],
+  },
   'calendar.store': {
     methods: ["POST"],
     pattern: '/profil/calendrier',

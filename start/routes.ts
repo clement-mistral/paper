@@ -494,6 +494,10 @@ router
       .where('id', router.matchers.number())
 
     router.get('profil', [controllers.Profile, 'show']).as('profile.show')
+    router.get('profil/export/paper.json', [controllers.Exports, 'json']).as('export.json')
+    router
+      .get('profil/export/transactions.csv', [controllers.Exports, 'transactions'])
+      .as('export.transactions')
     router.post('profil/calendrier', [controllers.CalendarFeeds, 'store']).as('calendar.store')
     router
       .delete('profil/calendrier', [controllers.CalendarFeeds, 'destroy'])

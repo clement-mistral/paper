@@ -19,6 +19,7 @@ export const controllers = {
   Envelopes: () => import('#controllers/envelopes_controller'),
   Equipment: () => import('#controllers/equipment_controller'),
   EquipmentMaintenances: () => import('#controllers/equipment_maintenances_controller'),
+  Exports: () => import('#controllers/exports_controller'),
   Fiches: () => import('#controllers/fiches_controller'),
   Homes: () => import('#controllers/homes_controller'),
   Household: () => import('#controllers/household_controller'),

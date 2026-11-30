@@ -40,6 +40,10 @@ Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
   hygiène…), vous corrigez une fois et il s'en souvient ; « Ranger les
   rayons » change le rayon d'un article et l'ordre des rayons. Ce qui est
   coché passe dans « Dans le panier ».
+- Vos données (Profil → « Vos données ») : téléchargez une copie de tout ce
+  que le foyer a saisi (JSON), ou vos transactions pour un tableur (CSV,
+  qui s'ouvre directement dans Excel ou LibreOffice). Les mots de passe,
+  les liens secrets et ce qui est privé aux autres membres n'y sont pas.
 
 ### Modifié
 

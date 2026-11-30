@@ -355,6 +355,10 @@ export interface ApiDefinition {
     update: typeof routes['profile.update']
     password: typeof routes['profile.password']
   }
+  export: {
+    json: typeof routes['export.json']
+    transactions: typeof routes['export.transactions']
+  }
   notifications: {
     subscribe: typeof routes['notifications.subscribe']
     unsubscribe: typeof routes['notifications.unsubscribe']

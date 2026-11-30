@@ -238,6 +238,8 @@ export type ScannedRoutes = {
     'meters.readings.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'meters.readings.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'profile.show': { paramsTuple?: []; params?: {} }
+    'export.json': { paramsTuple?: []; params?: {} }
+    'export.transactions': { paramsTuple?: []; params?: {} }
     'calendar.store': { paramsTuple?: []; params?: {} }
     'calendar.destroy': { paramsTuple?: []; params?: {} }
     'profile.update': { paramsTuple?: []; params?: {} }
@@ -346,6 +348,8 @@ export type ScannedRoutes = {
     'meters.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'meters.edit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'profile.show': { paramsTuple?: []; params?: {} }
+    'export.json': { paramsTuple?: []; params?: {} }
+    'export.transactions': { paramsTuple?: []; params?: {} }
     'changelog': { paramsTuple?: []; params?: {} }
     'design': { paramsTuple?: []; params?: {} }
   }
@@ -440,6 +444,8 @@ export type ScannedRoutes = {
     'meters.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'meters.edit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'profile.show': { paramsTuple?: []; params?: {} }
+    'export.json': { paramsTuple?: []; params?: {} }
+    'export.transactions': { paramsTuple?: []; params?: {} }
     'changelog': { paramsTuple?: []; params?: {} }
     'design': { paramsTuple?: []; params?: {} }
   }
