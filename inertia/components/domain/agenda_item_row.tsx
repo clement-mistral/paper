@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
 import {
   Banknote,
+  Cake,
   CalendarCheck,
   ChefHat,
   Landmark,
@@ -27,6 +28,7 @@ const icons = {
   investment_plan: PiggyBank,
   milestone: Landmark,
   income: Banknote,
+  date: Cake,
 } as const
 
 /**

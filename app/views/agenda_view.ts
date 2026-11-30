@@ -6,6 +6,7 @@ import MaintenanceService from '#domains/auto/services/maintenance_service'
 import EquipmentMaintenanceService from '#domains/maison/services/equipment_maintenance_service'
 import InvestmentCalendarService from '#domains/budget/services/investment_calendar_service'
 import RecurringIncomeService from '#domains/budget/services/recurring_income_service'
+import HouseholdDateService from '#domains/maison/services/household_date_service'
 import SubscriptionService from '#domains/maison/services/subscription_service'
 import MealPlanService from '#domains/menu/services/meal_plan_service'
 import ShoppingService from '#domains/lists/services/shopping_service'
@@ -13,6 +14,7 @@ import TaskService from '#domains/lists/services/task_service'
 import { fromIsoDate, toIsoDate, today } from '#support/dates'
 import { formatAmount, formatKm } from '#support/format'
 import type { DueMaintenance } from '#shared/types/auto'
+import { householdDateKindLabels } from '#shared/types/maison'
 import type { DueEquipmentMaintenance } from '#shared/types/maison'
 import type { AgendaItem, AgendaOverview, TodayOverview } from '#shared/types/agenda'
 import type { TaskRow } from '#shared/types/lists'
@@ -47,7 +49,8 @@ export default class AgendaView {
     private maintenances: MaintenanceService,
     private equipmentMaintenances: EquipmentMaintenanceService,
     private investments: InvestmentCalendarService,
-    private incomes: RecurringIncomeService
+    private incomes: RecurringIncomeService,
+    private householdDates: HouseholdDateService
   ) {}
 
   /**
@@ -67,6 +70,7 @@ export default class AgendaView {
       contributions,
       milestones,
       incomes,
+      dates,
     ] = await Promise.all([
       this.tasks.between(from, to),
       this.meals.between(from, to),
@@ -77,6 +81,7 @@ export default class AgendaView {
       this.investments.occurrences(from, to),
       this.investments.milestones(from, to),
       this.incomes.occurrences(start, end),
+      this.householdDates.occurrences(start, end),
     ])
 
     const items: AgendaItem[] = [
@@ -153,6 +158,18 @@ export default class AgendaView {
         date,
         time: null,
         href: `${urlFor('money')}#revenus`,
+        taskId: null,
+        done: false,
+      })),
+      ...dates.map(({ date, on }) => ({
+        key: `date:${date.id}:${on}`,
+        kind: 'date' as const,
+        domain: 'maison' as const,
+        title: date.years ? `${date.label} · ${date.years} ans` : date.label,
+        detail: householdDateKindLabels[date.kind],
+        date: on,
+        time: null,
+        href: `${urlFor('household_dates.index')}#date-${date.id}`,
         taskId: null,
         done: false,
       })),

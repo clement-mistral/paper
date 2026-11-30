@@ -2,6 +2,7 @@ import { Link } from '@adonisjs/inertia/react'
 import { router } from '@inertiajs/react'
 import {
   Banknote,
+  Cake,
   CalendarCheck,
   Check,
   ChefHat,
@@ -28,6 +29,7 @@ const icons = {
   investment_plan: PiggyBank,
   milestone: Landmark,
   income: Banknote,
+  date: Cake,
 } as const
 
 /** Literal classes, for Tailwind to see them. */

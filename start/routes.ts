@@ -212,6 +212,15 @@ router
     router.get('fiches/documents', [controllers.Documents, 'index']).as('documents.index')
     router
       .group(() => {
+        router.get('/', [controllers.HouseholdDates, 'index']).as('household_dates.index')
+        router.post('/', [controllers.HouseholdDates, 'store']).as('household_dates.store')
+        router.put(':id', [controllers.HouseholdDates, 'update']).as('household_dates.update')
+        router.delete(':id', [controllers.HouseholdDates, 'destroy']).as('household_dates.destroy')
+      })
+      .prefix('fiches/dates')
+      .where('id', router.matchers.number())
+    router
+      .group(() => {
         router.post('/', [controllers.Documents, 'store']).as('documents.store')
         router.patch(':id', [controllers.Documents, 'update']).as('documents.update')
         router.delete(':id', [controllers.Documents, 'destroy']).as('documents.destroy')

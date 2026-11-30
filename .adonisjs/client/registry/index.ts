@@ -536,6 +536,30 @@ const routes = {
     tokens: [[0,"fiches"],[0,"documents"]],
     types: placeholder as Registry['documents.index']['types'],
   },
+  'household_dates.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/fiches/dates',
+    tokens: [[0,"fiches"],[0,"dates"]],
+    types: placeholder as Registry['household_dates.index']['types'],
+  },
+  'household_dates.store': {
+    methods: ["POST"],
+    pattern: '/fiches/dates',
+    tokens: [[0,"fiches"],[0,"dates"]],
+    types: placeholder as Registry['household_dates.store']['types'],
+  },
+  'household_dates.update': {
+    methods: ["PUT"],
+    pattern: '/fiches/dates/:id',
+    tokens: [[0,"fiches"],[0,"dates"],[1,"id"]],
+    types: placeholder as Registry['household_dates.update']['types'],
+  },
+  'household_dates.destroy': {
+    methods: ["DELETE"],
+    pattern: '/fiches/dates/:id',
+    tokens: [[0,"fiches"],[0,"dates"],[1,"id"]],
+    types: placeholder as Registry['household_dates.destroy']['types'],
+  },
   'documents.store': {
     methods: ["POST"],
     pattern: '/documents',

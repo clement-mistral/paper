@@ -22,6 +22,7 @@ export const controllers = {
   Fiches: () => import('#controllers/fiches_controller'),
   Homes: () => import('#controllers/homes_controller'),
   Household: () => import('#controllers/household_controller'),
+  HouseholdDates: () => import('#controllers/household_dates_controller'),
   Ingredients: () => import('#controllers/ingredients_controller'),
   Invitations: () => import('#controllers/invitations_controller'),
   Lists: () => import('#controllers/lists_controller'),

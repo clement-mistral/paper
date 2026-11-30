@@ -15,6 +15,7 @@ export type AgendaItem = {
     | 'investment_plan'
     | 'milestone'
     | 'income'
+    | 'date'
   domain: Domain
   title: string
   detail: string | null

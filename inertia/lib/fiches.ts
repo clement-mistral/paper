@@ -1,4 +1,5 @@
 import {
+  Cake,
   Car,
   ChartLine,
   ChefHat,
@@ -27,6 +28,7 @@ export const FICHE_TYPES = [
   'abonnements',
   'contrats',
   'factures',
+  'dates',
   'recettes',
   'ingredients',
 ] as const
@@ -93,6 +95,13 @@ export const ficheMeta: Record<
     icon: ReceiptText,
     description: 'Factures à payer et payées.',
   },
+  dates: {
+    label: 'Dates',
+    singular: 'Date',
+    domain: 'maison',
+    icon: Cake,
+    description: 'Anniversaires, fêtes et dates à ne pas oublier, rappelés chaque année.',
+  },
   recettes: {
     label: 'Recettes',
     singular: 'Recette',
@@ -128,6 +137,8 @@ export function ficheHref(type: FicheType): string {
       return urlFor('contracts.index')
     case 'factures':
       return urlFor('bills.index')
+    case 'dates':
+      return urlFor('household_dates.index')
     case 'recettes':
       return urlFor('recipes.index')
     case 'ingredients':

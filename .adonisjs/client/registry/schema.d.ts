@@ -1152,6 +1152,58 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['index']>>>
     }
   }
+  'household_dates.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/fiches/dates'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['index']>>>
+    }
+  }
+  'household_dates.store': {
+    methods: ["POST"]
+    pattern: '/fiches/dates'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/maison/validators/household_date').householdDateValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/maison/validators/household_date').householdDateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'household_dates.update': {
+    methods: ["PUT"]
+    pattern: '/fiches/dates/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/maison/validators/household_date').householdDateValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/maison/validators/household_date').householdDateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'household_dates.destroy': {
+    methods: ["DELETE"]
+    pattern: '/fiches/dates/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['destroy']>>>
+    }
+  }
   'documents.store': {
     methods: ["POST"]
     pattern: '/documents'

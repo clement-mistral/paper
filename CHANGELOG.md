@@ -27,6 +27,10 @@ Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
 - Le bilan du jour montre l'argent entré ce jour-là, comme un salaire
   enregistré tout seul : vous vérifiez le montant et le corrigez s'il a
   varié.
+- Dates du foyer (Fiches → Dates) : anniversaires, anniversaire de mariage,
+  fêtes… Elles reviennent chaque année, dans l'Agenda, sur Aujourd'hui,
+  dans votre calendrier et dans les rappels (quelques jours avant, la
+  veille et le jour même). Avec l'année de naissance, Paper affiche l'âge.
 
 ### Modifié
 

@@ -537,6 +537,31 @@ export class HomeSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class HouseholdDateSchema extends BaseModel {
+  static $columns = ['createdAt', 'createdById', 'day', 'id', 'kind', 'label', 'month', 'notes', 'updatedAt', 'year'] as const
+  $columns = HouseholdDateSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdById: number | null
+  @column()
+  declare day: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare kind: string
+  @column()
+  declare label: string
+  @column()
+  declare month: number
+  @column()
+  declare notes: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare year: number | null
+}
+
 export class HouseholdInvitationSchema extends BaseModel {
   static $columns = ['acceptedAt', 'acceptedById', 'createdAt', 'createdById', 'expiresAt', 'id', 'tokenHash', 'updatedAt'] as const
   $columns = HouseholdInvitationSchema.$columns

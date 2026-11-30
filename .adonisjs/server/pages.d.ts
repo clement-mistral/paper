@@ -34,6 +34,7 @@ declare module '@adonisjs/inertia/types' {
     'fiches/contracts/form': ExtractProps<(typeof import('../../inertia/pages/fiches/contracts/form.tsx'))['default']>
     'fiches/contracts/index': ExtractProps<(typeof import('../../inertia/pages/fiches/contracts/index.tsx'))['default']>
     'fiches/contracts/show': ExtractProps<(typeof import('../../inertia/pages/fiches/contracts/show.tsx'))['default']>
+    'fiches/dates/index': ExtractProps<(typeof import('../../inertia/pages/fiches/dates/index.tsx'))['default']>
     'fiches/documents/index': ExtractProps<(typeof import('../../inertia/pages/fiches/documents/index.tsx'))['default']>
     'fiches/envelopes/form': ExtractProps<(typeof import('../../inertia/pages/fiches/envelopes/form.tsx'))['default']>
     'fiches/envelopes/index': ExtractProps<(typeof import('../../inertia/pages/fiches/envelopes/index.tsx'))['default']>

@@ -12,6 +12,7 @@ import EquipmentMaintenanceService from '#domains/maison/services/equipment_main
 import MaintenanceService from '#domains/auto/services/maintenance_service'
 import TaskService from '#domains/lists/services/task_service'
 import InvestmentCalendarService from '#domains/budget/services/investment_calendar_service'
+import HouseholdDateService from '#domains/maison/services/household_date_service'
 import { formatAmount, formatDate, formatKm } from '#support/format'
 import { fromIsoDate, now, toIsoDate } from '#support/dates'
 import type { DeadlineReminderSettings, PushMessage } from '#shared/types/notifications'
@@ -188,7 +189,8 @@ export default class DeadlineReminders {
     private equipmentMaintenances: EquipmentMaintenanceService,
     private maintenances: MaintenanceService,
     private tasks: TaskService,
-    private investments: InvestmentCalendarService
+    private investments: InvestmentCalendarService,
+    private householdDates: HouseholdDateService
   ) {}
 
   async settings(userId: number): Promise<DeadlineReminderSettings> {
@@ -224,6 +226,7 @@ export default class DeadlineReminders {
       tasks,
       contributions,
       milestones,
+      dates,
     ] = await Promise.all([
       this.bills.unpaid(),
       this.contracts.withNotice(),
@@ -233,6 +236,7 @@ export default class DeadlineReminders {
       this.tasks.between(toIsoDate(day), toIsoDate(day)),
       this.investments.occurrences(toIsoDate(day), toIsoDate(day)),
       this.investments.milestones(from, horizon),
+      this.householdDates.occurrences(day, fromIsoDate(horizon)),
     ])
 
     return [
@@ -283,6 +287,15 @@ export default class DeadlineReminders {
           href: urlFor('equipment_maintenances.completion', { id: maintenance.id }),
           canBeLate: true,
         })),
+      /** Each year is its own deadline: its key carries the day. */
+      ...dates.map(({ date, on }) => ({
+        key: `household_date:${date.id}:${on}`,
+        date: on,
+        title: date.years ? `${date.label} (${date.years} ans)` : date.label,
+        detail: null,
+        href: urlFor('household_dates.index'),
+        canBeLate: false,
+      })),
       ...milestones.map((milestone) => ({
         key: `milestone:${milestone.accountId}`,
         date: milestone.date,
