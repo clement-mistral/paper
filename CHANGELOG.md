@@ -52,6 +52,13 @@ Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
   où aller : à la pharmacie, ou chez le médecin si l'ordonnance n'a plus
   de boîte à donner ou se termine avant. Un rappel arrive avant d'en
   manquer. Vos médicaments ne sont visibles que par vous.
+- Soins (Fiches → Soins) : notez une consultation, des lunettes, le
+  dentiste, avec ce que la Sécu et la mutuelle doivent rembourser. La
+  dépense va dans Argent ; quand un remboursement arrive, « Reçu ? » le
+  note (au montant réellement versé) comme une entrée. Paper montre ce
+  qui est encore attendu, et signale ce qui tarde plus d'un mois.
+- Ctrl K range en Santé ce qui parle de santé : « rdv dentiste jeudi
+  9h30 », « appeler la mutuelle », « pharmacie 12 € ».
 
 ### Modifié
 

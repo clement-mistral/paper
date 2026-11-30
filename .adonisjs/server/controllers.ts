@@ -10,6 +10,7 @@ export const controllers = {
   Bills: () => import('#controllers/bills_controller'),
   CalendarFeeds: () => import('#controllers/calendar_feeds_controller'),
   Capture: () => import('#controllers/capture_controller'),
+  CareExpenses: () => import('#controllers/care_expenses_controller'),
   Changelog: () => import('#controllers/changelog_controller'),
   Chores: () => import('#controllers/chores_controller'),
   Circuits: () => import('#controllers/circuits_controller'),

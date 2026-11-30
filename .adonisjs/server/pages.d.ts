@@ -62,6 +62,7 @@ declare module '@adonisjs/inertia/types' {
     'fiches/recipes/import': ExtractProps<(typeof import('../../inertia/pages/fiches/recipes/import.tsx'))['default']>
     'fiches/recipes/index': ExtractProps<(typeof import('../../inertia/pages/fiches/recipes/index.tsx'))['default']>
     'fiches/recipes/show': ExtractProps<(typeof import('../../inertia/pages/fiches/recipes/show.tsx'))['default']>
+    'fiches/soins/index': ExtractProps<(typeof import('../../inertia/pages/fiches/soins/index.tsx'))['default']>
     'fiches/subscriptions/form': ExtractProps<(typeof import('../../inertia/pages/fiches/subscriptions/form.tsx'))['default']>
     'fiches/subscriptions/index': ExtractProps<(typeof import('../../inertia/pages/fiches/subscriptions/index.tsx'))['default']>
     'fiches/subscriptions/show': ExtractProps<(typeof import('../../inertia/pages/fiches/subscriptions/show.tsx'))['default']>

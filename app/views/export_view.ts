@@ -33,6 +33,7 @@ const HOUSEHOLD_TABLES = [
   'bills',
   'subscriptions',
   'household_dates',
+  'care_expenses',
   'recipes',
   'recipe_ingredients',
   'ingredients',

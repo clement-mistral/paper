@@ -125,7 +125,7 @@ export default class TransactionService {
   async recordIncome(
     input: IncomeInput,
     trx: TransactionClientContract,
-    meta: { captureText?: string; sourceType?: string; sourceId?: number } = {}
+    meta: ExpenseMeta = {}
   ): Promise<Transaction> {
     const transaction = new Transaction().useTransaction(trx)
     transaction.merge({
@@ -136,7 +136,7 @@ export default class TransactionService {
       occurredOn: fromIsoDate(input.occurredOn),
       envelopeId: input.envelopeId ?? null,
       accountId: input.accountId,
-      domain: 'budget',
+      domain: meta.domain ?? 'budget',
       captureText: meta.captureText ?? null,
     })
     await transaction.save()
@@ -262,6 +262,28 @@ export default class TransactionService {
     }
     await transaction.save()
     return transaction
+  }
+
+  /**
+   * The fiche a transaction comes from was corrected: its label, amount
+   * (sign kept) and date follow; its envelope and account stay.
+   */
+  async correctFromSource(
+    sourceType: string,
+    sourceId: number,
+    input: { label: string; amountCents: number; occurredOn: string },
+    trx: TransactionClientContract
+  ) {
+    const rows = await Transaction.query({ client: trx }).where({ sourceType, sourceId })
+    for (const transaction of rows) {
+      const cents = Math.abs(input.amountCents)
+      transaction.merge({
+        label: input.label,
+        amountCents: transaction.amountCents < 0 ? -cents : cents,
+        occurredOn: fromIsoDate(input.occurredOn),
+      })
+      await transaction.save()
+    }
   }
 
   async deleteManual(id: number, trx: TransactionClientContract) {

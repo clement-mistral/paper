@@ -10,6 +10,7 @@ import {
   Pill,
   ReceiptText,
   Repeat,
+  Stethoscope,
   WalletCards,
   type LucideIcon,
 } from 'lucide-react'
@@ -33,6 +34,7 @@ export const FICHE_TYPES = [
   'recettes',
   'ingredients',
   'medicaments',
+  'soins',
 ] as const
 
 export type FicheType = (typeof FICHE_TYPES)[number]
@@ -125,6 +127,14 @@ export const ficheMeta: Record<
     icon: Pill,
     description: 'Stock suivi avec une habitude, pharmacie et ordonnance : rien qu’à vous.',
   },
+  soins: {
+    label: 'Soins',
+    singular: 'Soin',
+    domain: 'sante',
+    icon: Stethoscope,
+    description:
+      'Consultations, lunettes, dentiste : ce que la Sécu et la mutuelle doivent rembourser.',
+  },
 }
 
 /**
@@ -156,5 +166,7 @@ export function ficheHref(type: FicheType): string {
       return urlFor('homes.index')
     case 'medicaments':
       return urlFor('medications.index')
+    case 'soins':
+      return urlFor('care.index')
   }
 }

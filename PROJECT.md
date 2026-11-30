@@ -10,13 +10,13 @@
 **Paper** est un « Home OS » personnel, auto-hébergé (accès réseau local / Tailscale, PWA).
 Une **seule application** AdonisJS + Inertia + React qui regroupe :
 
-| Domaine    | Couvre                                                    | Couleur              |
-| ---------- | --------------------------------------------------------- | -------------------- |
-| **Budget** | patrimoine, comptes, placements, enveloppes, transactions | vert `#059669`       |
-| **Maison** | factures, abonnements, équipements, tableau électrique    | violet `#7C5CE0`     |
-| **Auto**   | véhicules, pleins, entretiens, échéances, coût au km      | bleu `#2F7FE0`       |
-| **Menu**   | planning repas, recettes, frigo / placards, courses       | corail `#E8604A`     |
-| **Santé**  | médicaments (stock, pharmacie, ordonnance), privés        | vert d'eau `#0D9488` |
+| Domaine    | Couvre                                                     | Couleur              |
+| ---------- | ---------------------------------------------------------- | -------------------- |
+| **Budget** | patrimoine, comptes, placements, enveloppes, transactions  | vert `#059669`       |
+| **Maison** | factures, abonnements, équipements, tableau électrique     | violet `#7C5CE0`     |
+| **Auto**   | véhicules, pleins, entretiens, échéances, coût au km       | bleu `#2F7FE0`       |
+| **Menu**   | planning repas, recettes, frigo / placards, courses        | corail `#E8604A`     |
+| **Santé**  | médicaments (privés), soins et remboursements, rendez-vous | vert d'eau `#0D9488` |
 
 ### Principe clé : organisation par **dimension**, pas par app
 
@@ -359,7 +359,8 @@ pnpm typecheck && pnpm lint
 18. **Rayons des courses** (Listes → Courses) : chaque article est rangé dans un rayon (`SHOPPING_AISLES` : fruits et légumes, boulangerie, boucherie-poissonnerie, crèmerie, épicerie salée, épicerie sucrée, boissons, surgelés, hygiène, entretien, autres), deviné par un dictionnaire de mots et d'expressions sans IA (`app/domains/lists/aisles.ts`, expressions d'abord : « papier toilette » → hygiène), corrigé une fois pour toutes par libellé (`shopping_aisles`, clé normalisée au singulier sans accents). La liste est groupée par rayon dans l'ordre du magasin du foyer (`shopping_aisle_order`, réglable par « Ranger les rayons » : rayon de chaque article et flèches pour monter/descendre un rayon) ; les articles cochés passent dans « Dans le panier ».
 19. **Vos données** (Profil → « Vos données », `app/views/export_view.ts`) : téléchargement de tout ce que le foyer partage en JSON (`/profil/export/paper.json`, format `paper-export` v1 : tables en snake_case, liste blanche `HOUSEHOLD_TABLES`, plus les projets visibles de la personne, ses habitudes et ses bilans, les documents hors projets privés des autres ; les autres membres n'y figurent que par leur nom) et des transactions en CSV pour un tableur (`/profil/export/transactions.csv` : `;`, virgule décimale, BOM UTF-8). Exclus : mots de passe, jetons (session, calendrier, invitations), abonnements push, projets et bilans privés des autres, caches (actualités, cours, brouillons d'import, journaux).
 20. **Médicaments** (domaine Santé, Fiches → Médicaments, `app/domains/sante/`) : privés à chaque personne (`medications.user_id`). Un médicament peut être lié à une habitude (créée « Prendre <nom> » à l'ajout) : cocher l'habitude (Aujourd'hui ou bilan, `RoutineService.toggleHabit`) retire `units_per_day` du stock dans la même transaction, la décocher les rend. `standing()` donne les jours restants, la date où le stock est épuisé, l'état (`ok` / `soon` dans les `alert_days` ou ordonnance qui finit / `out`) et où aller : pharmacie, ou médecin quand l'ordonnance n'a plus de boîte (`renewals_left` 0) ou finit avant le stock. « J'ai acheté une boîte » ajoute `box_size` et décompte un renouvellement ; « Nouvelle ordonnance » remet renouvellements et date. Affichés sur les pastilles d'habitude, dans une carte « Médicaments » d'Aujourd'hui (seulement s'il faut agir), et rappelés à la personne seule (`DeadlineReminders.personal`). Exportés avec ses données.
-21. Plus tard : documents (un lien Proton Drive suffit), wattmètre par circuit.
+21. **Soins** (domaine Santé, Fiches → Soins, table `care_expenses`, partagée par le foyer) : un soin payé (libellé, date, montant, « pour » en texte libre) et ce que la Sécu et la mutuelle doivent rembourser (`secu_cents` / `mutuelle_cents`, jamais plus que le montant payé). La dépense va dans Budget (domaine `sante`, source `care_expense`, enveloppe qui correspond à « santé », compte par défaut), sauf si on décoche ; chaque remboursement reçu (montant corrigeable) devient une entrée (`care_refund_secu` / `care_refund_mutuelle`), annulable. Corriger un soin corrige sa dépense (`TransactionService.correctFromSource`), un remboursement déjà reçu garde son montant ; le retirer retire ses transactions. Au-delà de 30 jours, un remboursement attendu passe en orange. La saisie universelle range en Santé les tâches et les dépenses aux mots de santé (`app/capture/health_words.ts` : médecin, dentiste, pharmacie, mutuelle…).
+22. Plus tard : documents (un lien Proton Drive suffit), wattmètre par circuit.
 
 ---
 

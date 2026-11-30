@@ -638,6 +638,42 @@ const routes = {
     tokens: [[0,"fiches"],[0,"medicaments"],[1,"id"]],
     types: placeholder as Registry['medications.destroy']['types'],
   },
+  'care.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/fiches/soins',
+    tokens: [[0,"fiches"],[0,"soins"]],
+    types: placeholder as Registry['care.index']['types'],
+  },
+  'care.store': {
+    methods: ["POST"],
+    pattern: '/fiches/soins',
+    tokens: [[0,"fiches"],[0,"soins"]],
+    types: placeholder as Registry['care.store']['types'],
+  },
+  'care.update': {
+    methods: ["PUT"],
+    pattern: '/fiches/soins/:id',
+    tokens: [[0,"fiches"],[0,"soins"],[1,"id"]],
+    types: placeholder as Registry['care.update']['types'],
+  },
+  'care.destroy': {
+    methods: ["DELETE"],
+    pattern: '/fiches/soins/:id',
+    tokens: [[0,"fiches"],[0,"soins"],[1,"id"]],
+    types: placeholder as Registry['care.destroy']['types'],
+  },
+  'care.receive': {
+    methods: ["POST"],
+    pattern: '/fiches/soins/:id/remboursement',
+    tokens: [[0,"fiches"],[0,"soins"],[1,"id"],[0,"remboursement"]],
+    types: placeholder as Registry['care.receive']['types'],
+  },
+  'care.unreceive': {
+    methods: ["DELETE"],
+    pattern: '/fiches/soins/:id/remboursement/:payer',
+    tokens: [[0,"fiches"],[0,"soins"],[1,"id"],[0,"remboursement"],[1,"payer"]],
+    types: placeholder as Registry['care.unreceive']['types'],
+  },
   'documents.store': {
     methods: ["POST"],
     pattern: '/documents',

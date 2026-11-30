@@ -109,6 +109,12 @@ export type ScannedRoutes = {
     'medications.restock': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'medications.prescription': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'medications.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'care.index': { paramsTuple?: []; params?: {} }
+    'care.store': { paramsTuple?: []; params?: {} }
+    'care.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'care.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'care.receive': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'care.unreceive': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'payer': ParamValue} }
     'documents.store': { paramsTuple?: []; params?: {} }
     'documents.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'documents.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -294,6 +300,7 @@ export type ScannedRoutes = {
     'documents.index': { paramsTuple?: []; params?: {} }
     'household_dates.index': { paramsTuple?: []; params?: {} }
     'medications.index': { paramsTuple?: []; params?: {} }
+    'care.index': { paramsTuple?: []; params?: {} }
     'accounts.index': { paramsTuple?: []; params?: {} }
     'accounts.create': { paramsTuple?: []; params?: {} }
     'accounts.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -391,6 +398,7 @@ export type ScannedRoutes = {
     'documents.index': { paramsTuple?: []; params?: {} }
     'household_dates.index': { paramsTuple?: []; params?: {} }
     'medications.index': { paramsTuple?: []; params?: {} }
+    'care.index': { paramsTuple?: []; params?: {} }
     'accounts.index': { paramsTuple?: []; params?: {} }
     'accounts.create': { paramsTuple?: []; params?: {} }
     'accounts.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -494,6 +502,8 @@ export type ScannedRoutes = {
     'household_dates.store': { paramsTuple?: []; params?: {} }
     'medications.store': { paramsTuple?: []; params?: {} }
     'medications.restock': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'care.store': { paramsTuple?: []; params?: {} }
+    'care.receive': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'documents.store': { paramsTuple?: []; params?: {} }
     'accounts.store': { paramsTuple?: []; params?: {} }
     'bank_imports.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -547,6 +557,7 @@ export type ScannedRoutes = {
     'household_dates.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'medications.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'medications.prescription': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'care.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'accounts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'portfolios.holdings.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'envelopes.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -589,6 +600,8 @@ export type ScannedRoutes = {
     'meals.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'household_dates.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'medications.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'care.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'care.unreceive': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'payer': ParamValue} }
     'documents.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'accounts.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'bank_imports.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'importId': ParamValue} }

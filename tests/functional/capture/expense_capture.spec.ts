@@ -90,6 +90,24 @@ test.group('Capture | expense', (group) => {
     assert.equal(transaction.captureText, 'resto 32 €')
   })
 
+  test('files a health expense under Santé', async ({ assert }) => {
+    const { capture } = await setup()
+
+    const preview = await capture.preview({ text: 'pharmacie 12,40 €' })
+    assert.equal(preview.status, 'ready')
+    await capture.commit({ text: 'pharmacie 12,40 €' })
+    await capture.commit({ text: 'resto 20 €' })
+
+    const rows = await Transaction.query().orderBy('id')
+    assert.deepEqual(
+      rows.map((row) => [row.label, row.domain]),
+      [
+        ['Pharmacie', 'sante'],
+        ['Resto', 'budget'],
+      ]
+    )
+  })
+
   test('applies corrections from the preview', async ({ assert }) => {
     const { capture, courses } = await setup()
 

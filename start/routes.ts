@@ -250,6 +250,19 @@ router
       .where('id', router.matchers.number())
     router
       .group(() => {
+        router.get('/', [controllers.CareExpenses, 'index']).as('care.index')
+        router.post('/', [controllers.CareExpenses, 'store']).as('care.store')
+        router.put(':id', [controllers.CareExpenses, 'update']).as('care.update')
+        router.delete(':id', [controllers.CareExpenses, 'destroy']).as('care.destroy')
+        router.post(':id/remboursement', [controllers.CareExpenses, 'receive']).as('care.receive')
+        router
+          .delete(':id/remboursement/:payer', [controllers.CareExpenses, 'unreceive'])
+          .as('care.unreceive')
+      })
+      .prefix('fiches/soins')
+      .where('id', router.matchers.number())
+    router
+      .group(() => {
         router.post('/', [controllers.Documents, 'store']).as('documents.store')
         router.patch(':id', [controllers.Documents, 'update']).as('documents.update')
         router.delete(':id', [controllers.Documents, 'destroy']).as('documents.destroy')

@@ -166,6 +166,37 @@ export class CaptureLogSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class CareExpenseSchema extends BaseModel {
+  static $columns = ['amountCents', 'createdAt', 'createdById', 'id', 'label', 'mutuelleCents', 'mutuelleReceivedOn', 'notes', 'occurredOn', 'patient', 'secuCents', 'secuReceivedOn', 'updatedAt'] as const
+  $columns = CareExpenseSchema.$columns
+  @column()
+  declare amountCents: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdById: number | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare label: string
+  @column()
+  declare mutuelleCents: number | null
+  @column.date()
+  declare mutuelleReceivedOn: DateTime | null
+  @column()
+  declare notes: string | null
+  @column.date()
+  declare occurredOn: DateTime
+  @column()
+  declare patient: string | null
+  @column()
+  declare secuCents: number | null
+  @column.date()
+  declare secuReceivedOn: DateTime | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class ClaimSchema extends BaseModel {
   static $columns = ['claimNumber', 'compensatedOn', 'compensationCents', 'contractId', 'createdAt', 'damageCents', 'declaredOn', 'deductibleCents', 'homeId', 'id', 'notes', 'occurredOn', 'status', 'title', 'updatedAt'] as const
   $columns = ClaimSchema.$columns

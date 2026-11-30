@@ -1373,6 +1373,84 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['destroy']>>>
     }
   }
+  'care.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/fiches/soins'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['index']>>>
+    }
+  }
+  'care.store': {
+    methods: ["POST"]
+    pattern: '/fiches/soins'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/sante/validators/care_expense').careExpenseValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/sante/validators/care_expense').careExpenseValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'care.update': {
+    methods: ["PUT"]
+    pattern: '/fiches/soins/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/sante/validators/care_expense').careExpenseValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/sante/validators/care_expense').careExpenseValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'care.destroy': {
+    methods: ["DELETE"]
+    pattern: '/fiches/soins/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['destroy']>>>
+    }
+  }
+  'care.receive': {
+    methods: ["POST"]
+    pattern: '/fiches/soins/:id/remboursement'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/sante/validators/care_expense').careRefundValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/sante/validators/care_expense').careRefundValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['receive']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['receive']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['receive']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'care.unreceive': {
+    methods: ["DELETE"]
+    pattern: '/fiches/soins/:id/remboursement/:payer'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; payer: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['unreceive']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['unreceive']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['unreceive']>>>
+    }
+  }
   'documents.store': {
     methods: ["POST"]
     pattern: '/documents'
