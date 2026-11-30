@@ -188,6 +188,18 @@ const routes = {
     tokens: [[0,"listes"],[0,"courses"]],
     types: placeholder as Registry['shopping.clear']['types'],
   },
+  'shopping.aisle': {
+    methods: ["PATCH"],
+    pattern: '/listes/courses/:id/rayon',
+    tokens: [[0,"listes"],[0,"courses"],[1,"id"],[0,"rayon"]],
+    types: placeholder as Registry['shopping.aisle']['types'],
+  },
+  'shopping.aisles.order': {
+    methods: ["PUT"],
+    pattern: '/listes/courses/rayons',
+    tokens: [[0,"listes"],[0,"courses"],[0,"rayons"]],
+    types: placeholder as Registry['shopping.aisles.order']['types'],
+  },
   'shopping.prepare': {
     methods: ["GET","HEAD"],
     pattern: '/listes/courses/preparer',

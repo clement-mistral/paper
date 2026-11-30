@@ -85,6 +85,8 @@ router
         router.patch(':id/cocher', [controllers.Lists, 'toggle']).as('shopping.toggle')
         router.delete(':id', [controllers.Lists, 'destroy']).as('shopping.destroy')
         router.delete('/', [controllers.Lists, 'clearChecked']).as('shopping.clear')
+        router.patch(':id/rayon', [controllers.Lists, 'aisle']).as('shopping.aisle')
+        router.put('rayons', [controllers.Lists, 'aisleOrder']).as('shopping.aisles.order')
         router.get('preparer', [controllers.UsualShopping, 'prepare']).as('shopping.prepare')
         router
           .post('preparer', [controllers.UsualShopping, 'addPicked'])

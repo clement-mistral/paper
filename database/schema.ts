@@ -1224,6 +1224,36 @@ export class SavingsGoalSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class ShoppingAisleOrderSchema extends BaseModel {
+  static $columns = ['aisle', 'createdAt', 'id', 'position', 'updatedAt'] as const
+  $columns = ShoppingAisleOrderSchema.$columns
+  @column()
+  declare aisle: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare position: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class ShoppingAisleSchema extends BaseModel {
+  static $columns = ['aisle', 'createdAt', 'id', 'labelKey', 'updatedAt'] as const
+  $columns = ShoppingAisleSchema.$columns
+  @column()
+  declare aisle: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare labelKey: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class ShoppingItemSchema extends BaseModel {
   static $columns = ['addedById', 'checkedAt', 'checkedById', 'createdAt', 'id', 'ingredientId', 'label', 'quantity', 'reason', 'reasonDomain', 'sourceId', 'sourceType', 'unit', 'updatedAt'] as const
   $columns = ShoppingItemSchema.$columns

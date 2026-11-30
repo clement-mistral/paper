@@ -1,8 +1,44 @@
 import type { Domain } from './domain.js'
 
+/**
+ * The aisles of a shop, in their usual order (each household can reorder
+ * them to its own shop).
+ */
+export const SHOPPING_AISLES = [
+  'fruits_legumes',
+  'boulangerie',
+  'boucherie',
+  'cremerie',
+  'epicerie_salee',
+  'epicerie_sucree',
+  'boissons',
+  'surgeles',
+  'hygiene',
+  'entretien',
+  'autre',
+] as const
+
+export type ShoppingAisle = (typeof SHOPPING_AISLES)[number]
+
+export const shoppingAisleLabels: Record<ShoppingAisle, string> = {
+  fruits_legumes: 'Fruits et légumes',
+  boulangerie: 'Boulangerie',
+  boucherie: 'Boucherie, poissonnerie',
+  cremerie: 'Crèmerie, œufs',
+  epicerie_salee: 'Épicerie salée',
+  epicerie_sucree: 'Épicerie sucrée',
+  boissons: 'Boissons',
+  surgeles: 'Surgelés',
+  hygiene: 'Hygiène',
+  entretien: 'Entretien',
+  autre: 'Autres',
+}
+
 export type ShoppingItemRow = {
   id: number
   label: string
+  /** Remembered for this label, else guessed from its words. */
+  aisle: ShoppingAisle
   quantity: number | null
   unit: string | null
   reasonDomain: Domain | null

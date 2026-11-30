@@ -5,7 +5,12 @@ import ShoppingService from '#domains/lists/services/shopping_service'
 import TaskService from '#domains/lists/services/task_service'
 import UsualShoppingService from '#domains/lists/services/usual_shopping_service'
 import PantryService from '#domains/menu/services/pantry_service'
-import { shoppingCheckValidator, shoppingItemValidator } from '#domains/lists/validators/shopping'
+import {
+  shoppingAisleOrderValidator,
+  shoppingAisleValidator,
+  shoppingCheckValidator,
+  shoppingItemValidator,
+} from '#domains/lists/validators/shopping'
 
 @inject()
 export default class ListsController {
@@ -17,14 +22,15 @@ export default class ListsController {
   ) {}
 
   async index({ inertia }: HttpContext) {
-    const [shopping, tasks, pantry, usual] = await Promise.all([
+    const [shopping, tasks, pantry, usual, aisleOrder] = await Promise.all([
       this.shopping.list(),
       this.tasks.list(),
       this.pantry.list(),
       this.usual.list(),
+      this.shopping.aisleOrder(),
     ])
     /** `usual`: to show which items of the list are saved as usual (★). */
-    return inertia.render('lists', { shopping, tasks, pantry, usual })
+    return inertia.render('lists', { shopping, tasks, pantry, usual, aisleOrder })
   }
 
   async store({ request, response }: HttpContext) {
@@ -42,6 +48,20 @@ export default class ListsController {
 
   async destroy({ params, response }: HttpContext) {
     await this.shopping.remove(Number(params.id))
+    return response.redirect().back()
+  }
+
+  /** Files an item (and its label from now on) in an aisle. */
+  async aisle({ params, request, response }: HttpContext) {
+    const { aisle } = await request.validateUsing(shoppingAisleValidator)
+    await this.shopping.setAisle(Number(params.id), aisle)
+    return response.redirect().back()
+  }
+
+  /** The aisles in the order of the household's shop. */
+  async aisleOrder({ request, response }: HttpContext) {
+    const { order } = await request.validateUsing(shoppingAisleOrderValidator)
+    await this.shopping.setAisleOrder(order)
     return response.redirect().back()
   }
 

@@ -4,7 +4,8 @@ import emitter from '@adonisjs/core/services/emitter'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import ShoppingItem from '#domains/lists/models/shopping_item'
 import type { Domain } from '#shared/types/domain'
-import type { ShoppingItemRow } from '#shared/types/lists'
+import { SHOPPING_AISLES, type ShoppingAisle, type ShoppingItemRow } from '#shared/types/lists'
+import { aisleKey, guessAisle } from '#domains/lists/aisles'
 import { currentUserId } from '#support/actor'
 
 export type ShoppingItemInput = {
@@ -33,9 +34,11 @@ export default class ShoppingService {
       )
       .orderByRaw('checked_at is not null')
       .orderBy('created_at')
+    const remembered = await this.rememberedAisles(items.map((item) => item.label))
     return items.map((item) => ({
       id: item.id,
       label: item.label,
+      aisle: remembered.get(aisleKey(item.label)) ?? guessAisle(item.label),
       quantity: item.quantity,
       unit: item.unit,
       reasonDomain: item.reasonDomain,
@@ -43,6 +46,55 @@ export default class ShoppingService {
       checked: item.checkedAt !== null,
       checkedById: item.checkedAt === null ? null : item.checkedById,
     }))
+  }
+
+  /**
+   * Files an item in an aisle, and every item with the same label from
+   * now on (by its normalized key).
+   */
+  async setAisle(id: number, aisle: ShoppingAisle) {
+    const item = await ShoppingItem.findOrFail(id)
+    await db.rawQuery(
+      `insert into shopping_aisles (label_key, aisle, created_at, updated_at)
+       values (?, ?, now(), now())
+       on conflict (label_key) do update set aisle = excluded.aisle, updated_at = now()`,
+      [aisleKey(item.label), aisle]
+    )
+  }
+
+  /** The aisles in the order of the household's shop (the usual one by default). */
+  async aisleOrder(): Promise<ShoppingAisle[]> {
+    const rows = await db.from('shopping_aisle_order').orderBy('position').select('aisle')
+    const known = rows
+      .map((row) => row.aisle as ShoppingAisle)
+      .filter((aisle) => SHOPPING_AISLES.includes(aisle))
+    /** Aisles added since the order was saved go where they usually are. */
+    return [...known, ...SHOPPING_AISLES.filter((aisle) => !known.includes(aisle))]
+  }
+
+  async setAisleOrder(order: ShoppingAisle[]) {
+    const complete = [...new Set(order)].filter((aisle) => SHOPPING_AISLES.includes(aisle))
+    await db.transaction(async (trx) => {
+      await trx.from('shopping_aisle_order').delete()
+      await trx.table('shopping_aisle_order').multiInsert(
+        complete.map((aisle, position) => ({
+          aisle,
+          position,
+          created_at: new Date(),
+          updated_at: new Date(),
+        }))
+      )
+    })
+  }
+
+  private async rememberedAisles(labels: string[]): Promise<Map<string, ShoppingAisle>> {
+    const keys = [...new Set(labels.map(aisleKey))]
+    if (keys.length === 0) return new Map()
+    const rows = await db
+      .from('shopping_aisles')
+      .whereIn('label_key', keys)
+      .select('label_key', 'aisle')
+    return new Map(rows.map((row) => [row.label_key as string, row.aisle as ShoppingAisle]))
   }
 
   async pendingCount(): Promise<number> {

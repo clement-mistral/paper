@@ -54,6 +54,10 @@ export interface ApiDefinition {
     toggle: typeof routes['shopping.toggle']
     destroy: typeof routes['shopping.destroy']
     clear: typeof routes['shopping.clear']
+    aisle: typeof routes['shopping.aisle']
+    aisles: {
+      order: typeof routes['shopping.aisles.order']
+    }
     prepare: typeof routes['shopping.prepare'] & {
       store: typeof routes['shopping.prepare.store']
     }

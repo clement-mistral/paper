@@ -34,6 +34,8 @@ export type ScannedRoutes = {
     'shopping.toggle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'shopping.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'shopping.clear': { paramsTuple?: []; params?: {} }
+    'shopping.aisle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'shopping.aisles.order': { paramsTuple?: []; params?: {} }
     'shopping.prepare': { paramsTuple?: []; params?: {} }
     'shopping.prepare.store': { paramsTuple?: []; params?: {} }
     'usual_shopping.store': { paramsTuple?: []; params?: {} }
@@ -518,6 +520,7 @@ export type ScannedRoutes = {
     'recurring_incomes.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'savings_goals.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'money.transactions.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'shopping.aisles.order': { paramsTuple?: []; params?: {} }
     'tasks.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'newspapers.sources.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'newspapers.settings': { paramsTuple?: []; params?: {} }
@@ -598,6 +601,7 @@ export type ScannedRoutes = {
   }
   PATCH: {
     'shopping.toggle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'shopping.aisle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'pantry.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.toggle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.items.toggle': { paramsTuple: [ParamValue]; params: {'itemId': ParamValue} }

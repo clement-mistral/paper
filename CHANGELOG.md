@@ -35,6 +35,11 @@ Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
   2 000 € pour juillet ». Notez ce que vous mettez de côté (ou reprenez) ;
   Paper montre où vous en êtes et combien mettre chaque mois pour y
   arriver à temps, objectif par objectif et en tout.
+- La liste de courses se range par rayon, dans l'ordre de votre magasin :
+  Paper devine le rayon (le lait en crèmerie, le papier toilette en
+  hygiène…), vous corrigez une fois et il s'en souvient ; « Ranger les
+  rayons » change le rayon d'un article et l'ordre des rayons. Ce qui est
+  coché passe dans « Dans le panier ».
 
 ### Modifié
 

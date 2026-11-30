@@ -398,6 +398,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['clearChecked']>>>
     }
   }
+  'shopping.aisle': {
+    methods: ["PATCH"]
+    pattern: '/listes/courses/:id/rayon'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/lists/validators/shopping').shoppingAisleValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/lists/validators/shopping').shoppingAisleValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['aisle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['aisle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['aisle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'shopping.aisles.order': {
+    methods: ["PUT"]
+    pattern: '/listes/courses/rayons'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/lists/validators/shopping').shoppingAisleOrderValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/lists/validators/shopping').shoppingAisleOrderValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['aisleOrder']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['aisleOrder']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['aisleOrder']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'shopping.prepare': {
     methods: ["GET","HEAD"]
     pattern: '/listes/courses/preparer'
