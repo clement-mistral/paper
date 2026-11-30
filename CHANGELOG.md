@@ -14,7 +14,7 @@ absente de ce fichier.
 
 Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
 
-## [Non publié]
+## 4.0.0
 
 ### Ajouté
 
