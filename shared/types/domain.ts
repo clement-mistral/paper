@@ -1,8 +1,8 @@
 /**
- * The four domains of Paper. Every item shown in a cross-domain view
+ * The five domains of Paper. Every item shown in a cross-domain view
  * (Aujourd'hui, Agenda, Argent…) carries one of them.
  */
-export const DOMAINS = ['budget', 'maison', 'auto', 'menu'] as const
+export const DOMAINS = ['budget', 'maison', 'auto', 'menu', 'sante'] as const
 
 export type Domain = (typeof DOMAINS)[number]
 

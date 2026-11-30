@@ -4,6 +4,7 @@ import { normalize } from '#capture/normalizer'
 import { formatAmount, formatDate } from '#support/format'
 import { fromIsoDate } from '#support/dates'
 import type { Domain } from '#shared/types/domain'
+import { householdDateKindLabels, type HouseholdDateKind } from '#shared/types/maison'
 import { attachables } from '#domains/documents/attachables'
 import { isProton } from '#domains/documents/services/document_service'
 import { documentKindLabels, type AttachableType, type DocumentKind } from '#shared/types/documents'
@@ -55,6 +56,21 @@ const fixed = (domain: Domain | null) => (): Domain | null => domain
 const KIND_TEXT = `case kind ${Object.entries(documentKindLabels)
   .map(([kind, label]) => `when '${kind}' then '${label}'`)
   .join(' ')} end`
+
+const MONTH_NAMES = [
+  'janvier',
+  'février',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'août',
+  'septembre',
+  'octobre',
+  'novembre',
+  'décembre',
+]
 
 const SOURCES: Source[] = [
   {
@@ -180,6 +196,20 @@ const SOURCES: Source[] = [
     title: (row) => String(row.label),
     detail: (row) => str(row.number),
     href: (row) => urlFor('meters.show', { id: row.id }),
+    domain: fixed('maison'),
+  },
+  {
+    group: 'Dates',
+    table: 'household_dates',
+    text: 'label',
+    columns: ['label', 'kind', 'month', 'day'],
+    title: (row) => String(row.label),
+    detail: (row) =>
+      joined(
+        householdDateKindLabels[row.kind as HouseholdDateKind],
+        `le ${Number(row.day)} ${MONTH_NAMES[Number(row.month) - 1]}`
+      ),
+    href: (row) => `${urlFor('household_dates.index')}#date-${row.id}`,
     domain: fixed('maison'),
   },
   {

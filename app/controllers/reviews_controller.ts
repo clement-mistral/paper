@@ -12,6 +12,7 @@ import {
 } from '#domains/routine/validators/review'
 import { today, toIsoDate } from '#support/dates'
 import type { Mood } from '#shared/types/routine'
+import BudgetOptionsView from '#views/budget_options_view'
 
 /**
  * The daily review (« bilan du jour »). Every action redirects back to the
@@ -22,7 +23,8 @@ export default class ReviewsController {
   constructor(
     private routine: RoutineService,
     private capture: CaptureService,
-    private tasks: TaskService
+    private tasks: TaskService,
+    private budget: BudgetOptionsView
   ) {}
 
   /**
@@ -38,12 +40,13 @@ export default class ReviewsController {
   async show({ inertia, params, auth }: HttpContext) {
     const day = String(params.day)
     const userId = auth.getUserOrFail().id
-    const [review, streak, habits] = await Promise.all([
+    const [review, streak, habits, options] = await Promise.all([
       this.routine.review(userId, day),
       this.routine.streak(userId),
       this.routine.habits(userId),
+      this.budget.options(),
     ])
-    return inertia.render('review', { review, streak, habits })
+    return inertia.render('review', { review, streak, habits, options })
   }
 
   /**

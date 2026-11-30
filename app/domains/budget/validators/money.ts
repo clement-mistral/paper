@@ -37,6 +37,39 @@ export const transactionFiltersValidator = vine.create({
   page: vine.number().withoutDecimals().min(1).max(10_000).optional(),
 })
 
+/**
+ * A transaction corrected from « Argent » or the review; what its origin
+ * allows is checked by TransactionService.update.
+ */
+export const transactionUpdateValidator = vine.create({
+  label: vine.string().trim().minLength(1).maxLength(160),
+  amount: euros(),
+  occurredOn: vine.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  envelopeId: vine
+    .number()
+    .withoutDecimals()
+    .exists({ table: 'envelopes', column: 'id' })
+    .nullable(),
+  accountId: accountId().nullable(),
+})
+
+/** A savings goal: what for, how much, by which month (or none). */
+export const savingsGoalValidator = vine.create({
+  label: vine.string().trim().minLength(1).maxLength(120),
+  target: euros(),
+  targetMonth: vine
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .nullable()
+    .optional(),
+})
+
+/** Money set aside for a goal, or taken back (`withdraw`). */
+export const savingsEntryValidator = vine.create({
+  amount: euros(),
+  withdraw: vine.boolean().optional(),
+})
+
 /** A recurring income: an amount on a day of each month. */
 export const recurringIncomeValidator = vine.create({
   label: vine.string().trim().minLength(1).maxLength(120),

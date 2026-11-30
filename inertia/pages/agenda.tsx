@@ -28,6 +28,7 @@ const HERO_DOTS: Record<Domain, string> = {
   maison: '#c4b5fd',
   auto: '#7dd3fc',
   menu: '#fdba74',
+  sante: '#5eead4',
 }
 
 /** On today's tile, white: the domain colours themselves. */
@@ -36,6 +37,7 @@ const TODAY_DOTS: Record<Domain, string> = {
   maison: '#7c5ce0',
   auto: '#2f7fe0',
   menu: '#e8604a',
+  sante: '#0d9488',
 }
 
 /** Literal classes, for Tailwind: an item as a chip in the month grid. */
@@ -44,6 +46,7 @@ const CHIPS: Record<Domain, string> = {
   maison: 'bg-maison-soft text-maison-ink',
   auto: 'bg-auto-soft text-auto-ink',
   menu: 'bg-menu-soft text-menu-ink',
+  sante: 'bg-sante-soft text-sante-ink',
 }
 
 const weekday = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' })

@@ -229,6 +229,71 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/recurring_incomes_controller').default['destroy']>>>
     }
   }
+  'savings_goals.store': {
+    methods: ["POST"]
+    pattern: '/argent/objectifs'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/budget/validators/money').savingsGoalValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/budget/validators/money').savingsGoalValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'savings_goals.update': {
+    methods: ["PUT"]
+    pattern: '/argent/objectifs/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/budget/validators/money').savingsGoalValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/budget/validators/money').savingsGoalValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'savings_goals.destroy': {
+    methods: ["DELETE"]
+    pattern: '/argent/objectifs/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['destroy']>>>
+    }
+  }
+  'savings_goals.entries.store': {
+    methods: ["POST"]
+    pattern: '/argent/objectifs/:id/versements'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/budget/validators/money').savingsEntryValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/budget/validators/money').savingsEntryValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['storeEntry']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['storeEntry']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['storeEntry']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'savings_goals.entries.destroy': {
+    methods: ["DELETE"]
+    pattern: '/argent/objectifs/:id/versements/:entryId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; entryId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['destroyEntry']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['destroyEntry']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['destroyEntry']>>>
+    }
+  }
   'money.transfer.store': {
     methods: ["POST"]
     pattern: '/argent/virement'
@@ -240,6 +305,19 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/money_controller').default['storeTransfer']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/money_controller').default['storeTransfer']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/money_controller').default['storeTransfer']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'money.transactions.update': {
+    methods: ["PUT"]
+    pattern: '/argent/transactions/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/budget/validators/money').transactionUpdateValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/budget/validators/money').transactionUpdateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/money_controller').default['updateTransaction']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/money_controller').default['updateTransaction']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/money_controller').default['updateTransaction']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'money.transactions.destroy': {
@@ -318,6 +396,32 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['clearChecked']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['clearChecked']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['clearChecked']>>>
+    }
+  }
+  'shopping.aisle': {
+    methods: ["PATCH"]
+    pattern: '/listes/courses/:id/rayon'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/lists/validators/shopping').shoppingAisleValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/lists/validators/shopping').shoppingAisleValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['aisle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['aisle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['aisle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'shopping.aisles.order': {
+    methods: ["PUT"]
+    pattern: '/listes/courses/rayons'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/lists/validators/shopping').shoppingAisleOrderValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/lists/validators/shopping').shoppingAisleOrderValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['aisleOrder']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['aisleOrder']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lists_controller').default['aisleOrder']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'shopping.prepare': {
@@ -1137,6 +1241,214 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['index']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['index']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/documents_controller').default['index']>>>
+    }
+  }
+  'household_dates.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/fiches/dates'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['index']>>>
+    }
+  }
+  'household_dates.store': {
+    methods: ["POST"]
+    pattern: '/fiches/dates'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/maison/validators/household_date').householdDateValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/maison/validators/household_date').householdDateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'household_dates.update': {
+    methods: ["PUT"]
+    pattern: '/fiches/dates/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/maison/validators/household_date').householdDateValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/maison/validators/household_date').householdDateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'household_dates.destroy': {
+    methods: ["DELETE"]
+    pattern: '/fiches/dates/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/household_dates_controller').default['destroy']>>>
+    }
+  }
+  'medications.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/fiches/medicaments'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['index']>>>
+    }
+  }
+  'medications.store': {
+    methods: ["POST"]
+    pattern: '/fiches/medicaments'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/sante/validators/medication').medicationValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/sante/validators/medication').medicationValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'medications.update': {
+    methods: ["PUT"]
+    pattern: '/fiches/medicaments/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/sante/validators/medication').medicationValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/sante/validators/medication').medicationValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'medications.restock': {
+    methods: ["POST"]
+    pattern: '/fiches/medicaments/:id/boite'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['restock']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['restock']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['restock']>>>
+    }
+  }
+  'medications.prescription': {
+    methods: ["PUT"]
+    pattern: '/fiches/medicaments/:id/ordonnance'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/sante/validators/medication').prescriptionValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/sante/validators/medication').prescriptionValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['prescription']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['prescription']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['prescription']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'medications.destroy': {
+    methods: ["DELETE"]
+    pattern: '/fiches/medicaments/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medications_controller').default['destroy']>>>
+    }
+  }
+  'care.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/fiches/soins'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['index']>>>
+    }
+  }
+  'care.store': {
+    methods: ["POST"]
+    pattern: '/fiches/soins'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/sante/validators/care_expense').careExpenseValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/sante/validators/care_expense').careExpenseValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'care.update': {
+    methods: ["PUT"]
+    pattern: '/fiches/soins/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/sante/validators/care_expense').careExpenseValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/sante/validators/care_expense').careExpenseValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'care.destroy': {
+    methods: ["DELETE"]
+    pattern: '/fiches/soins/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['destroy']>>>
+    }
+  }
+  'care.receive': {
+    methods: ["POST"]
+    pattern: '/fiches/soins/:id/remboursement'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/sante/validators/care_expense').careRefundValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/sante/validators/care_expense').careRefundValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['receive']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['receive']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['receive']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'care.unreceive': {
+    methods: ["DELETE"]
+    pattern: '/fiches/soins/:id/remboursement/:payer'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; payer: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['unreceive']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['unreceive']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/care_expenses_controller').default['unreceive']>>>
     }
   }
   'documents.store': {
@@ -2892,6 +3204,32 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['show']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['show']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['show']>>>
+    }
+  }
+  'export.json': {
+    methods: ["GET","HEAD"]
+    pattern: '/profil/export/paper.json'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/exports_controller').default['json']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/exports_controller').default['json']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/exports_controller').default['json']>>>
+    }
+  }
+  'export.transactions': {
+    methods: ["GET","HEAD"]
+    pattern: '/profil/export/transactions.csv'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/exports_controller').default['transactions']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/exports_controller').default['transactions']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/exports_controller').default['transactions']>>>
     }
   }
   'calendar.store': {

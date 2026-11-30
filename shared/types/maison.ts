@@ -387,3 +387,30 @@ export type ChoreSuggestion = {
   recurrence: 'daily' | 'weekly' | 'monthly' | 'yearly'
   recurrenceInterval: number
 }
+
+export const HOUSEHOLD_DATE_KINDS = ['birthday', 'wedding', 'celebration', 'other'] as const
+
+export type HouseholdDateKind = (typeof HOUSEHOLD_DATE_KINDS)[number]
+
+export const householdDateKindLabels: Record<HouseholdDateKind, string> = {
+  birthday: 'Anniversaire',
+  wedding: 'Anniversaire de mariage',
+  celebration: 'Fête',
+  other: 'Date',
+}
+
+/** A date of the household, with its next time and the age it brings. */
+export type HouseholdDateRow = {
+  id: number
+  label: string
+  kind: HouseholdDateKind
+  month: number
+  day: number
+  year: number | null
+  notes: string | null
+  /** Next time it comes, today included (`YYYY-MM-DD`). */
+  nextOn: string
+  daysUntil: number
+  /** The years it marks that next time (an age), when the year is known. */
+  years: number | null
+}

@@ -1,3 +1,4 @@
+import type { Domain } from '#shared/types/domain'
 /**
  * Budget types shared by the server (views, controllers) and the client
  * (page props). Amounts are always in cents, dates are ISO `YYYY-MM-DD`.
@@ -46,13 +47,15 @@ export type TransactionRow = {
   label: string
   amountCents: number
   occurredOn: string
-  domain: 'budget' | 'maison' | 'auto' | 'menu'
+  domain: Domain
   envelope: { id: number; name: string } | null
   account: { id: number; name: string } | null
   /** A transfer leg is neither spent nor earned. */
   kind: 'expense' | 'income' | 'transfer'
   /** Typed by hand (or a transfer): deletable from « Argent ». */
   deletable: boolean
+  /** What can be corrected (see TransactionService.editingOf). */
+  editing: 'full' | 'envelope' | 'none'
   /** Who recorded it (null: automatic, or before the household had members). */
   createdById: number | null
 }
@@ -361,4 +364,24 @@ export type MoneyForecast = {
   endCents: number
   /** Dated events to come, in order. */
   upcoming: ForecastEvent[]
+}
+
+/** A savings goal, with where it stands and the effort it asks. */
+export type SavingsGoalRow = {
+  id: number
+  label: string
+  targetCents: number
+  /** `YYYY-MM`, the month to reach it by, or none. */
+  targetMonth: string | null
+  savedCents: number
+  leftCents: number
+  reached: boolean
+  /** Months left until the target month, this one included; null without one. */
+  monthsLeft: number | null
+  /** What to set aside each month to make it; null without a month or once reached. */
+  monthlyCents: number | null
+  /** The target month is past and it is not reached. */
+  late: boolean
+  /** Latest first. */
+  entries: Array<{ id: number; amountCents: number; occurredOn: string }>
 }

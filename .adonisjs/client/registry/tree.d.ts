@@ -30,6 +30,7 @@ export interface ApiDefinition {
       store: typeof routes['money.transfer.store']
     }
     transactions: typeof routes['money.transactions'] & {
+      update: typeof routes['money.transactions.update']
       destroy: typeof routes['money.transactions.destroy']
     }
   }
@@ -38,12 +39,25 @@ export interface ApiDefinition {
     update: typeof routes['recurring_incomes.update']
     destroy: typeof routes['recurring_incomes.destroy']
   }
+  savingsGoals: {
+    store: typeof routes['savings_goals.store']
+    update: typeof routes['savings_goals.update']
+    destroy: typeof routes['savings_goals.destroy']
+    entries: {
+      store: typeof routes['savings_goals.entries.store']
+      destroy: typeof routes['savings_goals.entries.destroy']
+    }
+  }
   lists: typeof routes['lists']
   shopping: {
     store: typeof routes['shopping.store']
     toggle: typeof routes['shopping.toggle']
     destroy: typeof routes['shopping.destroy']
     clear: typeof routes['shopping.clear']
+    aisle: typeof routes['shopping.aisle']
+    aisles: {
+      order: typeof routes['shopping.aisles.order']
+    }
     prepare: typeof routes['shopping.prepare'] & {
       store: typeof routes['shopping.prepare.store']
     }
@@ -145,6 +159,28 @@ export interface ApiDefinition {
     store: typeof routes['documents.store']
     update: typeof routes['documents.update']
     destroy: typeof routes['documents.destroy']
+  }
+  householdDates: {
+    index: typeof routes['household_dates.index']
+    store: typeof routes['household_dates.store']
+    update: typeof routes['household_dates.update']
+    destroy: typeof routes['household_dates.destroy']
+  }
+  medications: {
+    index: typeof routes['medications.index']
+    store: typeof routes['medications.store']
+    update: typeof routes['medications.update']
+    restock: typeof routes['medications.restock']
+    prescription: typeof routes['medications.prescription']
+    destroy: typeof routes['medications.destroy']
+  }
+  care: {
+    index: typeof routes['care.index']
+    store: typeof routes['care.store']
+    update: typeof routes['care.update']
+    destroy: typeof routes['care.destroy']
+    receive: typeof routes['care.receive']
+    unreceive: typeof routes['care.unreceive']
   }
   accounts: {
     index: typeof routes['accounts.index']
@@ -334,6 +370,10 @@ export interface ApiDefinition {
     show: typeof routes['profile.show']
     update: typeof routes['profile.update']
     password: typeof routes['profile.password']
+  }
+  export: {
+    json: typeof routes['export.json']
+    transactions: typeof routes['export.transactions']
   }
   notifications: {
     subscribe: typeof routes['notifications.subscribe']

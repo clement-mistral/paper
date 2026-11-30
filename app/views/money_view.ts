@@ -7,6 +7,7 @@ import {
   NOT_TRANSFER_SQL,
   TRADE_SOURCE,
   TRANSFER_SOURCE,
+  editingOf,
 } from '#domains/budget/services/transaction_service'
 import { fromIsoDate, today, toIsoDate } from '#support/dates'
 import { normalize } from '#capture/normalizer'
@@ -297,6 +298,7 @@ export default class MoneyView {
             ? 'expense'
             : 'income',
       deletable: row.sourceType === null || row.sourceType === TRANSFER_SOURCE,
+      editing: editingOf(row.sourceType),
       createdById: row.createdById,
     }
   }

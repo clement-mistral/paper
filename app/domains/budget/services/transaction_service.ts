@@ -31,6 +31,41 @@ export const TRANSFER_SOURCE = 'transfer'
 /** Cash of an investment account spent on a purchase or got from a sale. */
 export const TRADE_SOURCE = 'investment_trade'
 
+/**
+ * What can be corrected on a transaction, by where it comes from:
+ * - `full` (label, amount, date, envelope, account): typed by hand, or an
+ *   amount that may vary on its own (a recurring income, a debit, a
+ *   project expense, a meal eaten out);
+ * - `envelope`: what follows from a fiche (a fill-up, a paid bill, a
+ *   maintenance…), corrected on its fiche so that it stays right; only its
+ *   envelope is filed here;
+ * - `none`: transfers and investment trades (two linked legs), deleted
+ *   and made again.
+ */
+export type TransactionEditing = 'full' | 'envelope' | 'none'
+
+const FULLY_EDITABLE = new Set<string | null>([
+  null,
+  'recurring_income',
+  'subscription',
+  'personal_project',
+  'meal_plan',
+])
+
+export function editingOf(sourceType: string | null): TransactionEditing {
+  if (sourceType === TRANSFER_SOURCE || sourceType === TRADE_SOURCE) return 'none'
+  return FULLY_EDITABLE.has(sourceType) ? 'full' : 'envelope'
+}
+
+export type TransactionUpdate = {
+  label: string
+  /** Positive: the transaction keeps its direction (spent or earned). */
+  amountCents: number
+  occurredOn: string
+  envelopeId: number | null
+  accountId: number | null
+}
+
 export type IncomeInput = {
   amountCents: number
   label: string
@@ -90,7 +125,7 @@ export default class TransactionService {
   async recordIncome(
     input: IncomeInput,
     trx: TransactionClientContract,
-    meta: { captureText?: string; sourceType?: string; sourceId?: number } = {}
+    meta: ExpenseMeta = {}
   ): Promise<Transaction> {
     const transaction = new Transaction().useTransaction(trx)
     transaction.merge({
@@ -101,7 +136,7 @@ export default class TransactionService {
       occurredOn: fromIsoDate(input.occurredOn),
       envelopeId: input.envelopeId ?? null,
       accountId: input.accountId,
-      domain: 'budget',
+      domain: meta.domain ?? 'budget',
       captureText: meta.captureText ?? null,
     })
     await transaction.save()
@@ -202,6 +237,55 @@ export default class TransactionService {
    * Deletes a transaction typed by hand (an expense or an income without
    * source); the ones produced by another domain are removed from there.
    */
+  /**
+   * Corrects a transaction within what its origin allows (`editingOf`):
+   * everything, or only its envelope. The amount keeps its sign.
+   */
+  async update(id: number, input: TransactionUpdate, trx: TransactionClientContract) {
+    const transaction = await Transaction.query({ client: trx })
+      .where('id', id)
+      .forUpdate()
+      .firstOrFail()
+    const editing = editingOf(transaction.sourceType)
+    if (editing === 'none') {
+      throw new Exception('Un virement se supprime puis se refait', { status: 422 })
+    }
+    transaction.envelopeId = input.envelopeId
+    if (editing === 'full') {
+      const cents = Math.abs(input.amountCents)
+      transaction.merge({
+        label: input.label,
+        amountCents: transaction.amountCents < 0 ? -cents : cents,
+        occurredOn: fromIsoDate(input.occurredOn),
+        accountId: input.accountId,
+      })
+    }
+    await transaction.save()
+    return transaction
+  }
+
+  /**
+   * The fiche a transaction comes from was corrected: its label, amount
+   * (sign kept) and date follow; its envelope and account stay.
+   */
+  async correctFromSource(
+    sourceType: string,
+    sourceId: number,
+    input: { label: string; amountCents: number; occurredOn: string },
+    trx: TransactionClientContract
+  ) {
+    const rows = await Transaction.query({ client: trx }).where({ sourceType, sourceId })
+    for (const transaction of rows) {
+      const cents = Math.abs(input.amountCents)
+      transaction.merge({
+        label: input.label,
+        amountCents: transaction.amountCents < 0 ? -cents : cents,
+        occurredOn: fromIsoDate(input.occurredOn),
+      })
+      await transaction.save()
+    }
+  }
+
   async deleteManual(id: number, trx: TransactionClientContract) {
     const transaction = await Transaction.findOrFail(id, { client: trx })
     if (transaction.sourceType === TRANSFER_SOURCE && transaction.sourceId) {

@@ -15,6 +15,7 @@ const DOMAIN_LABELS: Record<Domain, string> = {
   maison: 'Maison',
   auto: 'Auto',
   menu: 'Menu',
+  sante: 'Santé',
 }
 
 /**

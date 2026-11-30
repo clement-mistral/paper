@@ -166,6 +166,37 @@ export class CaptureLogSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class CareExpenseSchema extends BaseModel {
+  static $columns = ['amountCents', 'createdAt', 'createdById', 'id', 'label', 'mutuelleCents', 'mutuelleReceivedOn', 'notes', 'occurredOn', 'patient', 'secuCents', 'secuReceivedOn', 'updatedAt'] as const
+  $columns = CareExpenseSchema.$columns
+  @column()
+  declare amountCents: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdById: number | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare label: string
+  @column()
+  declare mutuelleCents: number | null
+  @column.date()
+  declare mutuelleReceivedOn: DateTime | null
+  @column()
+  declare notes: string | null
+  @column.date()
+  declare occurredOn: DateTime
+  @column()
+  declare patient: string | null
+  @column()
+  declare secuCents: number | null
+  @column.date()
+  declare secuReceivedOn: DateTime | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class ClaimSchema extends BaseModel {
   static $columns = ['claimNumber', 'compensatedOn', 'compensationCents', 'contractId', 'createdAt', 'damageCents', 'declaredOn', 'deductibleCents', 'homeId', 'id', 'notes', 'occurredOn', 'status', 'title', 'updatedAt'] as const
   $columns = ClaimSchema.$columns
@@ -537,6 +568,31 @@ export class HomeSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class HouseholdDateSchema extends BaseModel {
+  static $columns = ['createdAt', 'createdById', 'day', 'id', 'kind', 'label', 'month', 'notes', 'updatedAt', 'year'] as const
+  $columns = HouseholdDateSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdById: number | null
+  @column()
+  declare day: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare kind: string
+  @column()
+  declare label: string
+  @column()
+  declare month: number
+  @column()
+  declare notes: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare year: number | null
+}
+
 export class HouseholdInvitationSchema extends BaseModel {
   static $columns = ['acceptedAt', 'acceptedById', 'createdAt', 'createdById', 'expiresAt', 'id', 'tokenHash', 'updatedAt'] as const
   $columns = HouseholdInvitationSchema.$columns
@@ -723,6 +779,37 @@ export class MealPlanSchema extends BaseModel {
   declare slot: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+}
+
+export class MedicationSchema extends BaseModel {
+  static $columns = ['alertDays', 'boxSize', 'createdAt', 'habitId', 'id', 'name', 'notes', 'prescriptionUntil', 'renewalsLeft', 'stock', 'unitsPerDay', 'updatedAt', 'userId'] as const
+  $columns = MedicationSchema.$columns
+  @column()
+  declare alertDays: number
+  @column()
+  declare boxSize: number | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare habitId: number | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare name: string
+  @column()
+  declare notes: string | null
+  @column.date()
+  declare prescriptionUntil: DateTime | null
+  @column()
+  declare renewalsLeft: number | null
+  @column()
+  declare stock: number
+  @column()
+  declare unitsPerDay: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare userId: number
 }
 
 export class MeterReadingSchema extends BaseModel {
@@ -1161,6 +1248,72 @@ export class ReviewReminderSettingSchema extends BaseModel {
   declare updatedAt: DateTime | null
   @column()
   declare userId: number | null
+}
+
+export class SavingsGoalEntrySchema extends BaseModel {
+  static $columns = ['amountCents', 'createdAt', 'createdById', 'id', 'occurredOn', 'savingsGoalId', 'updatedAt'] as const
+  $columns = SavingsGoalEntrySchema.$columns
+  @column()
+  declare amountCents: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdById: number | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column.date()
+  declare occurredOn: DateTime
+  @column()
+  declare savingsGoalId: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class SavingsGoalSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'label', 'targetCents', 'targetOn', 'updatedAt'] as const
+  $columns = SavingsGoalSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare label: string
+  @column()
+  declare targetCents: number
+  @column.date()
+  declare targetOn: DateTime | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class ShoppingAisleOrderSchema extends BaseModel {
+  static $columns = ['aisle', 'createdAt', 'id', 'position', 'updatedAt'] as const
+  $columns = ShoppingAisleOrderSchema.$columns
+  @column()
+  declare aisle: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare position: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class ShoppingAisleSchema extends BaseModel {
+  static $columns = ['aisle', 'createdAt', 'id', 'labelKey', 'updatedAt'] as const
+  $columns = ShoppingAisleSchema.$columns
+  @column()
+  declare aisle: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare labelKey: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
 }
 
 export class ShoppingItemSchema extends BaseModel {

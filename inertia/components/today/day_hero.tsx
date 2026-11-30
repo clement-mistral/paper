@@ -9,6 +9,7 @@ import { todayIso } from '~/lib/format'
 import { ICON_STROKE } from '~/lib/icons'
 import type { AgendaItem } from '#shared/types/agenda'
 import type { HabitRow, RoutineStatus } from '#shared/types/routine'
+import MedicationBadge from '~/components/domain/medication_badge'
 
 /** The timeline runs from 6:00 to midnight. */
 const START = 6 * 60
@@ -21,6 +22,7 @@ const dots = {
   maison: 'bg-maison',
   auto: 'bg-auto',
   menu: 'bg-menu',
+  sante: 'bg-sante',
 } as const
 
 function minutesOf(time: string): number {
@@ -111,6 +113,9 @@ function HabitPills({ habits, locked }: { habits: HabitRow[]; locked: boolean })
               <Repeat size={13} strokeWidth={ICON_STROKE} aria-hidden="true" />
             )}
             {habit.name}
+            {habit.medication && (
+              <MedicationBadge medication={habit.medication} onHero done={habit.done} />
+            )}
           </button>
         </li>
       ))}
@@ -206,7 +211,7 @@ export default function DayHero({
         <div className="flex flex-col items-end gap-2">
           {routine && routine.streak > 0 && (
             <span className="inline-flex h-7 items-center gap-1 rounded-full bg-black/20 px-2.5 text-label font-semibold backdrop-blur">
-              <Flame size={14} strokeWidth={2} aria-hidden="true" className="text-[#ffc65c]" />
+              <Flame size={14} strokeWidth={2} aria-hidden="true" className="text-[#fdba74]" />
               {routine.streak} j
             </span>
           )}

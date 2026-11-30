@@ -5,6 +5,7 @@ import BudgetFields from '#capture/budget_fields'
 import type { CaptureIntent, IntentDraft } from '#capture/intent'
 import { cleanLabel, cutSpans, extractAmount, extractPastDate } from '#capture/extractors'
 import { amountField, dateField, isoDate, pick, read, textField } from '#capture/fields'
+import { isHealth } from '#capture/health_words'
 import { normalize, type NormalizedInput } from '#capture/normalizer'
 import { matchedKeywords } from '#capture/scorer'
 import AliasService from '#capture/services/alias_service'
@@ -92,7 +93,7 @@ export default class ExpenseIntent implements CaptureIntent {
       missing: [],
       effects: [
         {
-          domain: 'budget',
+          domain: draft.health ? 'sante' : 'budget',
           title: `Dépense de ${formatAmount(amountCents!)} · ${label}`,
           detail: [
             formatDate(fromIsoDate(occurredOn)),
@@ -114,6 +115,7 @@ export default class ExpenseIntent implements CaptureIntent {
 
     const transaction = await this.transactions.recordExpense(data, trx, {
       captureText: input.original,
+      domain: draft.health ? 'sante' : 'budget',
     })
 
     /**
@@ -160,6 +162,8 @@ export default class ExpenseIntent implements CaptureIntent {
         accountId: budget.accountId,
       },
       budget,
+      /** A health expense (pharmacie, médecin…) is filed under Santé. */
+      health: isHealth(normalize(label.value)),
       missing,
       fields: [
         amountField(

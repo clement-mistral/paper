@@ -13,6 +13,7 @@ import Section from '~/components/ui/section'
 import { formatDate } from '~/lib/format'
 import { disablePush, enablePush, needsInstall, pushState, type PushState } from '~/lib/push'
 import CalendarFeedSection from '~/components/domain/calendar_feed_section'
+import ExportSection from '~/components/domain/export_section'
 import type { CalendarFeedPanel } from '#shared/types/calendar'
 import type { HouseholdPanel } from '#shared/types/household'
 import type { NotificationsPanel } from '#shared/types/notifications'
@@ -31,7 +32,7 @@ export default function Profile({
   return (
     <Page
       title="Profil"
-      description="Vos informations de connexion, le foyer, vos notifications et votre calendrier."
+      description="Vos informations de connexion, le foyer, vos notifications, votre calendrier et vos données."
     >
       <Section title="Informations">
         <Form route="profile.update" options={{ preserveScroll: true }}>
@@ -112,6 +113,7 @@ export default function Profile({
 
       <Notifications panel={notifications} />
       <CalendarFeedSection panel={calendar} />
+      <ExportSection />
     </Page>
   )
 }

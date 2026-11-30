@@ -119,7 +119,25 @@ test.group('Understanding | task corpus', () => {
       title: 'Changer l’ampoule du salon',
       due: undefined,
     },
-    { text: 'dentiste jeudi à 9h30', title: 'Dentiste', due: '2026-11-05', time: '09:30' },
+    {
+      text: 'dentiste jeudi à 9h30',
+      title: 'Dentiste',
+      due: '2026-11-05',
+      time: '09:30',
+      domain: 'sante',
+    },
+    {
+      text: 'prendre rendez-vous chez le médecin pour l’ordonnance',
+      title: 'Prendre rendez-vous chez le médecin pour l’ordonnance',
+      due: undefined,
+      domain: 'sante',
+    },
+    {
+      text: 'appeler la mutuelle demain',
+      title: 'Appeler la mutuelle',
+      due: '2026-11-03',
+      domain: 'sante',
+    },
   ]
   for (const entry of corpus) {
     test(`« ${entry.text} »`, ({ assert }) => {

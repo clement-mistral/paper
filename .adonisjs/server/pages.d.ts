@@ -34,6 +34,7 @@ declare module '@adonisjs/inertia/types' {
     'fiches/contracts/form': ExtractProps<(typeof import('../../inertia/pages/fiches/contracts/form.tsx'))['default']>
     'fiches/contracts/index': ExtractProps<(typeof import('../../inertia/pages/fiches/contracts/index.tsx'))['default']>
     'fiches/contracts/show': ExtractProps<(typeof import('../../inertia/pages/fiches/contracts/show.tsx'))['default']>
+    'fiches/dates/index': ExtractProps<(typeof import('../../inertia/pages/fiches/dates/index.tsx'))['default']>
     'fiches/documents/index': ExtractProps<(typeof import('../../inertia/pages/fiches/documents/index.tsx'))['default']>
     'fiches/envelopes/form': ExtractProps<(typeof import('../../inertia/pages/fiches/envelopes/form.tsx'))['default']>
     'fiches/envelopes/index': ExtractProps<(typeof import('../../inertia/pages/fiches/envelopes/index.tsx'))['default']>
@@ -49,6 +50,7 @@ declare module '@adonisjs/inertia/types' {
     'fiches/ingredients/index': ExtractProps<(typeof import('../../inertia/pages/fiches/ingredients/index.tsx'))['default']>
     'fiches/maintenances/complete': ExtractProps<(typeof import('../../inertia/pages/fiches/maintenances/complete.tsx'))['default']>
     'fiches/maintenances/form': ExtractProps<(typeof import('../../inertia/pages/fiches/maintenances/form.tsx'))['default']>
+    'fiches/medicaments/index': ExtractProps<(typeof import('../../inertia/pages/fiches/medicaments/index.tsx'))['default']>
     'fiches/meters/form': ExtractProps<(typeof import('../../inertia/pages/fiches/meters/form.tsx'))['default']>
     'fiches/meters/show': ExtractProps<(typeof import('../../inertia/pages/fiches/meters/show.tsx'))['default']>
     'fiches/placements/holding': ExtractProps<(typeof import('../../inertia/pages/fiches/placements/holding.tsx'))['default']>
@@ -60,6 +62,7 @@ declare module '@adonisjs/inertia/types' {
     'fiches/recipes/import': ExtractProps<(typeof import('../../inertia/pages/fiches/recipes/import.tsx'))['default']>
     'fiches/recipes/index': ExtractProps<(typeof import('../../inertia/pages/fiches/recipes/index.tsx'))['default']>
     'fiches/recipes/show': ExtractProps<(typeof import('../../inertia/pages/fiches/recipes/show.tsx'))['default']>
+    'fiches/soins/index': ExtractProps<(typeof import('../../inertia/pages/fiches/soins/index.tsx'))['default']>
     'fiches/subscriptions/form': ExtractProps<(typeof import('../../inertia/pages/fiches/subscriptions/form.tsx'))['default']>
     'fiches/subscriptions/index': ExtractProps<(typeof import('../../inertia/pages/fiches/subscriptions/index.tsx'))['default']>
     'fiches/subscriptions/show': ExtractProps<(typeof import('../../inertia/pages/fiches/subscriptions/show.tsx'))['default']>

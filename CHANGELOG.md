@@ -14,6 +14,61 @@ absente de ce fichier.
 
 Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
 
+## [4.0.0] - 2026-11-30
+
+### Ajouté
+
+- Corriger une transaction (le crayon dans Argent, Toutes les
+  transactions, les fiches d'un compte ou d'une enveloppe, et le bilan) :
+  libellé, montant, date, enveloppe et compte d'une dépense saisie, d'un
+  revenu ou d'un prélèvement. Une dépense venue d'une fiche (un plein, une
+  facture payée) change seulement d'enveloppe : son montant se corrige sur
+  la fiche.
+- Le bilan du jour montre l'argent entré ce jour-là, comme un salaire
+  enregistré tout seul : vous vérifiez le montant et le corrigez s'il a
+  varié.
+- Dates du foyer (Fiches → Dates) : anniversaires, anniversaire de mariage,
+  fêtes… Elles reviennent chaque année, dans l'Agenda, sur Aujourd'hui,
+  dans votre calendrier et dans les rappels (quelques jours avant, la
+  veille et le jour même). Avec l'année de naissance, Paper affiche l'âge.
+- Objectifs d'épargne (Argent → « Objectifs d'épargne ») : « Vacances,
+  2 000 € pour juillet ». Notez ce que vous mettez de côté (ou reprenez) ;
+  Paper montre où vous en êtes et combien mettre chaque mois pour y
+  arriver à temps, objectif par objectif et en tout.
+- La liste de courses se range par rayon, dans l'ordre de votre magasin :
+  Paper devine le rayon (le lait en crèmerie, le papier toilette en
+  hygiène…), vous corrigez une fois et il s'en souvient ; « Ranger les
+  rayons » change le rayon d'un article et l'ordre des rayons. Ce qui est
+  coché passe dans « Dans le panier ».
+- Vos données (Profil → « Vos données ») : téléchargez une copie de tout ce
+  que le foyer a saisi (JSON), ou vos transactions pour un tableur (CSV,
+  qui s'ouvre directement dans Excel ou LibreOffice). Les mots de passe,
+  les liens secrets et ce qui est privé aux autres membres n'y sont pas.
+- Santé, un cinquième domaine (vert d'eau), avec vos médicaments (Fiches →
+  Médicaments) : liez-en un à une habitude comme « Prendre mon
+  traitement », et chaque fois que vous la cochez, le stock baisse de la
+  dose du jour. Paper compte les jours qu'il vous reste, les affiche sur
+  l'habitude et dans Aujourd'hui quand il est temps d'agir, et vous dit
+  où aller : à la pharmacie, ou chez le médecin si l'ordonnance n'a plus
+  de boîte à donner ou se termine avant. Un rappel arrive avant d'en
+  manquer. Vos médicaments ne sont visibles que par vous.
+- Soins (Fiches → Soins) : notez une consultation, des lunettes, le
+  dentiste, avec ce que la Sécu et la mutuelle doivent rembourser. La
+  dépense va dans Argent ; quand un remboursement arrive, « Reçu ? » le
+  note (au montant réellement versé) comme une entrée. Paper montre ce
+  qui est encore attendu, et signale ce qui tarde plus d'un mois.
+- Ctrl K range en Santé ce qui parle de santé : « rdv dentiste jeudi
+  9h30 », « appeler la mutuelle », « pharmacie 12 € ».
+
+### Modifié
+
+- Fini le doré : chaque partie de Paper a sa couleur (Aujourd'hui indigo,
+  Agenda cyan, Argent vert, Listes fuchsia, Bilan rose, Projets vert,
+  Fiches et Profil ardoise, chaque fiche celle de son domaine). Les
+  boutons, la navigation et la barre du navigateur la prennent, jusque
+  dans l'application installée ; le logo et l'icône de l'application
+  passent aux quatre couleurs des domaines.
+
 ## [3.0.0] - 2026-11-29
 
 ### Ajouté
@@ -57,8 +112,8 @@ Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
   derniers jours), ses étapes en grille, et le bouton « Valider la
   journée » reste toujours à portée de main.
 - Sur ordinateur, le bouton « + » quitte la barre de navigation : la saisie
-rapide s'ouvre avec Ctrl K (⌘ K sur Mac). Sur téléphone, le « + » de la
-barre du bas reste.
+  rapide s'ouvre avec Ctrl K (⌘ K sur Mac). Sur téléphone, le « + » de la
+  barre du bas reste.
 
 ## [2.1.0] - 2026-11-29
 

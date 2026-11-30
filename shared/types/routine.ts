@@ -1,3 +1,4 @@
+import type { HabitMedication } from './sante.js'
 import type { TransactionRow } from './budget.js'
 import type { TaskRow } from './lists.js'
 import type { MealPlanRow } from './menu.js'
@@ -10,7 +11,13 @@ export const MOODS = [1, 2, 3, 4, 5] as const
 
 export type Mood = (typeof MOODS)[number]
 
-export type HabitRow = { id: number; name: string; done: boolean }
+export type HabitRow = {
+  id: number
+  name: string
+  done: boolean
+  /** The medication this habit takes, with its stock (Santé). */
+  medication: HabitMedication | null
+}
 
 export type ReviewSection = 'money' | 'tasks' | 'meals'
 
@@ -24,6 +31,8 @@ export type DailyReview = {
   moneyConfirmed: boolean
   expenses: TransactionRow[]
   spentCents: number
+  /** Money in that day (a salary recorded on its own), to check or correct. */
+  incomes: TransactionRow[]
   tasks: { open: TaskRow[]; closed: Array<TaskRow & { cancelled: boolean }> }
   meals: MealPlanRow[]
   habits: HabitRow[]

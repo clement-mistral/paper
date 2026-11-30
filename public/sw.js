@@ -14,8 +14,8 @@
  * Changes made offline are queued by the page itself (shopping list).
  */
 /** Bumped when the icons change: installed apps fetch the new ones. */
-const SHELL_CACHE = 'paper-shell-v3'
-const STATIC_CACHE = 'paper-static-v2'
+const SHELL_CACHE = 'paper-shell-v4'
+const STATIC_CACHE = 'paper-static-v3'
 const PAGES_CACHE = 'paper-pages-v1'
 const CACHES = [SHELL_CACHE, STATIC_CACHE, PAGES_CACHE]
 const SHELL = ['/offline.html', '/icons/icon-192.png', '/icons/icon.svg']

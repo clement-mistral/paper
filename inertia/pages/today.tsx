@@ -7,6 +7,7 @@ import {
   Check,
   ChefHat,
   Newspaper,
+  Pill,
   ShoppingBasket,
   Sunrise,
   Wallet,
@@ -26,6 +27,7 @@ import type { AgendaItem, TodayOverview } from '#shared/types/agenda'
 import type { InertiaProps } from '~/types'
 import type { MealSuggestion } from '#shared/types/menu'
 import type { HabitRow } from '#shared/types/routine'
+import type { MedicationRow } from '#shared/types/sante'
 
 /** Literal classes, for Tailwind to see them. */
 const dots = {
@@ -33,6 +35,7 @@ const dots = {
   maison: 'bg-maison',
   auto: 'bg-auto',
   menu: 'bg-menu',
+  sante: 'bg-sante',
 } as const
 
 /**
@@ -250,6 +253,61 @@ function Tonight({ meals, ideas }: { meals: AgendaItem[]; ideas: MealSuggestion[
 /**
  * Tomorrow at a glance: a dot of its domain, the time, the title.
  */
+/** « reste 3 jours », « reste 1 jour », « plus de stock ». */
+function runOutLabel(daysLeft: number): string {
+  if (daysLeft === 0) return 'plus de stock'
+  return `reste ${daysLeft} jour${daysLeft > 1 ? 's' : ''}`
+}
+
+/**
+ * The medications to restock soon (Santé): days left, and where to go,
+ * the pharmacy or the doctor for a new prescription. Only when one needs
+ * it.
+ */
+function Medications({ medications }: { medications: MedicationRow[] }) {
+  return (
+    <section className="relative flex flex-col gap-3 overflow-hidden rounded-panel bg-linear-to-br from-sante-soft to-sante-soft/40 p-5 shadow-card ring-1 ring-sante/25 backdrop-blur-xl">
+      <Pill
+        aria-hidden="true"
+        strokeWidth={1.2}
+        className="pointer-events-none absolute -right-4 -bottom-5 size-28 text-sante/15"
+      />
+      <h2 className="flex items-center gap-2 text-base font-semibold text-sante-ink">
+        <span className="grid size-7 place-items-center rounded-control bg-sante text-white">
+          <Pill size={15} strokeWidth={2} aria-hidden="true" />
+        </span>
+        Médicaments
+      </h2>
+      <ul className="relative flex flex-col gap-2.5">
+        {medications.map((medication) => (
+          <li key={medication.id}>
+            <Link route="medications.index" className="group flex flex-col">
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="truncate font-semibold group-hover:underline">
+                  {medication.name}
+                </span>
+                <span
+                  className={cn(
+                    'shrink-0 text-label font-semibold tabular-nums',
+                    medication.status === 'out' ? 'text-danger' : 'text-warning'
+                  )}
+                >
+                  {runOutLabel(medication.daysLeft)}
+                </span>
+              </span>
+              <span className="text-label text-sante-ink">
+                {medication.next === 'doctor'
+                  ? 'Rendez-vous chez le médecin pour l’ordonnance'
+                  : 'Passer à la pharmacie'}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function Tomorrow({ items }: { items: AgendaItem[] }) {
   const tomorrow = new Date()
   tomorrow.setDate(tomorrow.getDate() + 1)
@@ -301,6 +359,7 @@ export default function Today({
   dinnerIdeas,
   budgetLeftCents,
   habits,
+  medications,
   routine,
   user,
 }: InertiaProps<{
@@ -308,6 +367,7 @@ export default function Today({
   dinnerIdeas: MealSuggestion[]
   budgetLeftCents: number | null
   habits: HabitRow[]
+  medications: MedicationRow[]
 }>) {
   const meals = overview.today.filter((item) => item.kind === 'meal')
   const others = overview.today.filter((item) => item.kind !== 'meal')
@@ -382,6 +442,7 @@ export default function Today({
         />
 
         <div className="flex flex-col gap-4 lg:col-span-4">
+          {medications.length > 0 && <Medications medications={medications} />}
           <Tonight meals={meals} ideas={dinnerIdeas} />
           <Tomorrow items={overview.tomorrow} />
         </div>

@@ -55,7 +55,25 @@ router
       })
       .prefix('argent/revenus')
       .where('id', router.matchers.number())
+    router
+      .group(() => {
+        const ctl = controllers.SavingsGoals
+        router.post('/', [ctl, 'store']).as('savings_goals.store')
+        router.put(':id', [ctl, 'update']).as('savings_goals.update')
+        router.delete(':id', [ctl, 'destroy']).as('savings_goals.destroy')
+        router.post(':id/versements', [ctl, 'storeEntry']).as('savings_goals.entries.store')
+        router
+          .delete(':id/versements/:entryId', [ctl, 'destroyEntry'])
+          .as('savings_goals.entries.destroy')
+      })
+      .prefix('argent/objectifs')
+      .where('id', router.matchers.number())
+      .where('entryId', router.matchers.number())
     router.post('argent/virement', [controllers.Money, 'storeTransfer']).as('money.transfer.store')
+    router
+      .put('argent/transactions/:id', [controllers.Money, 'updateTransaction'])
+      .as('money.transactions.update')
+      .where('id', router.matchers.number())
     router
       .delete('argent/transactions/:id', [controllers.Money, 'destroyTransaction'])
       .as('money.transactions.destroy')
@@ -67,6 +85,8 @@ router
         router.patch(':id/cocher', [controllers.Lists, 'toggle']).as('shopping.toggle')
         router.delete(':id', [controllers.Lists, 'destroy']).as('shopping.destroy')
         router.delete('/', [controllers.Lists, 'clearChecked']).as('shopping.clear')
+        router.patch(':id/rayon', [controllers.Lists, 'aisle']).as('shopping.aisle')
+        router.put('rayons', [controllers.Lists, 'aisleOrder']).as('shopping.aisles.order')
         router.get('preparer', [controllers.UsualShopping, 'prepare']).as('shopping.prepare')
         router
           .post('preparer', [controllers.UsualShopping, 'addPicked'])
@@ -206,6 +226,41 @@ router
 
     router.get('fiches', [controllers.Fiches, 'index'])
     router.get('fiches/documents', [controllers.Documents, 'index']).as('documents.index')
+    router
+      .group(() => {
+        router.get('/', [controllers.HouseholdDates, 'index']).as('household_dates.index')
+        router.post('/', [controllers.HouseholdDates, 'store']).as('household_dates.store')
+        router.put(':id', [controllers.HouseholdDates, 'update']).as('household_dates.update')
+        router.delete(':id', [controllers.HouseholdDates, 'destroy']).as('household_dates.destroy')
+      })
+      .prefix('fiches/dates')
+      .where('id', router.matchers.number())
+    router
+      .group(() => {
+        router.get('/', [controllers.Medications, 'index']).as('medications.index')
+        router.post('/', [controllers.Medications, 'store']).as('medications.store')
+        router.put(':id', [controllers.Medications, 'update']).as('medications.update')
+        router.post(':id/boite', [controllers.Medications, 'restock']).as('medications.restock')
+        router
+          .put(':id/ordonnance', [controllers.Medications, 'prescription'])
+          .as('medications.prescription')
+        router.delete(':id', [controllers.Medications, 'destroy']).as('medications.destroy')
+      })
+      .prefix('fiches/medicaments')
+      .where('id', router.matchers.number())
+    router
+      .group(() => {
+        router.get('/', [controllers.CareExpenses, 'index']).as('care.index')
+        router.post('/', [controllers.CareExpenses, 'store']).as('care.store')
+        router.put(':id', [controllers.CareExpenses, 'update']).as('care.update')
+        router.delete(':id', [controllers.CareExpenses, 'destroy']).as('care.destroy')
+        router.post(':id/remboursement', [controllers.CareExpenses, 'receive']).as('care.receive')
+        router
+          .delete(':id/remboursement/:payer', [controllers.CareExpenses, 'unreceive'])
+          .as('care.unreceive')
+      })
+      .prefix('fiches/soins')
+      .where('id', router.matchers.number())
     router
       .group(() => {
         router.post('/', [controllers.Documents, 'store']).as('documents.store')
@@ -465,6 +520,10 @@ router
       .where('id', router.matchers.number())
 
     router.get('profil', [controllers.Profile, 'show']).as('profile.show')
+    router.get('profil/export/paper.json', [controllers.Exports, 'json']).as('export.json')
+    router
+      .get('profil/export/transactions.csv', [controllers.Exports, 'transactions'])
+      .as('export.transactions')
     router.post('profil/calendrier', [controllers.CalendarFeeds, 'store']).as('calendar.store')
     router
       .delete('profil/calendrier', [controllers.CalendarFeeds, 'destroy'])

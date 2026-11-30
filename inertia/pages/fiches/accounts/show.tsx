@@ -30,17 +30,20 @@ import {
 import type { InertiaProps } from '~/types'
 import DocumentsSection from '~/components/domain/documents_section'
 import type { DocumentRow } from '#shared/types/documents'
+import type { BudgetOptions } from '#shared/types/maison'
 
 export default function AccountShow({
   account,
   transactions,
   balanceHistory,
   documents,
+  options,
 }: InertiaProps<{
   account: AccountDetail
   transactions: TransactionRow[]
   balanceHistory: MonthlyAmount[]
   documents: DocumentRow[]
+  options: BudgetOptions
 }>) {
   /**
    * Each balance sits at the end of its month (today for the current one).
@@ -129,7 +132,7 @@ export default function AccountShow({
       </Section>
 
       <Section title={`Mentionné dans · ${account.transactionCount} transaction(s)`}>
-        <TransactionTable transactions={transactions} hide={['account']} />
+        <TransactionTable transactions={transactions} hide={['account']} options={options} />
       </Section>
       <DocumentsSection attachableType="account" attachableId={account.id} documents={documents} />
     </Page>

@@ -9,6 +9,7 @@ const tones: Record<ProgressTone, string> = {
   maison: domainMeta.maison.bar,
   auto: domainMeta.auto.bar,
   menu: domainMeta.menu.bar,
+  sante: domainMeta.sante.bar,
   warning: 'bg-warning-bar',
   danger: 'bg-danger',
   ink: 'bg-accent',

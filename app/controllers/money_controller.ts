@@ -5,6 +5,7 @@ import TransactionService from '#domains/budget/services/transaction_service'
 import {
   incomeFormValidator,
   transactionFiltersValidator,
+  transactionUpdateValidator,
   transferFormValidator,
 } from '#domains/budget/validators/money'
 import BudgetOptionsView from '#views/budget_options_view'
@@ -14,6 +15,7 @@ import NetWorthView from '#views/net_worth_view'
 import ForecastView from '#views/forecast_view'
 import RecurringIncomeService from '#domains/budget/services/recurring_income_service'
 import AccountService from '#domains/budget/services/account_service'
+import SavingsGoalService from '#domains/budget/services/savings_goal_service'
 
 @inject()
 export default class MoneyController {
@@ -24,18 +26,21 @@ export default class MoneyController {
     private netWorth: NetWorthView,
     private forecast: ForecastView,
     private incomes: RecurringIncomeService,
-    private accounts: AccountService
+    private accounts: AccountService,
+    private goals: SavingsGoalService
   ) {}
 
   async index({ inertia }: HttpContext) {
-    const [overview, netWorth, forecast, recurringIncomes, options, main] = await Promise.all([
-      this.money.overview(),
-      this.netWorth.withHistory(),
-      this.forecast.month(),
-      this.incomes.list(),
-      this.budget.options(),
-      this.accounts.defaultAccount(),
-    ])
+    const [overview, netWorth, forecast, recurringIncomes, options, main, savingsGoals] =
+      await Promise.all([
+        this.money.overview(),
+        this.netWorth.withHistory(),
+        this.forecast.month(),
+        this.incomes.list(),
+        this.budget.options(),
+        this.accounts.defaultAccount(),
+        this.goals.list(),
+      ])
     return inertia.render('money', {
       overview,
       netWorth,
@@ -43,6 +48,7 @@ export default class MoneyController {
       recurringIncomes,
       accounts: options.accounts,
       defaultAccountId: main?.id ?? null,
+      savingsGoals,
     })
   }
 
@@ -107,6 +113,15 @@ export default class MoneyController {
   /**
    * Deletes a transaction typed by hand, or both legs of a transfer.
    */
+  async updateTransaction({ params, request, response, session }: HttpContext) {
+    const { amount, ...input } = await request.validateUsing(transactionUpdateValidator)
+    await db.transaction((trx) =>
+      this.transactions.update(Number(params.id), { ...input, amountCents: amount }, trx)
+    )
+    session.flash('success', 'Transaction modifiée')
+    return response.redirect().back()
+  }
+
   async destroyTransaction({ params, response, session }: HttpContext) {
     await db.transaction((trx) => this.transactions.deleteManual(Number(params.id), trx))
     session.flash('success', 'Transaction supprimée')

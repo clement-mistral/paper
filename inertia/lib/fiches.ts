@@ -1,4 +1,5 @@
 import {
+  Cake,
   Car,
   ChartLine,
   ChefHat,
@@ -6,8 +7,10 @@ import {
   FileText,
   House,
   Landmark,
+  Pill,
   ReceiptText,
   Repeat,
+  Stethoscope,
   WalletCards,
   type LucideIcon,
 } from 'lucide-react'
@@ -27,8 +30,11 @@ export const FICHE_TYPES = [
   'abonnements',
   'contrats',
   'factures',
+  'dates',
   'recettes',
   'ingredients',
+  'medicaments',
+  'soins',
 ] as const
 
 export type FicheType = (typeof FICHE_TYPES)[number]
@@ -93,6 +99,13 @@ export const ficheMeta: Record<
     icon: ReceiptText,
     description: 'Factures à payer et payées.',
   },
+  dates: {
+    label: 'Dates',
+    singular: 'Date',
+    domain: 'maison',
+    icon: Cake,
+    description: 'Anniversaires, fêtes et dates à ne pas oublier, rappelés chaque année.',
+  },
   recettes: {
     label: 'Recettes',
     singular: 'Recette',
@@ -106,6 +119,21 @@ export const ficheMeta: Record<
     domain: 'menu',
     icon: Carrot,
     description: 'Catalogue créé au fil des recettes : unités et basiques.',
+  },
+  medicaments: {
+    label: 'Médicaments',
+    singular: 'Médicament',
+    domain: 'sante',
+    icon: Pill,
+    description: 'Stock suivi avec une habitude, pharmacie et ordonnance : rien qu’à vous.',
+  },
+  soins: {
+    label: 'Soins',
+    singular: 'Soin',
+    domain: 'sante',
+    icon: Stethoscope,
+    description:
+      'Consultations, lunettes, dentiste : ce que la Sécu et la mutuelle doivent rembourser.',
   },
 }
 
@@ -128,11 +156,17 @@ export function ficheHref(type: FicheType): string {
       return urlFor('contracts.index')
     case 'factures':
       return urlFor('bills.index')
+    case 'dates':
+      return urlFor('household_dates.index')
     case 'recettes':
       return urlFor('recipes.index')
     case 'ingredients':
       return urlFor('ingredients.index')
     case 'logement':
       return urlFor('homes.index')
+    case 'medicaments':
+      return urlFor('medications.index')
+    case 'soins':
+      return urlFor('care.index')
   }
 }

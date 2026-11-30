@@ -12,6 +12,7 @@ import {
   extractTime,
 } from '#capture/extractors'
 import { numberField, pick, read, selectField, textField } from '#capture/fields'
+import { HEALTH_WORDS } from '#capture/health_words'
 import { normalize, type NormalizedInput } from '#capture/normalizer'
 import TaskService from '#domains/lists/services/task_service'
 import { taskValidator } from '#domains/lists/validators/task'
@@ -36,6 +37,8 @@ const PREFIX =
 const MEAL_WORDS = /\b(?:midi|soir|dejeuner|diner|souper|repas|manger|mange)\b/
 
 const DOMAIN_WORDS: Array<[Domain, RegExp]> = [
+  /** First: « rdv médecin pour la voiture » is rare, « appeler la mutuelle » is Santé. */
+  ['sante', HEALTH_WORDS],
   [
     'auto',
     /\b(?:voiture|garage|vidange|pneus?|controle technique|carrosserie|parebrise|permis|carte grise)\b/,
@@ -44,7 +47,7 @@ const DOMAIN_WORDS: Array<[Domain, RegExp]> = [
     'maison',
     /\b(?:plombier|electricien|ampoules?|menage|poubelles?|jardin|chaudiere|maison|appart(?:ement)?|linge|lessive|aspirateur|bricolage|syndic|proprio)\b/,
   ],
-  ['budget', /\b(?:banque|impots?|virement|compte|epargne|banquier|assurance|mutuelle)\b/],
+  ['budget', /\b(?:banque|impots?|virement|compte|epargne|banquier|assurance)\b/],
   ['menu', /\b(?:cuisine|frigo|congelateur|recette|four|repas)\b/],
 ]
 

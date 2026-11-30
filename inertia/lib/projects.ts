@@ -52,6 +52,7 @@ export const HUE_CLASSES: Record<Domain | 'mixed', string> = {
   maison: 'hero-maison',
   auto: 'hero-auto',
   menu: 'hero-menu',
+  sante: 'hero-sante',
 }
 
 const relative = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' })

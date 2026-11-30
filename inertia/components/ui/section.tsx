@@ -33,6 +33,11 @@ const tones: Record<SectionTone, { dot: string; surface: string; title: string }
     surface: 'bg-linear-to-br from-menu-soft/80 to-menu-soft/30 ring-menu/25',
     title: 'text-menu-ink',
   },
+  sante: {
+    dot: 'bg-sante ring-sante/20',
+    surface: 'bg-linear-to-br from-sante-soft/80 to-sante-soft/30 ring-sante/25',
+    title: 'text-sante-ink',
+  },
   warning: {
     dot: 'bg-warning-bar ring-warning-bar/20',
     surface: 'bg-linear-to-br from-warning-soft/80 to-warning-soft/30 ring-warning-bar/30',
