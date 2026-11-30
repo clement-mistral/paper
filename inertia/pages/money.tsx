@@ -24,6 +24,7 @@ import ColumnChart from '~/components/charts/column_chart'
 import LineChart from '~/components/charts/line_chart'
 import { AllocationBar } from '~/components/domain/portfolio_parts'
 import TransactionTable from '~/components/domain/transaction_table'
+import SavingsGoalsSection from '~/components/domain/savings_goals_section'
 import Page, { HeroLights } from '~/components/ui/page'
 import ProgressRing from '~/components/ui/progress_ring'
 import Section from '~/components/ui/section'
@@ -42,6 +43,7 @@ import type {
   MoneyOverview,
   NetWorthHistory,
   RecurringIncomeRow,
+  SavingsGoalRow,
 } from '#shared/types/budget'
 import type { InertiaProps } from '~/types'
 
@@ -629,6 +631,7 @@ export default function Money({
   recurringIncomes,
   accounts,
   defaultAccountId,
+  savingsGoals,
 }: InertiaProps<{
   overview: MoneyOverview
   netWorth: NetWorthHistory
@@ -636,6 +639,7 @@ export default function Money({
   recurringIncomes: RecurringIncomeRow[]
   accounts: Array<{ id: number; name: string }>
   defaultAccountId: number | null
+  savingsGoals: SavingsGoalRow[]
 }>) {
   const hasHistory = netWorth.history.length >= 2
 
@@ -690,6 +694,8 @@ export default function Money({
         </Section>
 
         <NetWorthTile netWorth={netWorth} className="lg:col-span-4" />
+
+        <SavingsGoalsSection goals={savingsGoals} className="lg:col-span-12" />
 
         <RecurringIncomes
           incomes={recurringIncomes}

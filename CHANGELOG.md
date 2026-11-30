@@ -31,6 +31,10 @@ Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
   fêtes… Elles reviennent chaque année, dans l'Agenda, sur Aujourd'hui,
   dans votre calendrier et dans les rappels (quelques jours avant, la
   veille et le jour même). Avec l'année de naissance, Paper affiche l'âge.
+- Objectifs d'épargne (Argent → « Objectifs d'épargne ») : « Vacances,
+  2 000 € pour juillet ». Notez ce que vous mettez de côté (ou reprenez) ;
+  Paper montre où vous en êtes et combien mettre chaque mois pour y
+  arriver à temps, objectif par objectif et en tout.
 
 ### Modifié
 

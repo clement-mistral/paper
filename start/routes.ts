@@ -55,6 +55,20 @@ router
       })
       .prefix('argent/revenus')
       .where('id', router.matchers.number())
+    router
+      .group(() => {
+        const ctl = controllers.SavingsGoals
+        router.post('/', [ctl, 'store']).as('savings_goals.store')
+        router.put(':id', [ctl, 'update']).as('savings_goals.update')
+        router.delete(':id', [ctl, 'destroy']).as('savings_goals.destroy')
+        router.post(':id/versements', [ctl, 'storeEntry']).as('savings_goals.entries.store')
+        router
+          .delete(':id/versements/:entryId', [ctl, 'destroyEntry'])
+          .as('savings_goals.entries.destroy')
+      })
+      .prefix('argent/objectifs')
+      .where('id', router.matchers.number())
+      .where('entryId', router.matchers.number())
     router.post('argent/virement', [controllers.Money, 'storeTransfer']).as('money.transfer.store')
     router
       .put('argent/transactions/:id', [controllers.Money, 'updateTransaction'])

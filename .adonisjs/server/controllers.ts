@@ -42,6 +42,7 @@ export const controllers = {
   RecurringIncomes: () => import('#controllers/recurring_incomes_controller'),
   Reports: () => import('#controllers/reports_controller'),
   Reviews: () => import('#controllers/reviews_controller'),
+  SavingsGoals: () => import('#controllers/savings_goals_controller'),
   Search: () => import('#controllers/search_controller'),
   Session: () => import('#controllers/session_controller'),
   Subscriptions: () => import('#controllers/subscriptions_controller'),

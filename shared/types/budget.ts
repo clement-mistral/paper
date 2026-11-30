@@ -364,3 +364,23 @@ export type MoneyForecast = {
   /** Dated events to come, in order. */
   upcoming: ForecastEvent[]
 }
+
+/** A savings goal, with where it stands and the effort it asks. */
+export type SavingsGoalRow = {
+  id: number
+  label: string
+  targetCents: number
+  /** `YYYY-MM`, the month to reach it by, or none. */
+  targetMonth: string | null
+  savedCents: number
+  leftCents: number
+  reached: boolean
+  /** Months left until the target month, this one included; null without one. */
+  monthsLeft: number | null
+  /** What to set aside each month to make it; null without a month or once reached. */
+  monthlyCents: number | null
+  /** The target month is past and it is not reached. */
+  late: boolean
+  /** Latest first. */
+  entries: Array<{ id: number; amountCents: number; occurredOn: string }>
+}

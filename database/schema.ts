@@ -1188,6 +1188,42 @@ export class ReviewReminderSettingSchema extends BaseModel {
   declare userId: number | null
 }
 
+export class SavingsGoalEntrySchema extends BaseModel {
+  static $columns = ['amountCents', 'createdAt', 'createdById', 'id', 'occurredOn', 'savingsGoalId', 'updatedAt'] as const
+  $columns = SavingsGoalEntrySchema.$columns
+  @column()
+  declare amountCents: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdById: number | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column.date()
+  declare occurredOn: DateTime
+  @column()
+  declare savingsGoalId: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class SavingsGoalSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'label', 'targetCents', 'targetOn', 'updatedAt'] as const
+  $columns = SavingsGoalSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare label: string
+  @column()
+  declare targetCents: number
+  @column.date()
+  declare targetOn: DateTime | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class ShoppingItemSchema extends BaseModel {
   static $columns = ['addedById', 'checkedAt', 'checkedById', 'createdAt', 'id', 'ingredientId', 'label', 'quantity', 'reason', 'reasonDomain', 'sourceId', 'sourceType', 'unit', 'updatedAt'] as const
   $columns = ShoppingItemSchema.$columns

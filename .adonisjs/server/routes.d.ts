@@ -21,6 +21,11 @@ export type ScannedRoutes = {
     'recurring_incomes.store': { paramsTuple?: []; params?: {} }
     'recurring_incomes.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'recurring_incomes.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'savings_goals.store': { paramsTuple?: []; params?: {} }
+    'savings_goals.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'savings_goals.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'savings_goals.entries.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'savings_goals.entries.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
     'money.transfer.store': { paramsTuple?: []; params?: {} }
     'money.transactions.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'money.transactions.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -442,6 +447,8 @@ export type ScannedRoutes = {
     'invitations.accept': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'money.income.store': { paramsTuple?: []; params?: {} }
     'recurring_incomes.store': { paramsTuple?: []; params?: {} }
+    'savings_goals.store': { paramsTuple?: []; params?: {} }
+    'savings_goals.entries.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'money.transfer.store': { paramsTuple?: []; params?: {} }
     'shopping.store': { paramsTuple?: []; params?: {} }
     'shopping.prepare.store': { paramsTuple?: []; params?: {} }
@@ -509,6 +516,7 @@ export type ScannedRoutes = {
   }
   PUT: {
     'recurring_incomes.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'savings_goals.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'money.transactions.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'newspapers.sources.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -542,6 +550,8 @@ export type ScannedRoutes = {
   }
   DELETE: {
     'recurring_incomes.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'savings_goals.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'savings_goals.entries.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
     'money.transactions.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'shopping.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'shopping.clear': { paramsTuple?: []; params?: {} }

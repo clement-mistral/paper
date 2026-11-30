@@ -53,6 +53,23 @@ export const transactionUpdateValidator = vine.create({
   accountId: accountId().nullable(),
 })
 
+/** A savings goal: what for, how much, by which month (or none). */
+export const savingsGoalValidator = vine.create({
+  label: vine.string().trim().minLength(1).maxLength(120),
+  target: euros(),
+  targetMonth: vine
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .nullable()
+    .optional(),
+})
+
+/** Money set aside for a goal, or taken back (`withdraw`). */
+export const savingsEntryValidator = vine.create({
+  amount: euros(),
+  withdraw: vine.boolean().optional(),
+})
+
 /** A recurring income: an amount on a day of each month. */
 export const recurringIncomeValidator = vine.create({
   label: vine.string().trim().minLength(1).maxLength(120),

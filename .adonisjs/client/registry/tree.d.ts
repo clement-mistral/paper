@@ -39,6 +39,15 @@ export interface ApiDefinition {
     update: typeof routes['recurring_incomes.update']
     destroy: typeof routes['recurring_incomes.destroy']
   }
+  savingsGoals: {
+    store: typeof routes['savings_goals.store']
+    update: typeof routes['savings_goals.update']
+    destroy: typeof routes['savings_goals.destroy']
+    entries: {
+      store: typeof routes['savings_goals.entries.store']
+      destroy: typeof routes['savings_goals.entries.destroy']
+    }
+  }
   lists: typeof routes['lists']
   shopping: {
     store: typeof routes['shopping.store']

@@ -110,6 +110,36 @@ const routes = {
     tokens: [[0,"argent"],[0,"revenus"],[1,"id"]],
     types: placeholder as Registry['recurring_incomes.destroy']['types'],
   },
+  'savings_goals.store': {
+    methods: ["POST"],
+    pattern: '/argent/objectifs',
+    tokens: [[0,"argent"],[0,"objectifs"]],
+    types: placeholder as Registry['savings_goals.store']['types'],
+  },
+  'savings_goals.update': {
+    methods: ["PUT"],
+    pattern: '/argent/objectifs/:id',
+    tokens: [[0,"argent"],[0,"objectifs"],[1,"id"]],
+    types: placeholder as Registry['savings_goals.update']['types'],
+  },
+  'savings_goals.destroy': {
+    methods: ["DELETE"],
+    pattern: '/argent/objectifs/:id',
+    tokens: [[0,"argent"],[0,"objectifs"],[1,"id"]],
+    types: placeholder as Registry['savings_goals.destroy']['types'],
+  },
+  'savings_goals.entries.store': {
+    methods: ["POST"],
+    pattern: '/argent/objectifs/:id/versements',
+    tokens: [[0,"argent"],[0,"objectifs"],[1,"id"],[0,"versements"]],
+    types: placeholder as Registry['savings_goals.entries.store']['types'],
+  },
+  'savings_goals.entries.destroy': {
+    methods: ["DELETE"],
+    pattern: '/argent/objectifs/:id/versements/:entryId',
+    tokens: [[0,"argent"],[0,"objectifs"],[1,"id"],[0,"versements"],[1,"entryId"]],
+    types: placeholder as Registry['savings_goals.entries.destroy']['types'],
+  },
   'money.transfer.store': {
     methods: ["POST"],
     pattern: '/argent/virement',

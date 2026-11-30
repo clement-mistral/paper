@@ -229,6 +229,71 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/recurring_incomes_controller').default['destroy']>>>
     }
   }
+  'savings_goals.store': {
+    methods: ["POST"]
+    pattern: '/argent/objectifs'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/budget/validators/money').savingsGoalValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#domains/budget/validators/money').savingsGoalValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'savings_goals.update': {
+    methods: ["PUT"]
+    pattern: '/argent/objectifs/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/budget/validators/money').savingsGoalValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/budget/validators/money').savingsGoalValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'savings_goals.destroy': {
+    methods: ["DELETE"]
+    pattern: '/argent/objectifs/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['destroy']>>>
+    }
+  }
+  'savings_goals.entries.store': {
+    methods: ["POST"]
+    pattern: '/argent/objectifs/:id/versements'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#domains/budget/validators/money').savingsEntryValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#domains/budget/validators/money').savingsEntryValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['storeEntry']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['storeEntry']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['storeEntry']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'savings_goals.entries.destroy': {
+    methods: ["DELETE"]
+    pattern: '/argent/objectifs/:id/versements/:entryId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; entryId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['destroyEntry']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['destroyEntry']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/savings_goals_controller').default['destroyEntry']>>>
+    }
+  }
   'money.transfer.store': {
     methods: ["POST"]
     pattern: '/argent/virement'
