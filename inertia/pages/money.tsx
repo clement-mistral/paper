@@ -11,9 +11,12 @@ import {
   CalendarClock,
   Gauge,
   Landmark,
+  Minus,
   Pencil,
+  PiggyBank,
   Plus,
   Trash2,
+  Wallet,
 } from 'lucide-react'
 import AppShell from '~/layouts/app_shell'
 import Button, { buttonClasses } from '~/components/ui/button'
@@ -26,10 +29,10 @@ import { AllocationBar } from '~/components/domain/portfolio_parts'
 import TransactionTable from '~/components/domain/transaction_table'
 import SavingsGoalsSection from '~/components/domain/savings_goals_section'
 import Page, { HeroLights } from '~/components/ui/page'
-import ProgressRing from '~/components/ui/progress_ring'
 import Section from '~/components/ui/section'
 import { urlFor } from '~/client'
 import { cn } from '~/lib/cn'
+import { useOpenCapture } from '~/lib/capture'
 import {
   formatAmount,
   formatAxisAmount,
@@ -37,13 +40,15 @@ import {
   formatMonthLong,
   formatMonthShort,
 } from '~/lib/format'
-import type {
-  EnvelopeSummary,
-  MoneyForecast,
-  MoneyOverview,
-  NetWorthHistory,
-  RecurringIncomeRow,
-  SavingsGoalRow,
+import {
+  budgetWindowLabel,
+  type EnvelopeSummary,
+  type MoneyForecast,
+  type MoneyOverview,
+  type MoneyTab,
+  type NetWorthHistory,
+  type RecurringIncomeRow,
+  type SavingsGoalRow,
 } from '#shared/types/budget'
 import type { InertiaProps } from '~/types'
 
@@ -61,14 +66,14 @@ const signed = (cents: number) => `${cents >= 0 ? '+' : '−'}${formatAmount(Mat
 const PROJECTION_FROM_DAY = 5
 
 /**
- * The month at a glance: what is left to spend (ring), the pace of the
- * spending against the pace of the month, where it leads at the end of
- * the month, and the money in and out.
+ * The month at a glance: what is left to spend, whether the spending runs
+ * ahead of the month, and the money in and out.
  */
 function MonthHero({ overview, className }: { overview: MoneyOverview; className?: string }) {
   const now = new Date()
   const day = now.getDate()
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+  const daysLeft = daysInMonth - day
   const monthRatio = day / daysInMonth
   const budget = overview.budgetedThisMonthCents
   const spent = overview.spentThisMonthCents
@@ -84,7 +89,7 @@ function MonthHero({ overview, className }: { overview: MoneyOverview; className
       : spentRatio > 1
         ? { label: 'Budget dépassé', tone: 'bg-[#ffd2cd] text-[#7a1d17]' }
         : spentRatio > monthRatio + 0.08
-          ? { label: 'Plus vite que le mois', tone: 'bg-[#ffe1a6] text-[#5c3a00]' }
+          ? { label: 'Plus vite que prévu', tone: 'bg-[#ffe1a6] text-[#5c3a00]' }
           : { label: 'Dans les clous', tone: 'bg-white text-[#04573d]' }
 
   return (
@@ -96,17 +101,10 @@ function MonthHero({ overview, className }: { overview: MoneyOverview; className
       )}
     >
       <HeroLights />
-      <div className="flex flex-wrap items-center gap-5">
-        {budget > 0 && (
-          <ProgressRing value={spentRatio}>
-            <span className={cn('font-bold tabular-nums', spentRatio >= 1 ? 'text-sm' : 'text-lg')}>
-              {spentRatio > 9.99 ? '+999 %' : `${Math.round(spentRatio * 100)} %`}
-            </span>
-          </ProgressRing>
-        )}
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1 basis-56">
           <p className="text-[11px] font-semibold tracking-[0.18em] text-white/85 uppercase">
-            Ce mois-ci · {month}
+            {month} · encore {daysLeft} jour{daysLeft > 1 ? 's' : ''}
           </p>
           <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
             {budget > 0
@@ -135,63 +133,42 @@ function MonthHero({ overview, className }: { overview: MoneyOverview; className
       </div>
 
       {budget > 0 && (
-        <div className="flex flex-col gap-1.5">
+        <div
+          className="relative h-2.5 rounded-full bg-white/20"
+          role="img"
+          aria-label={`${Math.round(spentRatio * 100)} % du budget dépensé, ${Math.round(monthRatio * 100)} % du mois écoulé`}
+          title="Le trait marque aujourd’hui : la barre devrait rester derrière."
+        >
           <div
-            className="relative h-2.5 rounded-full bg-white/20"
-            role="img"
-            aria-label={`${Math.round(spentRatio * 100)} % du budget dépensé, ${Math.round(monthRatio * 100)} % du mois écoulé`}
-          >
-            <div
-              className="h-full rounded-full bg-white"
-              style={{ width: `${Math.min(100, spentRatio * 100)}%` }}
-            />
-            <span
-              aria-hidden="true"
-              className="absolute -top-1.5 h-5.5 w-0.5 rounded-full bg-[#a5f3fc] shadow"
-              style={{ left: `${monthRatio * 100}%` }}
-            />
-          </div>
-          <p className="flex justify-between gap-3 text-label text-white/85">
-            <span>Dépensé</span>
-            <span>
-              <span
-                aria-hidden="true"
-                className="mr-1 inline-block size-2 rounded-full bg-[#a5f3fc]"
-              />
-              jour {day} sur {daysInMonth}
-            </span>
-          </p>
+            className="h-full rounded-full bg-white"
+            style={{ width: `${Math.min(100, spentRatio * 100)}%` }}
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -top-1.5 h-5.5 w-0.5 rounded-full bg-[#a5f3fc] shadow"
+            style={{ left: `${monthRatio * 100}%` }}
+          />
         </div>
       )}
 
-      <div className="grid gap-2 sm:grid-cols-3">
-        <div className="rounded-card bg-black/15 px-4 py-3 backdrop-blur">
-          <p className="flex items-center gap-1.5 text-label text-white/85">
-            <ArrowDownLeft size={14} strokeWidth={2} aria-hidden="true" />
-            Entré
-          </p>
-          <p className="text-lg font-bold tabular-nums">
-            {formatAmount(overview.incomeThisMonthCents)}
-          </p>
+      <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <div className="flex items-center gap-1.5">
+          <ArrowDownLeft size={14} strokeWidth={2} aria-hidden="true" className="text-white/85" />
+          <dt className="text-white/85">Entré</dt>
+          <dd className="font-bold tabular-nums">{formatAmount(overview.incomeThisMonthCents)}</dd>
         </div>
-        <div className="rounded-card bg-black/15 px-4 py-3 backdrop-blur">
-          <p className="flex items-center gap-1.5 text-label text-white/85">
-            <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
-            Sorti
-          </p>
-          <p className="text-lg font-bold tabular-nums">{formatAmount(spent)}</p>
+        <div className="flex items-center gap-1.5">
+          <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" className="text-white/85" />
+          <dt className="text-white/85">Sorti</dt>
+          <dd className="font-bold tabular-nums">{formatAmount(spent)}</dd>
         </div>
-        <div className="rounded-card bg-black/15 px-4 py-3 backdrop-blur">
-          <p className="text-label text-white/85">
-            {day >= PROJECTION_FROM_DAY ? 'À ce rythme, fin du mois' : 'Solde du mois'}
-          </p>
-          <p className="text-lg font-bold tabular-nums">
-            {day >= PROJECTION_FROM_DAY
-              ? `${formatAmount(projected)} dépensés`
-              : signed(overview.incomeThisMonthCents - spent)}
-          </p>
-        </div>
-      </div>
+        {day >= PROJECTION_FROM_DAY && (
+          <div className="flex items-center gap-1.5">
+            <dt className="text-white/85">À ce rythme, fin du mois</dt>
+            <dd className="font-bold tabular-nums">{formatAmount(projected)}</dd>
+          </div>
+        )}
+      </dl>
     </section>
   )
 }
@@ -558,15 +535,19 @@ function RecurringIncomes({
   )
 }
 
+/** How far an envelope is into its budget. */
+function envelopeState(envelope: EnvelopeSummary) {
+  const ratio = envelope.allowanceCents > 0 ? envelope.spentCents / envelope.allowanceCents : 0
+  return { ratio, state: ratio > 1 ? 'over' : ratio >= 0.85 ? 'close' : 'ok' }
+}
+
 /**
- * One envelope as a card: what is left, a gauge that turns orange from
- * 85 % and red past the budget.
+ * One envelope with a budget: what is left over its window, a gauge that
+ * turns orange from 85 % and red past the budget.
  */
 function EnvelopeCard({ envelope }: { envelope: EnvelopeSummary }) {
-  const { spentCents, monthlyBudgetCents } = envelope
-  const ratio = monthlyBudgetCents > 0 ? spentCents / monthlyBudgetCents : 0
-  const state =
-    monthlyBudgetCents === 0 ? 'none' : ratio > 1 ? 'over' : ratio >= 0.85 ? 'close' : 'ok'
+  const { spentCents, allowanceCents, budgetMonths } = envelope
+  const { ratio, state } = envelopeState(envelope)
   return (
     <Link
       route="envelopes.show"
@@ -581,50 +562,154 @@ function EnvelopeCard({ envelope }: { envelope: EnvelopeSummary }) {
       )}
     >
       <span className="flex items-baseline justify-between gap-2">
-        <span className="truncate text-sm font-semibold text-ink">{envelope.name}</span>
+        <span className="flex min-w-0 items-baseline gap-1.5">
+          <span className="truncate text-sm font-semibold text-ink">{envelope.name}</span>
+          {budgetMonths > 1 && (
+            <span
+              className="shrink-0 rounded-full bg-budget-soft px-1.5 text-[11px] font-medium text-budget-ink"
+              title={`Budget lissé : ${formatAmount(envelope.monthlyBudgetCents)} par mois, compté sur les ${budgetMonths} derniers mois`}
+            >
+              {budgetMonths} mois
+            </span>
+          )}
+        </span>
         <span className="shrink-0 text-label text-muted tabular-nums">
-          {formatAmount(spentCents)}
-          {monthlyBudgetCents > 0 && ` / ${formatAmount(monthlyBudgetCents)}`}
+          {formatAmount(spentCents)} / {formatAmount(allowanceCents)}
         </span>
       </span>
-      {monthlyBudgetCents > 0 ? (
-        <>
-          <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-callout">
-            <span
-              className={cn(
-                'block h-full rounded-full',
-                state === 'over' ? 'bg-danger' : state === 'close' ? 'bg-warning-bar' : 'bg-budget'
-              )}
-              style={{ width: `${Math.min(100, ratio * 100)}%` }}
-            />
-          </span>
-          <span
-            className={cn(
-              'text-label font-medium',
-              state === 'over'
-                ? 'text-danger'
-                : state === 'close'
-                  ? 'text-warning'
-                  : 'text-budget-ink'
-            )}
-          >
-            {state === 'over'
-              ? `${formatAmount(spentCents - monthlyBudgetCents)} de trop`
-              : `reste ${formatAmount(monthlyBudgetCents - spentCents)}`}
-          </span>
-        </>
-      ) : (
-        <span className="text-label text-muted">sans budget</span>
-      )}
+      <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-callout">
+        <span
+          className={cn(
+            'block h-full rounded-full',
+            state === 'over' ? 'bg-danger' : state === 'close' ? 'bg-warning-bar' : 'bg-budget'
+          )}
+          style={{ width: `${Math.min(100, ratio * 100)}%` }}
+        />
+      </span>
+      <span
+        className={cn(
+          'text-label font-medium',
+          state === 'over' ? 'text-danger' : state === 'close' ? 'text-warning' : 'text-budget-ink'
+        )}
+      >
+        {state === 'over'
+          ? `${formatAmount(spentCents - allowanceCents)} de trop`
+          : `reste ${formatAmount(allowanceCents - spentCents)}`}
+        {budgetMonths > 1 && (
+          <span className="font-normal text-muted"> {budgetWindowLabel(budgetMonths)}</span>
+        )}
+      </span>
     </Link>
   )
 }
 
 /**
- * « Argent »: the month (left to spend, pace, projection) beside net
- * worth, then the envelopes as cards, the charts and the transactions.
+ * The envelopes with a budget, the ones that need a look first; those
+ * without one on a single line.
+ */
+function BudgetSection({
+  envelopes,
+  className,
+}: {
+  envelopes: EnvelopeSummary[]
+  className?: string
+}) {
+  const budgeted = envelopes
+    .filter((envelope) => envelope.monthlyBudgetCents > 0)
+    .sort((a, b) => envelopeState(b).ratio - envelopeState(a).ratio)
+  const free = envelopes.filter(
+    (envelope) => envelope.monthlyBudgetCents === 0 && envelope.monthSpentCents !== 0
+  )
+  return (
+    <Section
+      title="Budget"
+      action={{ label: 'Gérer les enveloppes', href: urlFor('envelopes.index') }}
+      className={className}
+    >
+      {envelopes.length === 0 ? (
+        <p className="text-sm text-muted">
+          Les enveloppes répartissent votre budget : Courses, Carburant, Resto…{' '}
+          <Link route="envelopes.create" className="font-medium text-budget-ink underline">
+            Créer une enveloppe
+          </Link>
+        </p>
+      ) : (
+        <>
+          {budgeted.length > 0 && (
+            <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {budgeted.map((envelope) => (
+                <li key={envelope.id}>
+                  <EnvelopeCard envelope={envelope} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {free.length > 0 && (
+            <p className="flex flex-wrap items-center gap-1.5 text-label text-muted">
+              <span>Sans budget ce mois-ci :</span>
+              {free.map((envelope) => (
+                <Link
+                  key={envelope.id}
+                  route="envelopes.show"
+                  routeParams={{ id: envelope.id }}
+                  className="rounded-full bg-surface/85 px-2 py-0.5 text-ink ring-1 ring-border/70 hover:ring-budget/40"
+                >
+                  {envelope.name}{' '}
+                  <span className="tabular-nums">{formatAmount(envelope.monthSpentCents)}</span>
+                </Link>
+              ))}
+            </p>
+          )}
+          {budgeted.length > 0 && !budgeted.some((envelope) => envelope.budgetMonths > 1) && (
+            <p className="text-label text-muted">
+              Une dépense qui ne tombe pas chaque mois (pleins, factures) ? Lissez son enveloppe sur
+              plusieurs mois depuis « Modifier ».
+            </p>
+          )}
+        </>
+      )}
+    </Section>
+  )
+}
+
+const VIEWS: Array<{ key: MoneyTab; label: string; icon: typeof Wallet }> = [
+  { key: 'mois', label: 'Ce mois-ci', icon: Wallet },
+  { key: 'epargne', label: 'Épargne', icon: PiggyBank },
+  { key: 'revenus', label: 'Revenus', icon: Banknote },
+]
+
+/** The three views of « Argent », kept in the URL. */
+function MoneyTabs({ view }: { view: MoneyTab }) {
+  return (
+    <nav aria-label="Vues d’Argent" className="glass w-fit p-1.5">
+      <div className="flex gap-1 rounded-control bg-callout p-1">
+        {VIEWS.map(({ key, label, icon: Icon }) => (
+          <Link
+            key={key}
+            href={key === 'mois' ? urlFor('money') : `${urlFor('money')}?vue=${key}`}
+            preserveScroll
+            aria-current={view === key ? 'page' : undefined}
+            className={cn(
+              'inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3 text-label font-semibold transition-colors',
+              view === key ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink'
+            )}
+          >
+            <Icon size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            {label}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
+/**
+ * « Argent », in three views: the month (what is left, the forecast, the
+ * budget, the latest transactions), savings (net worth and goals), and
+ * the regular incomes.
  */
 export default function Money({
+  view,
   overview,
   netWorth,
   forecast,
@@ -633,6 +718,7 @@ export default function Money({
   defaultAccountId,
   savingsGoals,
 }: InertiaProps<{
+  view: MoneyTab
   overview: MoneyOverview
   netWorth: NetWorthHistory
   forecast: MoneyForecast
@@ -641,7 +727,12 @@ export default function Money({
   defaultAccountId: number | null
   savingsGoals: SavingsGoalRow[]
 }>) {
+  const openCapture = useOpenCapture()
   const hasHistory = netWorth.history.length >= 2
+  const monthlyBudget = overview.envelopes.reduce(
+    (total, envelope) => total + envelope.monthlyBudgetCents,
+    0
+  )
 
   return (
     <Page
@@ -651,7 +742,15 @@ export default function Money({
       description="Chaque euro, d’où qu’il vienne."
       actions={
         <>
-          <Link route="money.income" className={buttonClasses('primary')}>
+          <button
+            type="button"
+            onClick={() => openCapture('Une dépense : « courses 54,20 € », « resto 38 € hier »…')}
+            className={buttonClasses('primary')}
+          >
+            <Minus size={15} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            Dépense
+          </button>
+          <Link route="money.income" className={buttonClasses('secondary')}>
             <Plus size={15} strokeWidth={ICON_STROKE} aria-hidden="true" />
             Entrée
           </Link>
@@ -666,107 +765,93 @@ export default function Money({
         </>
       }
     >
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <MonthHero overview={overview} className="lg:col-span-8" />
-        <ForecastTile forecast={forecast} className="lg:col-span-4" />
+      <MoneyTabs view={view} />
 
-        <Section
-          title="Enveloppes"
-          action={{ label: 'Gérer', href: urlFor('envelopes.index') }}
-          className="lg:col-span-8"
-        >
-          {overview.envelopes.length === 0 ? (
-            <p className="text-sm text-muted">
-              Les enveloppes répartissent votre budget mensuel : Courses, Carburant, Resto…{' '}
-              <Link route="envelopes.create" className="font-medium text-budget-ink underline">
-                Créer une enveloppe
-              </Link>
-            </p>
-          ) : (
-            <ul className="grid gap-2.5 sm:grid-cols-2">
-              {overview.envelopes.map((envelope) => (
-                <li key={envelope.id}>
-                  <EnvelopeCard envelope={envelope} />
-                </li>
-              ))}
-            </ul>
+      {view === 'mois' && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <MonthHero overview={overview} className="lg:col-span-8" />
+          <ForecastTile forecast={forecast} className="lg:col-span-4" />
+
+          <BudgetSection envelopes={overview.envelopes} className="lg:col-span-12" />
+
+          <Section
+            title="Dernières transactions"
+            action={{ label: 'Tout voir et chercher', href: urlFor('money.transactions') }}
+            className="min-w-0 lg:col-span-12"
+          >
+            <TransactionTable
+              transactions={overview.transactions}
+              allowDelete
+              options={{
+                accounts,
+                envelopes: overview.envelopes.map(({ id, name }) => ({ id, name })),
+              }}
+            />
+          </Section>
+
+          <Section title="Dépenses par mois" className="min-w-0 lg:col-span-12">
+            <ColumnChart
+              title="Dépenses des 12 derniers mois"
+              domain="budget"
+              data={overview.monthlySpending.map(({ month, cents }) => ({
+                key: month,
+                label: formatMonthShort(month),
+                detail: formatMonthLong(month),
+                value: cents,
+              }))}
+              format={formatAmount}
+              formatAxis={formatAxisAmount}
+              reference={
+                monthlyBudget > 0
+                  ? {
+                      value: monthlyBudget,
+                      label: `Budget par mois : ${formatAmount(monthlyBudget)}`,
+                    }
+                  : undefined
+              }
+            />
+          </Section>
+        </div>
+      )}
+
+      {view === 'epargne' && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <NetWorthTile
+            netWorth={netWorth}
+            className={hasHistory ? 'lg:col-span-4' : 'lg:col-span-12'}
+          />
+          {hasHistory && (
+            <Section title="Patrimoine sur 12 mois" className="min-w-0 lg:col-span-8">
+              <LineChart
+                title="Patrimoine sur 12 mois"
+                domain="budget"
+                data={netWorth.history.map((point, index) => ({
+                  key: point.date,
+                  date: point.date,
+                  value: point.cents,
+                  detail:
+                    index === netWorth.history.length - 1
+                      ? 'Aujourd’hui'
+                      : `Fin ${formatMonthLong(point.date.slice(0, 7)).toLowerCase()}`,
+                }))}
+                format={formatAmount}
+                formatAxis={formatAxisAmount}
+                formatTick={(date) => formatMonthShort(date.slice(0, 7))}
+                tableHeader={['Fin de mois', 'Patrimoine']}
+              />
+            </Section>
           )}
-        </Section>
+          <SavingsGoalsSection goals={savingsGoals} className="lg:col-span-12" />
+        </div>
+      )}
 
-        <NetWorthTile netWorth={netWorth} className="lg:col-span-4" />
-
-        <SavingsGoalsSection goals={savingsGoals} className="lg:col-span-12" />
-
+      {view === 'revenus' && (
         <RecurringIncomes
           incomes={recurringIncomes}
           accounts={accounts}
           defaultAccountId={defaultAccountId}
-          className="lg:col-span-12"
         />
-
-        <Section
-          title="Dépenses par mois"
-          className={hasHistory ? 'min-w-0 lg:col-span-7' : 'min-w-0 lg:col-span-12'}
-        >
-          <ColumnChart
-            title="Dépenses des 12 derniers mois"
-            domain="budget"
-            data={overview.monthlySpending.map(({ month, cents }) => ({
-              key: month,
-              label: formatMonthShort(month),
-              detail: formatMonthLong(month),
-              value: cents,
-            }))}
-            format={formatAmount}
-            formatAxis={formatAxisAmount}
-            reference={
-              overview.budgetedThisMonthCents > 0
-                ? {
-                    value: overview.budgetedThisMonthCents,
-                    label: `Budget mensuel : ${formatAmount(overview.budgetedThisMonthCents)}`,
-                  }
-                : undefined
-            }
-          />
-        </Section>
-
-        {hasHistory && (
-          <Section title="Patrimoine sur 12 mois" className="min-w-0 lg:col-span-5">
-            <LineChart
-              title="Patrimoine sur 12 mois"
-              domain="budget"
-              data={netWorth.history.map((point, index) => ({
-                key: point.date,
-                date: point.date,
-                value: point.cents,
-                detail:
-                  index === netWorth.history.length - 1
-                    ? 'Aujourd’hui'
-                    : `Fin ${formatMonthLong(point.date.slice(0, 7)).toLowerCase()}`,
-              }))}
-              format={formatAmount}
-              formatAxis={formatAxisAmount}
-              formatTick={(date) => formatMonthShort(date.slice(0, 7))}
-              tableHeader={['Fin de mois', 'Patrimoine']}
-            />
-          </Section>
-        )}
-
-        <Section
-          title="Dernières transactions"
-          action={{ label: 'Tout voir et chercher', href: urlFor('money.transactions') }}
-          className="min-w-0 lg:col-span-12"
-        >
-          <TransactionTable
-            transactions={overview.transactions}
-            allowDelete
-            options={{
-              accounts,
-              envelopes: overview.envelopes.map(({ id, name }) => ({ id, name })),
-            }}
-          />
-        </Section>
-      </div>
+      )}
     </Page>
   )
 }

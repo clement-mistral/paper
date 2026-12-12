@@ -6,7 +6,7 @@
    icons). The accent (primary actions, active navigation, focus,
    selection) takes the colour of the app shown: its own for the apps
    that cross the domains (Aujourd'hui indigo, Agenda cyan, Listes
-   fuchsia, Bilan rose, Projets lime, the rest slate), a domain's on its
+   fuchsia, Bilan rose, the rest slate), a domain's on its
    pages. A dark theme follows the system
    setting; the Journal and the Compte rendu stay black on white
    (`.theme-paper`). Every text pair is ≥ 4.5:1 in both themes, also on
@@ -61,10 +61,6 @@
   --color-review-ink: #9f1239;
   --color-review-soft: #ffe4e6;
   --color-review-bright: #f43f5e;
-  --color-projects: #4d7c0f;
-  --color-projects-ink: #3f6212;
-  --color-projects-soft: #ecfccb;
-  --color-projects-bright: #84cc16;
   --color-neutral: #475569;
   --color-neutral-ink: #334155;
   --color-neutral-soft: #e2e8f0;
@@ -147,10 +143,6 @@
     --color-review-ink: #fda4af;
     --color-review-soft: #40161f;
     --color-review-bright: #fb7185;
-    --color-projects: #a3e635;
-    --color-projects-ink: #bef264;
-    --color-projects-soft: #26330f;
-    --color-projects-bright: #a3e635;
     --color-neutral: #94a3b8;
     --color-neutral-ink: #cbd5e1;
     --color-neutral-soft: #252a33;
@@ -221,12 +213,6 @@
   --color-accent-ink: var(--color-review-ink);
   --color-accent-soft: var(--color-review-soft);
   --color-accent-bright: var(--color-review-bright);
-}
-[data-app='projects'] {
-  --color-accent: var(--color-projects);
-  --color-accent-ink: var(--color-projects-ink);
-  --color-accent-soft: var(--color-projects-soft);
-  --color-accent-bright: var(--color-projects-bright);
 }
 [data-app='neutral'] {
   --color-accent: var(--color-neutral);

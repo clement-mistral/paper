@@ -15,6 +15,7 @@ import AgendaView from '#views/agenda_view'
 import MoneyView from '#views/money_view'
 import { fromIsoDate, toIsoDate, today } from '#support/dates'
 import { formatAmount, formatDate, formatKm, formatLongDate, formatNumber } from '#support/format'
+import { budgetWindowLabel } from '#shared/types/budget'
 import type { CaptureAnswer } from '#shared/types/capture'
 
 const QUESTION_START =
@@ -209,9 +210,15 @@ export default class Questions implements QuestionHandler {
         { label: 'Dépensé', value: formatAmount(totalCents), domain: 'budget' },
       ]
       if (detail.monthlyBudgetCents > 0 && period.label === 'ce mois-ci') {
+        const span = budgetWindowLabel(detail.budgetMonths)
         lines.push(
-          { label: 'Budget', value: formatAmount(detail.monthlyBudgetCents) },
-          { label: 'Reste', value: formatAmount(detail.monthlyBudgetCents - totalCents) }
+          detail.budgetMonths === 1
+            ? { label: 'Budget', value: formatAmount(detail.monthlyBudgetCents) }
+            : { label: `Budget ${span}`, value: formatAmount(detail.allowanceCents) },
+          {
+            label: detail.budgetMonths === 1 ? 'Reste' : `Reste ${span}`,
+            value: formatAmount(detail.allowanceCents - detail.spentCents),
+          }
         )
       }
       return {
@@ -243,18 +250,18 @@ export default class Questions implements QuestionHandler {
     if (envelope) {
       const detail = await this.envelopes.detail(envelope.id)
       return {
-        title: `${detail.name} · ce mois-ci`,
+        title: `${detail.name} · ${budgetWindowLabel(detail.budgetMonths)}`,
         lines:
           detail.monthlyBudgetCents > 0
             ? [
                 {
                   label: 'Reste',
-                  value: formatAmount(detail.monthlyBudgetCents - detail.spentCents),
+                  value: formatAmount(detail.allowanceCents - detail.spentCents),
                   domain: 'budget',
                 },
                 {
                   label: 'Dépensé',
-                  value: `${formatAmount(detail.spentCents)} sur ${formatAmount(detail.monthlyBudgetCents)}`,
+                  value: `${formatAmount(detail.spentCents)} sur ${formatAmount(detail.allowanceCents)}`,
                 },
               ]
             : [{ label: 'Dépensé', value: formatAmount(detail.spentCents), domain: 'budget' }],
@@ -268,8 +275,8 @@ export default class Questions implements QuestionHandler {
     return {
       title: 'Reste à dépenser · ce mois-ci',
       lines: budgeted.map((e) => ({
-        label: e.name,
-        value: formatAmount(e.monthlyBudgetCents - e.spentCents),
+        label: e.budgetMonths === 1 ? e.name : `${e.name} (${budgetWindowLabel(e.budgetMonths)})`,
+        value: formatAmount(e.allowanceCents - e.spentCents),
       })),
       empty: budgeted.length === 0 ? 'Aucune enveloppe n’a de budget mensuel.' : undefined,
       link: { label: 'Voir Argent', href: urlFor('money') },

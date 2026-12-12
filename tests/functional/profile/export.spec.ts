@@ -4,7 +4,6 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { urlFor } from '@adonisjs/core/services/url_builder'
 import db from '@adonisjs/lucid/services/db'
 import User from '#models/user'
-import PersonalProject from '#domains/projects/models/personal_project'
 import DocumentService from '#domains/documents/services/document_service'
 import TransactionService from '#domains/budget/services/transaction_service'
 import CalendarFeedService from '#services/calendar_feed_service'
@@ -31,28 +30,14 @@ test.group('Profil | exporting the data', (group) => {
       fullName: 'Léa',
       password: 'secret123',
     })
-    const mine = await PersonalProject.create({
-      userId: me.id,
-      title: 'Mon projet',
-      status: 'idea',
-      shared: false,
-    })
-    const shared = await PersonalProject.create({
-      userId: lea.id,
-      title: 'Projet partagé',
-      status: 'idea',
-      shared: true,
-    })
-    const secret = await PersonalProject.create({
-      userId: lea.id,
-      title: 'Surprise pour Camille',
-      status: 'idea',
-      shared: false,
-    })
+    const [vehicle] = await db
+      .table('vehicles')
+      .insert({ name: 'Clio', fuel: 'sp95', created_at: new Date(), updated_at: new Date() })
+      .returning('id')
     const documents = await app.container.make(DocumentService)
-    await documents.add(lea.id, 'personal_project', secret.id, {
-      url: 'https://drive.proton.me/urls/SECRET#k',
-      title: 'Cadeau',
+    await documents.add(lea.id, 'vehicle', Number(vehicle.id ?? vehicle), {
+      url: 'https://drive.proton.me/urls/CARTE-GRISE#k',
+      title: 'Carte grise',
       kind: 'other',
     })
     for (const [userId, note] of [
@@ -82,8 +67,6 @@ test.group('Profil | exporting the data', (group) => {
     const text = await response.text()
     assert.notInclude(text, me.password, 'no password hash')
     assert.notInclude(text, token, 'no calendar link')
-    assert.notInclude(text, 'Surprise pour Camille')
-    assert.notInclude(text, 'SECRET')
     assert.notInclude(text, 'journée de Léa')
 
     const data = JSON.parse(text) as Export
@@ -94,10 +77,11 @@ test.group('Profil | exporting the data', (group) => {
       ['Camille', 'Léa']
     )
     assert.notProperty(data.household[1], 'email')
-    assert.sameMembers(
-      data.tables.personal_projects.map((project) => project.title),
-      [mine.title, shared.title]
+    assert.deepEqual(
+      data.tables.documents.map((document) => document.title),
+      ['Carte grise']
     )
+    assert.notProperty(data.tables, 'personal_projects')
     assert.deepEqual(
       data.tables.daily_reviews.map((review) => review.note),
       ['ma journée']

@@ -28,12 +28,36 @@ export type AccountDetail = AccountSummary & {
   transactionCount: number
 }
 
+/**
+ * Over how many months an envelope's budget is counted: 1 is the classic
+ * monthly budget; more smooths expenses that do not come every month (a
+ * fill-up every few weeks, a bill every two months).
+ */
+export const BUDGET_MONTHS = [1, 2, 3, 6, 12] as const
+
+export type BudgetMonths = (typeof BUDGET_MONTHS)[number]
+
+/** « ce mois-ci », « sur 3 mois »: the window an envelope is counted on. */
+export function budgetWindowLabel(months: number): string {
+  return months === 1 ? 'ce mois-ci' : `sur ${months} mois`
+}
+
 export type EnvelopeSummary = {
   id: number
   name: string
+  /** What the envelope gets each month (on average when smoothed). */
   monthlyBudgetCents: number
-  /** Spent during the current month, as a positive number of cents. */
+  budgetMonths: BudgetMonths
+  /** What the window allows: the monthly budget times its months. */
+  allowanceCents: number
+  /**
+   * Spent over the window (the current month and the `budgetMonths - 1`
+   * before it), as a positive number of cents: what counts against the
+   * allowance.
+   */
   spentCents: number
+  /** Spent during the current month only. */
+  monthSpentCents: number
 }
 
 export type EnvelopeDetail = EnvelopeSummary & {
@@ -84,9 +108,18 @@ export type TransactionSearch = {
   pages: number
 }
 
+/** The views of « Argent » (`?vue=`): the month, savings, incomes. */
+export const MONEY_TABS = ['mois', 'epargne', 'revenus'] as const
+
+export type MoneyTab = (typeof MONEY_TABS)[number]
+
 export type MoneyOverview = {
   spentThisMonthCents: number
   incomeThisMonthCents: number
+  /**
+   * What the budgeted envelopes allow this month: their monthly budget, or
+   * for a smoothed one what its window had left when the month began.
+   */
   budgetedThisMonthCents: number
   envelopes: EnvelopeSummary[]
   transactions: TransactionRow[]

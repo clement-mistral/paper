@@ -393,6 +393,7 @@ export default function Today({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <DayHero
           items={overview.today}
+          overdue={overview.overdue}
           habits={habits}
           routine={routine}
           className="lg:col-span-8"

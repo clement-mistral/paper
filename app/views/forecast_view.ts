@@ -125,7 +125,9 @@ export default class ForecastView {
         total +
         Math.max(
           0,
-          envelope.monthlyBudgetCents - envelope.spentCents - (scheduled.get(envelope.id) ?? 0)
+          // A smoothed envelope may hold several months: expect one of them.
+          Math.min(envelope.monthlyBudgetCents, envelope.allowanceCents - envelope.spentCents) -
+            (scheduled.get(envelope.id) ?? 0)
         ),
       0
     )

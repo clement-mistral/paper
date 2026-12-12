@@ -14,6 +14,47 @@ absente de ce fichier.
 
 Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
 
+## [4.1.0] - 2026-12-12
+
+### Ajouté
+
+- Budget lissé : une enveloppe peut se compter sur 2, 3, 6 ou 12 mois
+  (« Se compte » dans sa fiche). Pour les pleins ou une facture tous les
+  deux mois : 60 € par mois lissés sur 3 mois donnent 180 € sur les trois
+  derniers mois. Un mois sans plein laisse plus pour le suivant, et trois
+  pleins le même mois ne font plus exploser le budget du mois.
+
+### Modifié
+
+- Argent est plus simple, en trois vues : « Ce mois-ci » (ce qu'il reste,
+  la prévision de fin de mois, le budget, les dernières transactions),
+  « Épargne » (patrimoine et objectifs) et « Revenus » (revenus réguliers).
+- Le budget montre d'abord les enveloppes qui débordent. Les enveloppes
+  sans budget tiennent sur une ligne.
+- Argent : un bouton « Dépense » en tête ouvre la saisie, « Entrée »
+  passe au second plan.
+- Sur téléphone, Listes revient dans la barre du bas, pour avoir les
+  courses sous la main au magasin.
+- « Ta journée » compte les tâches en retard : plus de « Journée libre »
+  quand quelque chose attend depuis hier.
+- Les sections vides des fiches sont plus compactes : plus d'en-têtes de
+  colonnes au-dessus d'un tableau vide.
+
+### Corrigé
+
+- Une facture proche de son échéance ne s'affiche plus deux fois dans
+  Aujourd'hui et l'Agenda (la facture et sa tâche « Payer la facture… ») :
+  seule la tâche reste, à cocher.
+- Dans les transactions, le crayon reste aligné même quand une ligne ne
+  peut pas être supprimée.
+
+### Supprimé
+
+- Projets quitte Paper pour une app à part : la page Projets, ses notes,
+  tâches et documents disparaissent. Les dépenses des projets restent
+  dans Argent. Pensez à télécharger vos données (Profil → « Vos données »)
+  avant la mise à jour pour garder une copie de vos projets.
+
 ## [4.0.0] - 2026-11-30
 
 ### Ajouté

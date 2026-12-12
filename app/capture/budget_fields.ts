@@ -3,6 +3,7 @@ import { hasOverride, read, selectField } from '#capture/fields'
 import AccountService from '#domains/budget/services/account_service'
 import EnvelopeService from '#domains/budget/services/envelope_service'
 import { formatAmount } from '#support/format'
+import { budgetWindowLabel } from '#shared/types/budget'
 import { today, fromIsoDate } from '#support/dates'
 import type { CaptureEffect, CaptureField, CaptureOverrides } from '#shared/types/capture'
 
@@ -87,13 +88,13 @@ export default class BudgetFields {
       const envelope = await this.envelopes.detail(choice.envelopeId)
       if (envelope.monthlyBudgetCents > 0) {
         const spent = envelope.spentCents + amountCents
-        const left = envelope.monthlyBudgetCents - spent
+        const left = envelope.allowanceCents - spent
         effects.push({
           domain: 'budget',
-          title: `${envelope.name} : ${formatAmount(spent)} sur ${formatAmount(envelope.monthlyBudgetCents)}`,
+          title: `${envelope.name} : ${formatAmount(spent)} sur ${formatAmount(envelope.allowanceCents)}`,
           detail:
             left >= 0
-              ? `Reste ${formatAmount(left)} ce mois-ci`
+              ? `Reste ${formatAmount(left)} ${budgetWindowLabel(envelope.budgetMonths)}`
               : `Dépassement de ${formatAmount(-left)}`,
           tone: left >= 0 ? 'default' : 'warning',
         })

@@ -61,7 +61,16 @@ type SegmentChoice = { intent?: IntentName; overrides: CaptureOverrides }
  * Questions get an answer instead; several captures can be typed at once.
  * The same text searches the fiches: ↑ ↓ pick a result, Entrée opens it.
  */
-export default function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function CommandPalette({
+  open,
+  onClose,
+  placeholder = 'Noter, planifier, demander, chercher…',
+}: {
+  open: boolean
+  onClose: () => void
+  /** What to type, when a page opens it for something precise. */
+  placeholder?: string
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const titleId = useId()
@@ -293,7 +302,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             aria-controls={`${titleId}-results`}
             aria-activedescendant={picked ? `${titleId}-results-${active}` : undefined}
             aria-autocomplete="list"
-            placeholder="Noter, planifier, demander, chercher…"
+            placeholder={placeholder}
             autoComplete="off"
             spellCheck={false}
             className="h-13 flex-1 bg-transparent text-base text-ink placeholder:text-muted/70 focus:outline-none"

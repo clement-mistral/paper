@@ -78,7 +78,7 @@ test.group('Maison | household dates', (group) => {
     assert.equal(reminder?.title, 'Anniversaire de Léa (35 ans)')
 
     const search = await app.container.make(SearchView)
-    const found = await search.search('lea', 0)
+    const found = await search.search('lea')
     assert.include(
       found.results.map((result) => result.group),
       'Dates'

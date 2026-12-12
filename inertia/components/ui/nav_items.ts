@@ -6,7 +6,6 @@ import FichesIcon from '~/components/icons/fiches_icon'
 import HomeIcon from '~/components/icons/home_icon'
 import ListsIcon from '~/components/icons/lists_icon'
 import MoneyIcon from '~/components/icons/money_icon'
-import ProjectsIcon from '~/components/icons/projects_icon'
 import RecipeIcon from '~/components/icons/recipe_icon'
 import ReviewIcon from '~/components/icons/review_icon'
 import TodayIcon from '~/components/icons/today_icon'
@@ -14,22 +13,13 @@ import VehicleIcon from '~/components/icons/vehicle_icon'
 
 /**
  * Colour of an entry: each app its own (Aujourd'hui indigo, Agenda cyan,
- * Listes fuchsia, Bilan rose, Projets lime, the fiches slate), each fiche
+ * Listes fuchsia, Bilan rose, the fiches slate), each fiche
  * of a domain that domain's; at rest (`idle`), filled and glowing when
  * active. The page shown takes the same colour for its accent
  * (`appOfUrl`).
  */
 export type NavTone =
-  | 'today'
-  | 'agenda'
-  | 'lists'
-  | 'review'
-  | 'projects'
-  | 'neutral'
-  | 'budget'
-  | 'maison'
-  | 'auto'
-  | 'menu'
+  'today' | 'agenda' | 'lists' | 'review' | 'neutral' | 'budget' | 'maison' | 'auto' | 'menu'
 
 export type NavItem = {
   label: string
@@ -69,12 +59,6 @@ export const navToneClasses: Record<
     hover: 'hover:text-review-ink',
     icon: 'text-review',
     idle: 'text-review',
-  },
-  projects: {
-    active: 'bg-projects text-white shadow-lg shadow-projects/35 dark:text-bg',
-    hover: 'hover:text-projects-ink',
-    icon: 'text-projects',
-    idle: 'text-projects',
   },
   neutral: {
     active: 'bg-neutral text-white shadow-lg shadow-neutral/35 dark:text-bg',
@@ -145,7 +129,6 @@ export const primaryNav: NavItem[] = [
   item('Agenda', urlFor('agenda'), AgendaIcon, 'agenda'),
   item('Argent', urlFor('money'), MoneyIcon, 'budget'),
   item('Listes', urlFor('lists'), ListsIcon, 'lists'),
-  item('Projets', urlFor('personal_projects.index'), ProjectsIcon, 'projects'),
 ]
 
 /**
@@ -191,13 +174,14 @@ export const ficheNav: NavItem[] = [
 ]
 
 /**
- * Targets of the bottom bar on small screens, around the central « + ».
- * « Listes » and « Projets » move into the « Plus » sheet with the rest.
+ * Targets of the bottom bar on small screens, around the central « + »:
+ * the four dimensions fit, « Listes » included (the shopping list, in the
+ * shop). The « Plus » sheet holds the rest (bilan, fiches, profil).
  */
 export const mobileNav: { start: NavItem[]; end: NavItem[]; inSheet: NavItem[] } = {
   start: primaryNav.slice(0, 2),
-  end: primaryNav.slice(2, 3),
-  inSheet: primaryNav.slice(3),
+  end: primaryNav.slice(2, 4),
+  inSheet: primaryNav.slice(4),
 }
 
 const profileHref = urlFor('profile.show')

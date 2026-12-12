@@ -11,12 +11,6 @@ export const attachables: Record<
   AttachableType,
   { table: string; name: string; href: (id: number) => string; domain: Domain | null }
 > = {
-  personal_project: {
-    table: 'personal_projects',
-    name: 'title',
-    href: (id) => urlFor('personal_projects.show', { id }),
-    domain: null,
-  },
   account: {
     table: 'accounts',
     name: 'name',

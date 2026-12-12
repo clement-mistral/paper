@@ -133,22 +133,31 @@ function nextUp(items: AgendaItem[], now: number): AgendaItem | undefined {
 
 /**
  * « Ta journée »: how far the day has gone (ring), what comes next, the
- * hours, the habits and the daily review, in one card.
+ * hours, the habits and the daily review, in one card. Overdue tasks are
+ * to do today too: they count in the ring.
  */
 export default function DayHero({
   items,
+  overdue = [],
   habits,
   routine,
   className,
 }: {
   items: AgendaItem[]
+  overdue?: AgendaItem[]
   habits: HabitRow[]
   routine: RoutineStatus | null | undefined
   className?: string
 }) {
   const date = new Date()
   const now = date.getHours() * 60 + date.getMinutes()
-  const checkable = [...items.filter((item) => item.taskId !== null), ...habits]
+  const checkable = [
+    ...overdue.filter((item) => item.taskId !== null),
+    ...items.filter((item) => item.taskId !== null),
+    ...habits,
+  ]
+  /** Late things without a box (a bill, an upkeep): the day is not free. */
+  const lateElsewhere = overdue.filter((item) => item.taskId === null).length
   const done = checkable.filter((item) => item.done).length
   const left = checkable.length - done
   const next = nextUp(items, now)
@@ -173,7 +182,9 @@ export default function DayHero({
     >
       <HeroLights />
       <div className="flex flex-wrap items-start gap-5">
-        <ProgressRing value={checkable.length === 0 ? 1 : done / checkable.length}>
+        <ProgressRing
+          value={checkable.length === 0 ? (lateElsewhere > 0 ? 0 : 1) : done / checkable.length}
+        >
           <span className="text-xl font-bold tabular-nums">
             {done}
             <span className="text-sm font-medium text-white/80">/{checkable.length}</span>
@@ -185,7 +196,9 @@ export default function DayHero({
           </p>
           <p className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
             {checkable.length === 0
-              ? 'Journée libre'
+              ? lateElsewhere > 0
+                ? `${lateElsewhere} ${lateElsewhere > 1 ? 'choses en retard' : 'chose en retard'}`
+                : 'Journée libre'
               : left === 0
                 ? 'Tout est fait'
                 : `${left} ${left > 1 ? 'choses restent' : 'chose reste'}`}

@@ -74,7 +74,7 @@ export default class AgendaView {
     ] = await Promise.all([
       this.tasks.between(from, to),
       this.meals.between(from, to),
-      this.bills.unpaid(),
+      this.billsWithoutTask(),
       this.subscriptions.occurrences(start, end),
       this.maintenances.planned(),
       this.equipmentMaintenances.planned(),
@@ -157,7 +157,7 @@ export default class AgendaView {
         detail: `+${formatAmount(income.amountCents)} attendus`,
         date,
         time: null,
-        href: `${urlFor('money')}#revenus`,
+        href: `${urlFor('money')}?vue=revenus`,
         taskId: null,
         done: false,
       })),
@@ -197,7 +197,7 @@ export default class AgendaView {
     ] = await Promise.all([
       this.items(day, day.plus({ days: 1 })),
       this.tasks.dueUntil(yesterday),
-      this.bills.unpaid(),
+      this.billsWithoutTask(),
       this.tasks.undated(),
       this.shopping.pendingCount(),
       this.maintenances.planned(),
@@ -281,6 +281,18 @@ export default class AgendaView {
         return { date, items: items.filter((item) => item.date === date) }
       }),
     }
+  }
+
+  /**
+   * Unpaid bills, less those whose « Payer la facture… » task is open:
+   * the task says it already, with a box to check.
+   */
+  private async billsWithoutTask() {
+    const [bills, withTask] = await Promise.all([
+      this.bills.unpaid(),
+      this.tasks.openAutomaticSources('bill'),
+    ])
+    return bills.filter((bill) => !withTask.has(bill.id))
   }
 
   private task(task: TaskRow): AgendaItem {
