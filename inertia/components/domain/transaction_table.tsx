@@ -64,6 +64,8 @@ export default function TransactionTable({
           <Trash2 size={15} strokeWidth={ICON_STROKE} aria-hidden="true" />
         </button>
       )}
+      {/* Keeps the pencils in one column when a row cannot be deleted. */}
+      {allowDelete && !row.deletable && <span aria-hidden="true" className={size} />}
     </span>
   )
   const author = (row: TransactionRow) =>

@@ -11,7 +11,8 @@ export type Column<T> = {
 
 /**
  * A plain table separated by thin rules. Wide tables scroll horizontally
- * inside their own container, never the page.
+ * inside their own container, never the page. Without rows, only the
+ * empty state shows: column headers over nothing are noise.
  */
 export default function DataTable<T>({
   columns,
@@ -26,6 +27,7 @@ export default function DataTable<T>({
   caption?: string
   empty?: ReactNode
 }) {
+  if (rows.length === 0 && empty) return <div className="glass-table">{empty}</div>
   return (
     <div className="glass-table overflow-x-auto">
       <table className="w-full border-collapse text-sm">
@@ -47,28 +49,22 @@ export default function DataTable<T>({
           </tr>
         </thead>
         <tbody>
-          {rows.length === 0 && empty ? (
-            <tr>
-              <td colSpan={columns.length}>{empty}</td>
+          {rows.map((row) => (
+            <tr key={rowKey(row)} className="border-b border-border hover:bg-callout">
+              {columns.map((column) => (
+                <td
+                  key={column.key}
+                  className={cn(
+                    'h-10 px-2 first:pl-0 last:pr-0',
+                    column.align === 'right' && 'text-right',
+                    column.className
+                  )}
+                >
+                  {column.cell(row)}
+                </td>
+              ))}
             </tr>
-          ) : (
-            rows.map((row) => (
-              <tr key={rowKey(row)} className="border-b border-border hover:bg-callout">
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    className={cn(
-                      'h-10 px-2 first:pl-0 last:pr-0',
-                      column.align === 'right' && 'text-right',
-                      column.className
-                    )}
-                  >
-                    {column.cell(row)}
-                  </td>
-                ))}
-              </tr>
-            ))
-          )}
+          ))}
         </tbody>
       </table>
     </div>

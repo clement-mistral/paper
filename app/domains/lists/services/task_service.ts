@@ -281,6 +281,20 @@ export default class TaskService {
   }
 
   /**
+   * The sources of a type whose automatic task is still open (a bill
+   * with its « Payer la facture… » to do).
+   */
+  async openAutomaticSources(sourceType: string): Promise<Set<number>> {
+    const rows = await db
+      .from('tasks')
+      .where('source_type', sourceType)
+      .whereNull('done_at')
+      .whereNull('cancelled_at')
+      .select('source_id')
+    return new Set(rows.map((row) => Number(row.source_id)))
+  }
+
+  /**
    * The automatic task of a source, if any.
    */
   async automaticFor(sourceType: string, sourceId: number): Promise<TaskRow | null> {

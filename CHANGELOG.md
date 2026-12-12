@@ -31,6 +31,22 @@ Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
   « Épargne » (patrimoine et objectifs) et « Revenus » (revenus réguliers).
 - Le budget montre d'abord les enveloppes qui débordent. Les enveloppes
   sans budget tiennent sur une ligne.
+- Argent : un bouton « Dépense » en tête ouvre la saisie, « Entrée »
+  passe au second plan.
+- Sur téléphone, Listes revient dans la barre du bas, pour avoir les
+  courses sous la main au magasin.
+- « Ta journée » compte les tâches en retard : plus de « Journée libre »
+  quand quelque chose attend depuis hier.
+- Les sections vides des fiches sont plus compactes : plus d'en-têtes de
+  colonnes au-dessus d'un tableau vide.
+
+### Corrigé
+
+- Une facture proche de son échéance ne s'affiche plus deux fois dans
+  Aujourd'hui et l'Agenda (la facture et sa tâche « Payer la facture… ») :
+  seule la tâche reste, à cocher.
+- Dans les transactions, le crayon reste aligné même quand une ligne ne
+  peut pas être supprimée.
 
 ### Supprimé
 

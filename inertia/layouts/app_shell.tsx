@@ -6,6 +6,7 @@ import CommandPalette from '~/components/ui/command_palette'
 import NavRail, { MobileNavBar } from '~/components/ui/nav_rail'
 import { usePage } from '@inertiajs/react'
 import { type App, appOfUrl } from '~/lib/page_domain'
+import { OpenCaptureContext } from '~/lib/capture'
 
 /**
  * The browser bar (and the status bar of the installed app) in the colour
@@ -33,18 +34,23 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const { url } = usePage()
   const app = appOfUrl(url)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [placeholder, setPlaceholder] = useState<string | undefined>()
 
   useEffect(() => {
     document
       .querySelector('meta[name="theme-color"][media="(prefers-color-scheme: light)"]')
       ?.setAttribute('content', BAR_COLOURS[app])
   }, [app])
-  const openPalette = useCallback(() => setPaletteOpen(true), [])
+  const openPalette = useCallback((hint?: string) => {
+    setPlaceholder(hint)
+    setPaletteOpen(true)
+  }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
+        setPlaceholder(undefined)
         setPaletteOpen((open) => !open)
       }
     }
@@ -58,11 +64,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
       <main className="min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 print:pb-0">
         <OfflineBanner />
-        {children}
+        <OpenCaptureContext.Provider value={openPalette}>{children}</OpenCaptureContext.Provider>
       </main>
 
-      <MobileNavBar onAdd={openPalette} />
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <MobileNavBar onAdd={() => openPalette()} />
+      <CommandPalette
+        open={paletteOpen}
+        placeholder={placeholder}
+        onClose={() => setPaletteOpen(false)}
+      />
       <FlashToasts />
     </div>
   )

@@ -23,21 +23,21 @@ function sheet(html: string): string {
 test.group('Navigation | mobile', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('the bottom bar keeps 3 dimensions and opens « Plus » for the rest', async ({ assert }) => {
+  test('the bottom bar holds the 4 dimensions and opens « Plus » for the rest', async ({
+    assert,
+  }) => {
     await User.create({ fullName: 'Clément', email: 'mobile@paper.local', password: 'secret123' })
     const browser = new Browser()
     await browser.login('mobile@paper.local', 'secret123')
 
     const html = await renderPage(await browser.page(urlFor('today')))
     const bar = bottomBar(html)
-    for (const label of ['Aujourd’hui', 'Agenda', 'Argent', 'Ajouter', 'Plus']) {
+    for (const label of ['Aujourd’hui', 'Agenda', 'Argent', 'Listes', 'Ajouter', 'Plus']) {
       assert.include(bar, `aria-label="${label}`)
     }
-    assert.notInclude(bar, 'aria-label="Listes"')
 
     const more = sheet(html)
     for (const label of [
-      'Listes',
       'Bilan du jour',
       'Véhicules',
       'Logement',
@@ -55,8 +55,8 @@ test.group('Navigation | mobile', (group) => {
     const browser = new Browser()
     await browser.login('mobile2@paper.local', 'secret123')
 
-    const lists = bottomBar(await renderPage(await browser.page(urlFor('lists'))))
-    assert.match(lists, /aria-label="Plus[^"]*"[^>]*class="[^"]*text-accent-ink/)
+    const fiches = bottomBar(await renderPage(await browser.page(urlFor('fiches.index'))))
+    assert.match(fiches, /aria-label="Plus[^"]*"[^>]*class="[^"]*text-accent-ink/)
 
     const money = bottomBar(await renderPage(await browser.page(urlFor('money'))))
     assert.match(money, /aria-label="Plus[^"]*"[^>]*class="[^"]*text-muted/)

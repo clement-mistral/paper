@@ -37,7 +37,7 @@ export default function MobileMoreSheet({
 }: {
   open: boolean
   onClose: () => void
-  /** The dimensions the bottom bar has no room for (Listes). */
+  /** The dimensions the bottom bar has no room for (none today). */
   items: NavItem[]
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)

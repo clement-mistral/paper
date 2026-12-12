@@ -90,6 +90,35 @@ test.group('Understanding | tasks', (group) => {
       .firstOrFail()
     assert.isNotNull(paidTask.doneAt)
   })
+
+  test('a bill with its payment task open shows once, as the task', async ({ assert }) => {
+    const bills = await app.container.make(BillService)
+    const sync = await app.container.make(AutomaticTasks)
+    const agenda = await app.container.make(AgendaView)
+    await bills.create({
+      provider: 'EDF',
+      amountCents: 8420,
+      dueOn: toIsoDate(today().minus({ days: 2 })),
+    })
+    await bills.create({
+      provider: 'Eau',
+      amountCents: 3200,
+      dueOn: toIsoDate(today().plus({ days: 20 })),
+    })
+    await sync.sync()
+
+    const { overdue } = await agenda.today()
+    assert.deepEqual(
+      overdue.map((item) => [item.kind, item.title.replace(/\s/g, ' ')]),
+      [['task', 'Payer la facture EDF (84,20 €)']]
+    )
+    const later = await agenda.agenda(toIsoDate(today().plus({ days: 20 })), 1)
+    assert.deepEqual(
+      later.days[0].items.map((item) => item.title),
+      ['Facture Eau'],
+      'a bill without a task yet still shows'
+    )
+  })
 })
 
 test.group('Understanding | switch, learn, multiple, undo', (group) => {

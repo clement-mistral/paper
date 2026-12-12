@@ -11,6 +11,7 @@ import {
   CalendarClock,
   Gauge,
   Landmark,
+  Minus,
   Pencil,
   PiggyBank,
   Plus,
@@ -31,6 +32,7 @@ import Page, { HeroLights } from '~/components/ui/page'
 import Section from '~/components/ui/section'
 import { urlFor } from '~/client'
 import { cn } from '~/lib/cn'
+import { useOpenCapture } from '~/lib/capture'
 import {
   formatAmount,
   formatAxisAmount,
@@ -725,6 +727,7 @@ export default function Money({
   defaultAccountId: number | null
   savingsGoals: SavingsGoalRow[]
 }>) {
+  const openCapture = useOpenCapture()
   const hasHistory = netWorth.history.length >= 2
   const monthlyBudget = overview.envelopes.reduce(
     (total, envelope) => total + envelope.monthlyBudgetCents,
@@ -739,7 +742,15 @@ export default function Money({
       description="Chaque euro, d’où qu’il vienne."
       actions={
         <>
-          <Link route="money.income" className={buttonClasses('primary')}>
+          <button
+            type="button"
+            onClick={() => openCapture('Une dépense : « courses 54,20 € », « resto 38 € hier »…')}
+            className={buttonClasses('primary')}
+          >
+            <Minus size={15} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            Dépense
+          </button>
+          <Link route="money.income" className={buttonClasses('secondary')}>
             <Plus size={15} strokeWidth={ICON_STROKE} aria-hidden="true" />
             Entrée
           </Link>

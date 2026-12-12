@@ -174,13 +174,14 @@ export const ficheNav: NavItem[] = [
 ]
 
 /**
- * Targets of the bottom bar on small screens, around the central « + ».
- * « Listes » moves into the « Plus » sheet with the rest.
+ * Targets of the bottom bar on small screens, around the central « + »:
+ * the four dimensions fit, « Listes » included (the shopping list, in the
+ * shop). The « Plus » sheet holds the rest (bilan, fiches, profil).
  */
 export const mobileNav: { start: NavItem[]; end: NavItem[]; inSheet: NavItem[] } = {
   start: primaryNav.slice(0, 2),
-  end: primaryNav.slice(2, 3),
-  inSheet: primaryNav.slice(3),
+  end: primaryNav.slice(2, 4),
+  inSheet: primaryNav.slice(4),
 }
 
 const profileHref = urlFor('profile.show')

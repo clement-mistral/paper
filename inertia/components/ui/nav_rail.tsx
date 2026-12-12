@@ -275,7 +275,7 @@ export function MobileNavBar({ onAdd }: { onAdd: () => void }) {
         aria-label="Navigation principale"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-surface/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden print:hidden"
       >
-        <ul className="grid h-16 grid-cols-5">
+        <ul className="grid h-16 grid-cols-6">
           {mobileNav.start.map(link)}
           <li className="grid place-items-center">
             <button
