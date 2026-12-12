@@ -383,8 +383,10 @@ export class ElectricalCircuitSchema extends BaseModel {
 }
 
 export class EnvelopeSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'monthlyBudgetCents', 'name', 'notes', 'updatedAt'] as const
+  static $columns = ['budgetMonths', 'createdAt', 'id', 'monthlyBudgetCents', 'name', 'notes', 'updatedAt'] as const
   $columns = EnvelopeSchema.$columns
+  @column()
+  declare budgetMonths: number
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column({ isPrimary: true })

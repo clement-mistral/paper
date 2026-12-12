@@ -58,12 +58,16 @@ export default function EnvelopeShow({
         properties={[
           { label: 'Domaine', value: <DomainTag domain="budget" /> },
           {
-            label: 'Budget mensuel',
+            label: 'Budget',
             value:
-              envelope.monthlyBudgetCents > 0 ? formatAmount(envelope.monthlyBudgetCents) : '—',
+              envelope.monthlyBudgetCents > 0
+                ? envelope.budgetMonths === 1
+                  ? `${formatAmount(envelope.monthlyBudgetCents)} par mois`
+                  : `${formatAmount(envelope.monthlyBudgetCents)} par mois, lissé sur ${envelope.budgetMonths} mois`
+                : '—',
           },
           {
-            label: 'Ce mois-ci',
+            label: envelope.budgetMonths === 1 ? 'Ce mois-ci' : `Sur ${envelope.budgetMonths} mois`,
             value: (
               <div className="max-w-xs">
                 <EnvelopeProgress envelope={envelope} />

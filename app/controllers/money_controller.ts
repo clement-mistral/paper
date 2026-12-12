@@ -16,6 +16,7 @@ import ForecastView from '#views/forecast_view'
 import RecurringIncomeService from '#domains/budget/services/recurring_income_service'
 import AccountService from '#domains/budget/services/account_service'
 import SavingsGoalService from '#domains/budget/services/savings_goal_service'
+import { MONEY_TABS, type MoneyTab } from '#shared/types/budget'
 
 @inject()
 export default class MoneyController {
@@ -30,7 +31,9 @@ export default class MoneyController {
     private goals: SavingsGoalService
   ) {}
 
-  async index({ inertia }: HttpContext) {
+  async index({ inertia, request }: HttpContext) {
+    const asked = request.qs().vue
+    const view: MoneyTab = MONEY_TABS.includes(asked) ? asked : 'mois'
     const [overview, netWorth, forecast, recurringIncomes, options, main, savingsGoals] =
       await Promise.all([
         this.money.overview(),
@@ -42,6 +45,7 @@ export default class MoneyController {
         this.goals.list(),
       ])
     return inertia.render('money', {
+      view,
       overview,
       netWorth,
       forecast,

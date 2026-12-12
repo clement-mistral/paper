@@ -3,10 +3,11 @@ import AppShell from '~/layouts/app_shell'
 import FicheBreadcrumb from '~/components/domain/fiche_breadcrumb'
 import Button, { buttonClasses } from '~/components/ui/button'
 import Input from '~/components/ui/input'
+import Select from '~/components/ui/select'
 import Page from '~/components/ui/page'
 import Textarea from '~/components/ui/textarea'
 import { centsToInput } from '~/lib/format'
-import type { EnvelopeDetail } from '#shared/types/budget'
+import { BUDGET_MONTHS, type EnvelopeDetail } from '#shared/types/budget'
 import type { InertiaProps } from '~/types'
 
 export default function EnvelopeForm({
@@ -25,7 +26,7 @@ export default function EnvelopeForm({
         autoFocus
       />
       <Input
-        label="Budget mensuel"
+        label="Budget par mois"
         name="monthlyBudget"
         inputMode="decimal"
         defaultValue={envelope ? centsToInput(envelope.monthlyBudgetCents) : ''}
@@ -33,6 +34,19 @@ export default function EnvelopeForm({
         hint="Laissez vide pour suivre les dépenses sans plafond."
         error={errors.monthlyBudget}
       />
+      <Select
+        label="Se compte"
+        name="budgetMonths"
+        defaultValue={String(envelope?.budgetMonths ?? 1)}
+        hint="Pour une dépense qui ne tombe pas chaque mois (pleins, facture tous les deux mois) : le budget se lisse, le mois sans dépense laisse plus pour le suivant."
+        error={errors.budgetMonths}
+      >
+        {BUDGET_MONTHS.map((months) => (
+          <option key={months} value={months}>
+            {months === 1 ? 'Chaque mois' : `Lissé sur ${months} mois`}
+          </option>
+        ))}
+      </Select>
       <Input
         label="Mots-clés de saisie"
         name="keywords"

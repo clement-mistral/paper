@@ -14,6 +14,24 @@ absente de ce fichier.
 
 Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
 
+## [4.1.0] - 2026-11-30
+
+### Ajouté
+
+- Budget lissé : une enveloppe peut se compter sur 2, 3, 6 ou 12 mois
+  (« Se compte » dans sa fiche). Pour les pleins ou une facture tous les
+  deux mois : 60 € par mois lissés sur 3 mois donnent 180 € sur les trois
+  derniers mois. Un mois sans plein laisse plus pour le suivant, et trois
+  pleins le même mois ne font plus exploser le budget du mois.
+
+### Modifié
+
+- Argent est plus simple, en trois vues : « Ce mois-ci » (ce qu'il reste,
+  la prévision de fin de mois, le budget, les dernières transactions),
+  « Épargne » (patrimoine et objectifs) et « Revenus » (revenus réguliers).
+- Le budget montre d'abord les enveloppes qui débordent. Les enveloppes
+  sans budget tiennent sur une ligne.
+
 ## [4.0.0] - 2026-11-30
 
 ### Ajouté

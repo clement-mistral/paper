@@ -13,6 +13,7 @@ import { fromIsoDate, today, toIsoDate } from '#support/dates'
 import { normalize } from '#capture/normalizer'
 import { parseEuros } from '#support/money'
 import type {
+  EnvelopeSummary,
   MonthlyAmount,
   MoneyOverview,
   TransactionFilters,
@@ -21,11 +22,22 @@ import type {
 } from '#shared/types/budget'
 import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 
+/**
+ * What an envelope allows this month: its budget for a monthly one; for a
+ * smoothed one, what its window had left when the month began (a fill-up
+ * last month leaves less, a quiet month leaves more).
+ */
+export function availableThisMonth(envelope: EnvelopeSummary): number {
+  if (envelope.monthlyBudgetCents === 0) return 0
+  const before = envelope.spentCents - envelope.monthSpentCents
+  return Math.max(0, envelope.allowanceCents - before)
+}
+
 /** « Toutes les transactions », per page. */
 export const TRANSACTIONS_PER_PAGE = 50
 
 /** The latest transactions shown on « Argent »; the rest on their page. */
-const RECENT_ON_MONEY = 12
+const RECENT_ON_MONEY = 8
 
 /**
  * Read model of the « Argent » page: every euro, whatever produced it.
@@ -59,7 +71,7 @@ export default class MoneyView {
     return {
       spentThisMonthCents: Number(month.spent),
       incomeThisMonthCents: Number(month.income),
-      budgetedThisMonthCents: envelopes.reduce((total, e) => total + e.monthlyBudgetCents, 0),
+      budgetedThisMonthCents: envelopes.reduce((total, e) => total + availableThisMonth(e), 0),
       envelopes,
       transactions,
       monthlySpending,

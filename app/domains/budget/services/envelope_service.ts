@@ -5,11 +5,12 @@ import Envelope from '#domains/budget/models/envelope'
 import AliasService from '#capture/services/alias_service'
 import { normalize, normalizePhrases } from '#capture/normalizer'
 import { today } from '#support/dates'
-import type { EnvelopeDetail, EnvelopeSummary } from '#shared/types/budget'
+import type { BudgetMonths, EnvelopeDetail, EnvelopeSummary } from '#shared/types/budget'
 
 export type EnvelopeInput = {
   name: string
   monthlyBudget?: number
+  budgetMonths?: number
   keywords?: string
   notes?: string
 }
@@ -22,16 +23,23 @@ const SIMILARITY =
   'greatest(word_similarity(unaccent(lower(name)), ?), word_similarity(?, unaccent(lower(name))))'
 
 /**
- * SQL expression of what an envelope spent during the current month, as
- * positive cents (income booked on an envelope reduces it).
+ * SQL expressions of what an envelope spent, as positive cents (income
+ * booked on an envelope reduces it): over its window (the current month
+ * and the `budget_months - 1` before it) and during the current month.
  */
-function spentThisMonthSql() {
+function spentSql() {
   const start = today().startOf('month').toISODate()
   const end = today().endOf('month').toISODate()
-  return db.raw(
-    `coalesce((select -sum(t.amount_cents) from transactions t where t.envelope_id = envelopes.id and t.occurred_on between ? and ?), 0)::int as spent_cents`,
-    [start, end]
-  )
+  return [
+    db.raw(
+      `coalesce((select -sum(t.amount_cents) from transactions t where t.envelope_id = envelopes.id and t.occurred_on between (?::date - make_interval(months => envelopes.budget_months - 1)) and ?), 0)::int as spent_cents`,
+      [start, end]
+    ),
+    db.raw(
+      `coalesce((select -sum(t.amount_cents) from transactions t where t.envelope_id = envelopes.id and t.occurred_on between ? and ?), 0)::int as month_spent_cents`,
+      [start, end]
+    ),
+  ]
 }
 
 /**
@@ -44,7 +52,7 @@ export default class EnvelopeService {
   async list(): Promise<EnvelopeSummary[]> {
     const envelopes = await Envelope.query()
       .select('envelopes.*')
-      .select(spentThisMonthSql())
+      .select(spentSql())
       .orderBy('name')
     return envelopes.map((envelope) => this.toSummary(envelope))
   }
@@ -52,7 +60,7 @@ export default class EnvelopeService {
   async detail(id: number): Promise<EnvelopeDetail> {
     const envelope = await Envelope.query()
       .select('envelopes.*')
-      .select(spentThisMonthSql())
+      .select(spentSql())
       .where('id', id)
       .firstOrFail()
 
@@ -62,18 +70,6 @@ export default class EnvelopeService {
       notes: envelope.notes,
       keywords: phrases.filter((phrase) => phrase !== normalize(envelope.name)),
     }
-  }
-
-  /**
-   * Spent this month on an envelope, for the capture preview.
-   */
-  async spentThisMonth(id: number): Promise<number> {
-    const envelope = await Envelope.query()
-      .select('envelopes.id')
-      .select(spentThisMonthSql())
-      .where('id', id)
-      .firstOrFail()
-    return Number(envelope.$extras.spent_cents)
   }
 
   /**
@@ -144,6 +140,7 @@ export default class EnvelopeService {
   private fill(envelope: Envelope, input: EnvelopeInput) {
     envelope.name = input.name
     envelope.monthlyBudgetCents = input.monthlyBudget ?? 0
+    envelope.budgetMonths = input.budgetMonths ?? 1
     envelope.notes = input.notes ?? null
   }
 
@@ -152,7 +149,10 @@ export default class EnvelopeService {
       id: envelope.id,
       name: envelope.name,
       monthlyBudgetCents: envelope.monthlyBudgetCents,
+      budgetMonths: envelope.budgetMonths as BudgetMonths,
+      allowanceCents: envelope.monthlyBudgetCents * envelope.budgetMonths,
       spentCents: Number(envelope.$extras.spent_cents ?? 0),
+      monthSpentCents: Number(envelope.$extras.month_spent_cents ?? 0),
     }
   }
 }

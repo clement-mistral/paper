@@ -157,7 +157,7 @@ export default class AgendaView {
         detail: `+${formatAmount(income.amountCents)} attendus`,
         date,
         time: null,
-        href: `${urlFor('money')}#revenus`,
+        href: `${urlFor('money')}?vue=revenus`,
         taskId: null,
         done: false,
       })),

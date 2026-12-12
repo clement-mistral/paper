@@ -1,5 +1,6 @@
 import vine from '@vinejs/vine'
 import { euros } from '#validators/rules'
+import { BUDGET_MONTHS } from '#shared/types/budget'
 
 export const envelopeValidator = vine.create({
   name: vine
@@ -16,6 +17,11 @@ export const envelopeValidator = vine.create({
       },
     }),
   monthlyBudget: euros().optional(),
+  /** Over how many months the budget is counted (1: each month). */
+  budgetMonths: vine
+    .number()
+    .in([...BUDGET_MONTHS])
+    .optional(),
   /**
    * Comma-separated words that route a captured expense to this envelope
    * (« resto, restaurant, mcdo »).
