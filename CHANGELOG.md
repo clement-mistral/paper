@@ -32,6 +32,13 @@ Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
 - Le budget montre d'abord les enveloppes qui débordent. Les enveloppes
   sans budget tiennent sur une ligne.
 
+### Supprimé
+
+- Projets quitte Paper pour une app à part : la page Projets, ses notes,
+  tâches et documents disparaissent. Les dépenses des projets restent
+  dans Argent. Pensez à télécharger vos données (Profil → « Vos données »)
+  avant la mise à jour pour garder une copie de vos projets.
+
 ## [4.0.0] - 2026-11-30
 
 ### Ajouté

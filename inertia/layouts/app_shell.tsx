@@ -16,7 +16,6 @@ const BAR_COLOURS: Record<App | Domain, string> = {
   agenda: '#0e7490',
   lists: '#a21caf',
   review: '#be123c',
-  projects: '#4d7c0f',
   neutral: '#475569',
   budget: '#04704f',
   maison: '#5638c0',

@@ -31,10 +31,9 @@ export const documentKindLabels: Record<DocumentKind, string> = {
 }
 
 /**
- * What a document can be attached to: a personal project or a fiche.
+ * What a document can be attached to: a fiche.
  */
 export const ATTACHABLE_TYPES = [
-  'personal_project',
   'account',
   'envelope',
   'recipe',
@@ -52,7 +51,6 @@ export const ATTACHABLE_TYPES = [
 export type AttachableType = (typeof ATTACHABLE_TYPES)[number]
 
 export const attachableLabels: Record<AttachableType, string> = {
-  personal_project: 'Projet',
   account: 'Compte',
   envelope: 'Enveloppe',
   recipe: 'Recette',

@@ -47,6 +47,7 @@ const HOUSEHOLD_TABLES = [
   'shopping_aisles',
   'shopping_aisle_order',
   'capture_aliases',
+  'documents',
 ] as const
 
 /**
@@ -54,16 +55,11 @@ const HOUSEHOLD_TABLES = [
  * for the person asking (JSON), and the transactions for a spreadsheet
  * (CSV). Left out: secrets (passwords, tokens, the calendar link,
  * invitations, push subscriptions), what is private to another person
- * (their projects, reviews, habits and medications), internal caches (news, quotes,
+ * (their reviews, habits and medications), internal caches (news, quotes,
  * import drafts, logs). Read only.
  */
 export default class ExportView {
   async json(userId: number): Promise<string> {
-    const projects = await db
-      .from('personal_projects')
-      .where((query) => query.where('user_id', userId).orWhere('shared', true))
-      .orderBy('id')
-    const projectIds = projects.map((project) => project.id as number)
     const habits = await db.from('habits').where('user_id', userId).orderBy('id')
     const habitIds = habits.map((habit) => habit.id as number)
 
@@ -71,23 +67,6 @@ export default class ExportView {
     for (const table of HOUSEHOLD_TABLES) {
       tables[table] = await db.from(table).orderBy('id')
     }
-    tables.documents = await db
-      .from('documents')
-      .where((query) =>
-        query
-          .whereNot('attachable_type', 'personal_project')
-          .orWhereIn('attachable_id', projectIds.length > 0 ? projectIds : [0])
-      )
-      .orderBy('id')
-    tables.personal_projects = projects
-    tables.personal_project_notes = await db
-      .from('personal_project_notes')
-      .whereIn('personal_project_id', projectIds.length > 0 ? projectIds : [0])
-      .orderBy('id')
-    tables.personal_project_tasks = await db
-      .from('personal_project_tasks')
-      .whereIn('personal_project_id', projectIds.length > 0 ? projectIds : [0])
-      .orderBy('id')
     tables.habits = habits
     tables.habit_checks = await db
       .from('habit_checks')

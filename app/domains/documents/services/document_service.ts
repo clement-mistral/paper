@@ -76,19 +76,13 @@ export default class DocumentService {
       )
   }
 
-  /**
-   * The attachable exists and the person may see it, or a 404 (a private
-   * project of someone else does not even show it exists).
-   */
-  async assertAccess(userId: number, type: AttachableType, id: number) {
-    const query = db.from(attachables[type].table).where('id', id)
-    if (type === 'personal_project') {
-      query.where((visible) => visible.where('user_id', userId).orWhere('shared', true))
-    }
-    if (!(await query.first())) throw new Exception('Introuvable', { status: 404 })
+  /** The attachable exists, or a 404. */
+  private async assertExists(type: AttachableType, id: number) {
+    const found = await db.from(attachables[type].table).where('id', id).first()
+    if (!found) throw new Exception('Introuvable', { status: 404 })
   }
 
-  /** The documents of one project or fiche, newest first. */
+  /** The documents of one fiche, newest first. */
   async forAttachable(type: AttachableType, id: number): Promise<DocumentRow[]> {
     const rows = (await this.select()
       .where({ 'documents.attachable_type': type, 'documents.attachable_id': id })
@@ -98,7 +92,7 @@ export default class DocumentService {
   }
 
   async add(userId: number, type: AttachableType, id: number, input: DocumentInput) {
-    await this.assertAccess(userId, type, id)
+    await this.assertExists(type, id)
     const [row] = await db
       .table('documents')
       .insert({
@@ -112,29 +106,28 @@ export default class DocumentService {
         updated_at: new Date(),
       })
       .returning('id')
-    await this.touch(type, id)
     return Number(row.id ?? row)
   }
 
-  async update(userId: number, documentId: number, input: Omit<DocumentInput, 'url'>) {
-    const document = await this.find(userId, documentId)
+  async update(documentId: number, input: Omit<DocumentInput, 'url'>) {
+    const document = await this.find(documentId)
     await db
       .from('documents')
       .where('id', document.id)
       .update({ title: input.title?.trim() || null, kind: input.kind, updated_at: new Date() })
   }
 
-  async remove(userId: number, documentId: number) {
-    const document = await this.find(userId, documentId)
+  async remove(documentId: number) {
+    const document = await this.find(documentId)
     await db.from('documents').where('id', document.id).delete()
   }
 
   /**
-   * Every document the person may see, newest first, with the name and
+   * Every document, newest first, with the name and
    * page of what it is attached to (« Documents » page).
    */
-  async all(userId: number): Promise<DocumentEntry[]> {
-    const rows = (await this.visibleTo(this.select(), userId)
+  async all(): Promise<DocumentEntry[]> {
+    const rows = (await this.select()
       .orderBy('documents.created_at', 'desc')
       .orderBy('documents.id', 'desc')) as Row[]
     const names = await this.namesOf(rows)
@@ -157,27 +150,10 @@ export default class DocumentService {
     })
   }
 
-  /**
-   * Hides the documents of the private projects of others (`documents`
-   * aliased as such in `query`).
-   */
-  visibleTo<T extends { whereRaw: (sql: string, bindings: unknown[]) => T }>(
-    query: T,
-    userId: number
-  ): T {
-    return query.whereRaw(
-      `(documents.attachable_type <> 'personal_project' or exists (
-         select 1 from personal_projects p
-         where p.id = documents.attachable_id and (p.user_id = ? or p.shared)
-       ))`,
-      [userId]
-    )
-  }
-
-  private async find(userId: number, documentId: number) {
+  private async find(documentId: number) {
     const document = (await db.from('documents').where('id', documentId).first()) as Row | null
     if (!document) throw new Exception('Document introuvable', { status: 404 })
-    await this.assertAccess(userId, document.attachable_type, document.attachable_id)
+    await this.assertExists(document.attachable_type, document.attachable_id)
     return document
   }
 
@@ -201,11 +177,5 @@ export default class DocumentService {
       })
     )
     return names
-  }
-
-  /** A project moves to the top of « Projets » when something is added. */
-  private async touch(type: AttachableType, id: number) {
-    if (type !== 'personal_project') return
-    await db.from('personal_projects').where('id', id).update({ updated_at: new Date() })
   }
 }

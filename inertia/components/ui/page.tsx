@@ -57,7 +57,6 @@ export default function Page({
   actions,
   wide = false,
   bare = false,
-  hero,
   children,
 }: {
   title: string
@@ -68,8 +67,6 @@ export default function Page({
   /** A dashboard laid out in a grid takes more room than a page of text. */
   wide?: boolean
   bare?: boolean
-  /** The hero's colours, when not those of the page's domain (a project). */
-  hero?: Domain | 'mixed'
   children?: ReactNode
 }) {
   const domain = domainOfUrl(usePage().url)
@@ -87,10 +84,7 @@ export default function Page({
           className={cn(
             'flex flex-wrap items-end justify-between gap-x-6 gap-y-4',
             !bare &&
-              cn(
-                'page-hero rounded-hero px-5 py-7 sm:px-8 sm:py-9',
-                heroes[hero ?? domain ?? 'mixed']
-              )
+              cn('page-hero rounded-hero px-5 py-7 sm:px-8 sm:py-9', heroes[domain ?? 'mixed'])
           )}
         >
           {!bare && <HeroLights />}
@@ -102,7 +96,7 @@ export default function Page({
                 bare
                   ? cn(
                       'bg-linear-to-r bg-clip-text pb-1 text-transparent print:text-ink',
-                      bareHeadings[hero ?? domain ?? 'mixed']
+                      bareHeadings[domain ?? 'mixed']
                     )
                   : 'sm:text-[2.75rem] sm:leading-[1.1]'
               )}

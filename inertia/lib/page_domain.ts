@@ -29,7 +29,7 @@ export function domainOfUrl(url: string): Domain | null {
 }
 
 /** The apps that cross the domains, each with its own colour. */
-export type App = 'today' | 'agenda' | 'lists' | 'review' | 'projects' | 'neutral'
+export type App = 'today' | 'agenda' | 'lists' | 'review' | 'neutral'
 
 /**
  * The colour a page takes for its accent (buttons, navigation, focus):
@@ -44,7 +44,6 @@ export function appOfUrl(url: string): App | Domain {
   if (under(path, urlFor('agenda'))) return 'agenda'
   if (under(path, urlFor('lists'))) return 'lists'
   if (under(path, urlFor('reviews.current'))) return 'review'
-  if (under(path, urlFor('personal_projects.index'))) return 'projects'
   return 'neutral'
 }
 

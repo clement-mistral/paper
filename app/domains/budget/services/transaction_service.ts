@@ -48,6 +48,7 @@ const FULLY_EDITABLE = new Set<string | null>([
   null,
   'recurring_income',
   'subscription',
+  /** Expenses of the former « Projets », kept in Argent. */
   'personal_project',
   'meal_plan',
 ])

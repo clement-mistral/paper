@@ -14,7 +14,7 @@ export default function ExportSection() {
       <p className="max-w-2xl text-sm text-muted">
         Gardez une copie de tout ce que le foyer a saisi, ou ouvrez vos transactions dans un
         tableur. Les mots de passe, les liens secrets et ce qui est privé aux autres membres (leurs
-        projets, leurs bilans) n’y sont pas.
+        bilans) n’y sont pas.
       </p>
       <ul className="grid gap-2.5 sm:grid-cols-2">
         <li className="flex flex-col gap-3 rounded-card bg-surface/85 p-4 ring-1 ring-border/70">
@@ -28,8 +28,8 @@ export default function ExportSection() {
             Tout, en JSON
           </span>
           <span className="text-label text-muted">
-            Comptes, transactions, fiches, recettes, listes, dates, objectifs, vos projets et vos
-            bilans. Un fichier lisible, à archiver.
+            Comptes, transactions, fiches, recettes, listes, dates, objectifs et vos bilans. Un
+            fichier lisible, à archiver.
           </span>
           <a href={urlFor('export.json')} download className={buttonClasses('secondary', 'sm')}>
             <Download size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
