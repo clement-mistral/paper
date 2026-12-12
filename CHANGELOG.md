@@ -14,7 +14,7 @@ absente de ce fichier.
 
 Rubriques : Ajouté, Modifié, Corrigé, Supprimé.
 
-## [4.1.0] - 2026-11-30
+## [4.1.0] - 2026-12-12
 
 ### Ajouté
 
